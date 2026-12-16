@@ -50,6 +50,11 @@ just catalog           # regenerate the JSON catalogs from docs_cache
 just catalog-download  # download the Django docs again, then regenerate
 ```
 
+### Testing a change
+Test through the real server before opening VS Code. `tests/e2e/` starts `python -m django_lsp` over stdio with pytest-lsp, points it at `tests/mock_project` (`DJANGO_SETTINGS_MODULE=mock_project.settings`) and sends the requests an editor sends: completion, hover, and the diagnostics the server publishes. Write a new feature's test there first, with `cursor_at("...<|>...")` marking the cursor. `just test tests/e2e` runs them alone.
+
+The unit tests in `tests/lsp/` call handlers directly with a mocked workspace; use them for logic that is awkward to reach over the protocol. Reserve the VS Code Extension Development Host (F5 in `vscode/`) for checking the extension itself: interpreter discovery, `DJANGO_SETTINGS_MODULE` detection, packaging.
+
 ## 🔍 Dependency & Vendoring Clarity
 This repo has two distinct Python contexts that often confuse agents:
 - `python/` is the source package and uses `uv` with `pyproject.toml` for dependencies.

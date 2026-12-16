@@ -47,6 +47,7 @@ dev = [
     "django>=5.2",
     "ruff",
     "ty",
+    "pytest-lsp>=1.0.1",
 ]
 
 [project.urls]
@@ -70,6 +71,10 @@ pythonpath = [
     "src",
 ]
 asyncio_mode = "auto"
+filterwarnings = [
+    # pygls 2.0.1 calls a function Python 3.14 deprecates; nothing to fix on our side.
+    "ignore:'asyncio.iscoroutinefunction' is deprecated:DeprecationWarning:pygls",
+]
 
 [tool.ruff]
 src = ["src", "tests", "scripts"]
