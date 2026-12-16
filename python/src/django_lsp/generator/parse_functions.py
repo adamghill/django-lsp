@@ -12,10 +12,10 @@ import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 from django_lsp.generator.common import (
-    clean_rst_markup,
+    RSTDoc,
     extract_code_example,
     slugify,
 )
@@ -32,45 +32,31 @@ class DjangoFunction:
 
 def parse_functions_rst(
     content: str, func_type: str = "function"
-) -> list[DjangoFunction]:
+) -> List[DjangoFunction]:
     """Parse the RST content and extract functions/aggregates."""
+    doc = RSTDoc(content)
     functions = []
 
-    # Pattern: .. class:: FunctionName(*args)
-    pattern = re.compile(r"^\.\. class:: (\w+)\(.*\)\s*$", re.MULTILINE)
-    markers = list(pattern.finditer(content))
+    # Find all class directives (functions/aggregates are documented as classes)
+    class_nodes = doc.find_directives("class")
 
-    for i, marker in enumerate(markers):
-        name = marker.group(1)
+    for node in class_nodes:
+        # Signature: Name(*args)
+        raw_signature = node["args"][0]
+        match = re.match(r"(\w+)(?:\(.*\))?", raw_signature)
+        if not match:
+            continue
+
+        name = match.group(1)
         # Skip generic classes
         if name in ("Func", "Aggregate", "RelatedManager"):
             continue
 
-        start_pos = marker.end()
+        # Extract content following this class until the next class or section
+        markdown_content = doc.get_section_content(node, stop_on_directive="class")
 
-        # Find end position
-        if i + 1 < len(markers):
-            end_pos = markers[i + 1].start()
-        else:
-            end_pos = len(content)
-
-        section = content[start_pos:end_pos].strip()
-
-        # Extract description
-        desc_lines = []
-        for line in section.split("\n"):
-            if (
-                line.strip().startswith(".. attribute::")
-                or line.strip().startswith(".. note::")
-                or line.strip().startswith(".. admonition::")
-                or line.strip().startswith(".. warning::")
-            ):
-                break
-            desc_lines.append(line)
-
-        description_text = "\n".join(desc_lines).strip()
-        description = clean_rst_markup(description_text)
-        example = extract_code_example(section)
+        # Example
+        example = extract_code_example(doc.directive_body(node, stop_on_directive="class"))
 
         # Generate docs URL
         category = "functions" if func_type == "function" else "aggregation"
@@ -79,7 +65,7 @@ def parse_functions_rst(
         functions.append(
             DjangoFunction(
                 name=name,
-                description=description,
+                description=markdown_content,
                 example=example,
                 docs_url=docs_url,
                 type=func_type,

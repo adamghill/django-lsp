@@ -12,11 +12,12 @@ import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 from django_lsp.generator.common import (
-    clean_rst_markup,
+    RSTDoc,
     extract_code_example,
+    nodes,
     slugify,
 )
 
@@ -34,112 +35,86 @@ class DjangoField:
     description: str = ""
     example: str = ""
     docs_url: str = ""
-    arguments: list[DjangoFieldArgument] = field(default_factory=list)
+    arguments: List[DjangoFieldArgument] = field(default_factory=list)
 
 
-def parse_fields_rst(content: str) -> list[DjangoField]:
+def parse_fields_rst(content: str) -> List[DjangoField]:
     """Parse the RST content and extract model fields."""
+    doc = RSTDoc(content)
     fields = []
 
-    # Pattern for field class: .. class:: CharField(max_length=None, **options)
-    # We want to catch the field name and optionally the arguments
-    field_pattern = re.compile(r"^\.\. class:: (\w+)\((.*)\)\s*$", re.MULTILINE)
-    markers = list(field_pattern.finditer(content))
+    # Find all class directives (usually fields are classes)
+    class_nodes = doc.find_directives("class")
 
-    for i, marker in enumerate(markers):
-        field_name = marker.group(1)
-        # Skip internal or base classes if any (e.g., Field)
+    for node in class_nodes:
+        # Signature: FieldName(args)
+        raw_signature = node["args"][0]
+        match = re.match(r"(\w+)(?:\((.*)\))?", raw_signature)
+        if not match:
+            continue
+
+        field_name = match.group(1)
         if field_name == "Field":
             continue
 
-        marker.group(2)
-        start_pos = marker.end()
+        # Extract content following this class until the next class or a new section
+        # (Using 'class' as the stop directive)
+        markdown_content = doc.get_section_content(node, stop_on_directive="class")
 
-        # Find end position (next marker or start of next big section)
-        if i + 1 < len(markers):
-            end_pos = markers[i + 1].start()
-        else:
-            end_pos = len(content)
+        # Example
+        example = extract_code_example(doc.directive_body(node, stop_on_directive="class"))
 
-        section = content[start_pos:end_pos].strip()
-
-        # Extract description (text before any attributes or notes)
-        desc_lines = []
-        for line in section.split("\n"):
-            if (
-                line.strip().startswith(".. attribute::")
-                or line.strip().startswith(".. note::")
-                or line.strip().startswith(".. admonition::")
-            ):
-                break
-            desc_lines.append(line)
-
-        description_text = "\n".join(desc_lines).strip()
-        description = clean_rst_markup(description_text)
-        example = extract_code_example(section)
-
-        # Generate docs URL
         docs_url = f"https://docs.djangoproject.com/en/stable/ref/models/fields/#{slugify(field_name)}"
 
         dj_field = DjangoField(
             name=field_name,
-            description=description,
+            description=markdown_content,
             example=example,
             docs_url=docs_url,
         )
 
-        # Parse specific arguments for this field
-        # Pattern: .. attribute:: FieldName.arg_name
-        arg_pattern = re.compile(
-            rf"^\.\. attribute:: {field_name}\.(\w+)\s*$", re.MULTILINE
-        )
-        for arg_match in arg_pattern.finditer(section):
-            arg_name = arg_match.group(1)
-            arg_start = arg_match.end()
+        # Parse specific arguments/attributes for this field
+        # In Django docs, these are often .. attribute:: FieldName.arg_name
+        # These will be container nodes with directive='attribute'
+        for child in node.parent.findall(nodes.container):
+            if child.get("directive") == "attribute":
+                arg_sig = child["args"][0]
+                if arg_sig.startswith(f"{field_name}."):
+                    arg_name = arg_sig.replace(f"{field_name}.", "")
+                    arg_desc = doc.get_section_content(
+                        child, stop_on_directive="attribute"
+                    )
+                    # Take first paragraph or clean it up
+                    if "\n\n" in arg_desc:
+                        arg_desc = arg_desc.split("\n\n")[0]
 
-            # Find end of this argument description (next attribute or significant break)
-            arg_section = section[arg_start:].split(".. attribute::")[0].strip()
-
-            arg_desc = clean_rst_markup(
-                arg_section.split("\n\n")[0]
-            )  # Take first paragraph
-
-            dj_field.arguments.append(
-                DjangoFieldArgument(name=arg_name, description=arg_desc)
-            )
+                    dj_field.arguments.append(
+                        DjangoFieldArgument(name=arg_name, description=arg_desc)
+                    )
 
         fields.append(dj_field)
 
     return fields
 
 
-def parse_common_options(content: str) -> list[DjangoFieldArgument]:
+def parse_common_options(content: str) -> List[DjangoFieldArgument]:
     """Parse common field options (null, blank, etc.)"""
+    doc = RSTDoc(content)
     options = []
 
-    # Common options start after "Field options" heading
-    start_match = re.search(r"Field options\n=+", content)
-    if not start_match:
-        return []
+    # Common options are usually under "Field options" section
+    # but they use .. attribute:: Field.arg_name
+    attr_nodes = doc.find_directives("attribute")
 
-    end_match = re.search(r"Field types\n=+", content)
-    options_content = (
-        content[start_match.end() : end_match.start()]
-        if end_match
-        else content[start_match.end() :]
-    )
+    for node in attr_nodes:
+        sig = node["args"][0]
+        if sig.startswith("Field."):
+            opt_name = sig.replace("Field.", "")
+            opt_desc = doc.get_section_content(node, stop_on_directive="attribute")
+            if "\n\n" in opt_desc:
+                opt_desc = opt_desc.split("\n\n")[0]
 
-    # Pattern: .. attribute:: Field.arg_name
-    opt_pattern = re.compile(r"^\.\. attribute:: Field\.(\w+)\s*$", re.MULTILINE)
-    for match in opt_pattern.finditer(options_content):
-        opt_name = match.group(1)
-        opt_start = match.end()
-
-        # Get description
-        opt_section = options_content[opt_start:].split(".. attribute::")[0].strip()
-        opt_desc = clean_rst_markup(opt_section.split("\n\n")[0])
-
-        options.append(DjangoFieldArgument(name=opt_name, description=opt_desc))
+            options.append(DjangoFieldArgument(name=opt_name, description=opt_desc))
 
     return options
 

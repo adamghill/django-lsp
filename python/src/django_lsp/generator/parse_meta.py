@@ -8,14 +8,13 @@ and generates a JSON file containing documentation for model Meta options.
 
 import argparse
 import json
-import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 from django_lsp.generator.common import (
-    clean_rst_markup,
+    RSTDoc,
     extract_code_example,
     slugify,
 )
@@ -29,41 +28,27 @@ class DjangoMetaOption:
     docs_url: str = ""
 
 
-def parse_meta_rst(content: str) -> list[DjangoMetaOption]:
+def parse_meta_rst(content: str) -> List[DjangoMetaOption]:
     """Parse the RST content and extract Meta options."""
+    doc = RSTDoc(content)
     options = []
 
-    # Pattern: .. attribute:: Options.abstract
-    pattern = re.compile(r"^\.\. attribute:: Options\.(\w+)\s*$", re.MULTILINE)
-    markers = list(pattern.finditer(content))
+    # Find all attribute directives
+    attr_nodes = doc.find_directives("attribute")
 
-    for i, marker in enumerate(markers):
-        name = marker.group(1)
-        start_pos = marker.end()
+    for node in attr_nodes:
+        # Signature: Options.abstract
+        sig = node["args"][0]
+        if not sig.startswith("Options."):
+            continue
 
-        # Find end position
-        if i + 1 < len(markers):
-            end_pos = markers[i + 1].start()
-        else:
-            end_pos = len(content)
+        name = sig.replace("Options.", "")
 
-        section = content[start_pos:end_pos].strip()
+        # Extract content following this attribute until the next attribute or section
+        markdown_content = doc.get_section_content(node, stop_on_directive="attribute")
 
-        # Extract description
-        desc_lines = []
-        for line in section.split("\n"):
-            if (
-                line.strip().startswith(".. attribute::")
-                or line.strip().startswith(".. note::")
-                or line.strip().startswith(".. admonition::")
-                or line.strip().startswith(".. warning::")
-            ):
-                break
-            desc_lines.append(line)
-
-        description_text = "\n".join(desc_lines).strip()
-        description = clean_rst_markup(description_text)
-        example = extract_code_example(section)
+        # Example
+        example = extract_code_example(doc.directive_body(node, stop_on_directive="attribute"))
 
         # Generate docs URL
         docs_url = f"https://docs.djangoproject.com/en/stable/ref/models/options/#{slugify(name)}"
@@ -71,7 +56,7 @@ def parse_meta_rst(content: str) -> list[DjangoMetaOption]:
         options.append(
             DjangoMetaOption(
                 name=name,
-                description=description,
+                description=markdown_content,
                 example=example,
                 docs_url=docs_url,
             )

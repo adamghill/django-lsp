@@ -26,6 +26,7 @@ dependencies = [
     "pygls>=2.0",
     "lsprotocol>=2024.0",
     "parso>=0.8.0",
+    "docutils>=0.22.4",
 ]
 
 [project.optional-dependencies]

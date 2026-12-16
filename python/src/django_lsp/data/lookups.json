@@ -1,41 +1,41 @@
 {
   "sha": "7c54fee7760b1c61fd7f9cb7cc6a2965f4236137",
-  "date": "2026-02-09T12:12:16.549941+00:00",
+  "date": "2026-12-16T12:01:18.570482+00:00",
   "url": "https://raw.githubusercontent.com/django/django/7c54fee7760b1c61fd7f9cb7cc6a2965f4236137/docs/ref/models/querysets.txt",
   "data": [
     {
       "name": "exact",
-      "description": "Exact match. If the value provided for comparison is `None`, it will be\ninterpreted as an SQL `NULL` (see `isnull` for more details).\n:lookup:`Key and index lookups <jsonfield.key>` are exceptions: they\ninterpret `None` as JSON `null` instead.\n\nExamples::\n\n    Entry.objects.get(id__exact=14)\n    Entry.objects.get(id__exact=None)\n\nSQL equivalents:",
+      "description": "Exact match. If the value provided for comparison is `None`, it will be\ninterpreted as an SQL `NULL` (see `isnull` for more details).\n`Key and index lookups` are exceptions: they\ninterpret `None` as JSON `null` instead.\n\nExamples:\n\n\n```python\nEntry.objects.get(id__exact=14)\nEntry.objects.get(id__exact=None)\n```\n\nSQL equivalents:\n\n\n```python\nSELECT ... WHERE id = 14;\nSELECT ... WHERE id IS NULL;\n```\n\n**ADMONITION:** In MySQL, a database table's \"collation\" setting determines whether\n`exact` comparisons are case-sensitive. This is a database setting, not\na Django setting. It's possible to configure your MySQL tables to use\ncase-sensitive comparisons, but some trade-offs are involved. For more\ninformation about this, see the [collation section](mysql-collation)\nin the [databases](/ref/databases) documentation.",
       "example": "Entry.objects.get(id__exact=14)\nEntry.objects.get(id__exact=None)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#exact"
     },
     {
       "name": "iexact",
-      "description": "Case-insensitive exact match. If the value provided for comparison is `None`,\nit will be interpreted as an SQL `NULL` (see `isnull` for more\ndetails).",
+      "description": "Case-insensitive exact match. If the value provided for comparison is `None`,\nit will be interpreted as an SQL `NULL` (see `isnull` for more\ndetails).\n\nExample:\n\n\n```python\nBlog.objects.get(name__iexact=\"beatles blog\")\nBlog.objects.get(name__iexact=None)\n```\n\nSQL equivalents:\n\n\n```python\nSELECT ... WHERE name ILIKE 'beatles blog';\nSELECT ... WHERE name IS NULL;\n```\n\nNote the first query will match `'Beatles Blog'`, `'beatles blog'`,\n`'BeAtLes BLoG'`, etc.\n\n**ADMONITION:** When using the SQLite backend and non-ASCII strings, bear in mind the\n[database note](sqlite-string-matching) about string comparisons.\nSQLite does not do case-insensitive matching for non-ASCII strings.",
       "example": "Blog.objects.get(name__iexact=\"beatles blog\")\nBlog.objects.get(name__iexact=None)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#iexact"
     },
     {
       "name": "contains",
-      "description": "Case-sensitive containment test.",
+      "description": "Case-sensitive containment test.\n\nExample:\n\n\n```python\nEntry.objects.get(headline__contains=\"Lennon\")\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE headline LIKE '%Lennon%';\n```\n\nNote this will match the headline `'Lennon honored today'` but not `'lennon\nhonored today'`.\n\n**ADMONITION:** SQLite doesn't support case-sensitive `LIKE` statements; `contains`\nacts like `icontains` for SQLite. See the [database note](sqlite-string-matching) for more information.",
       "example": "Entry.objects.get(headline__contains=\"Lennon\")",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#contains"
     },
     {
       "name": "icontains",
-      "description": "Case-insensitive containment test.",
+      "description": "Case-insensitive containment test.\n\nExample:\n\n\n```python\nEntry.objects.get(headline__icontains=\"Lennon\")\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE headline ILIKE '%Lennon%';\n```\n\n**ADMONITION:** When using the SQLite backend and non-ASCII strings, bear in mind the\n[database note](sqlite-string-matching) about string comparisons.",
       "example": "Entry.objects.get(headline__icontains=\"Lennon\")",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#icontains"
     },
     {
       "name": "in",
-      "description": "In a given iterable; often a list, tuple, or queryset. It's not a common use\ncase, but strings (being iterables) are accepted.\n\nExamples::\n\n    Entry.objects.filter(id__in=[1, 3, 4])\n    Entry.objects.filter(headline__in=\"abc\")\n\nSQL equivalents:",
+      "description": "In a given iterable; often a list, tuple, or queryset. It's not a common use\ncase, but strings (being iterables) are accepted.\n\nExamples:\n\n\n```python\nEntry.objects.filter(id__in=[1, 3, 4])\nEntry.objects.filter(headline__in=\"abc\")\n```\n\nSQL equivalents:\n\n\n```python\nSELECT ... WHERE id IN (1, 3, 4);\nSELECT ... WHERE headline IN ('a', 'b', 'c');\n```\n\nYou can also use a queryset to dynamically evaluate the list of values\ninstead of providing a list of literal values:\n\n\n```python\ninner_qs = Blog.objects.filter(name__contains=\"Cheddar\")\nentries = Entry.objects.filter(blog__in=inner_qs)\n```\n\nThis queryset will be evaluated as subselect statement:\n\n\n```python\nSELECT ... WHERE blog.id IN (SELECT id FROM ... WHERE NAME LIKE '%Cheddar%')\n```\n\nIf you pass in a `QuerySet` resulting from `values()` or `values_list()`\nas the value to an `__in` lookup, you need to ensure you are only extracting\none field in the result. For example, this will work (filtering on the blog\nnames):\n\n\n```python\ninner_qs = Blog.objects.filter(name__contains=\"Ch\").values(\"name\")\nentries = Entry.objects.filter(blog__name__in=inner_qs)\n```\n\nThis example will raise an exception, since the inner query is trying to\nextract two field values, where only one is expected:\n\n\n```python\n# Bad code! Will raise a TypeError.\ninner_qs = Blog.objects.filter(name__contains=\"Ch\").values(\"name\", \"id\")\nentries = Entry.objects.filter(blog__name__in=inner_qs)\n```\n\n**ADMONITION:** Be cautious about using nested queries and understand your database\nserver's performance characteristics (if in doubt, benchmark!). Some\ndatabase backends, most notably MySQL, don't optimize nested queries very\nwell. It is more efficient, in those cases, to extract a list of values\nand then pass that into the second query. That is, execute two queries\ninstead of one:\n\n\n```python\nvalues = Blog.objects.filter(name__contains=\"Cheddar\").values_list(\"pk\", flat=True)\nentries = Entry.objects.filter(blog__in=list(values))\n```\n\nNote the `list()` call around the Blog `QuerySet` to force execution of\nthe first query. Without it, a nested query would be executed, because\n[querysets-are-lazy](querysets-are-lazy).",
       "example": "Entry.objects.filter(id__in=[1, 3, 4])\nEntry.objects.filter(headline__in=\"abc\")",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#in"
     },
     {
       "name": "gt",
-      "description": "Greater than.",
+      "description": "Greater than.\n\nExample:\n\n\n```python\nEntry.objects.filter(id__gt=4)\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE id > 4;\n```",
       "example": "Entry.objects.filter(id__gt=4)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#gt"
     },
@@ -59,127 +59,127 @@
     },
     {
       "name": "startswith",
-      "description": "Case-sensitive starts-with.",
+      "description": "Case-sensitive starts-with.\n\nExample:\n\n\n```python\nEntry.objects.filter(headline__startswith=\"Lennon\")\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE headline LIKE 'Lennon%';\n```\n\nSQLite doesn't support case-sensitive `LIKE` statements; `startswith` acts\nlike `istartswith` for SQLite.",
       "example": "Entry.objects.filter(headline__startswith=\"Lennon\")",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#startswith"
     },
     {
       "name": "istartswith",
-      "description": "Case-insensitive starts-with.",
+      "description": "Case-insensitive starts-with.\n\nExample:\n\n\n```python\nEntry.objects.filter(headline__istartswith=\"Lennon\")\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE headline ILIKE 'Lennon%';\n```\n\n**ADMONITION:** When using the SQLite backend and non-ASCII strings, bear in mind the\n[database note](sqlite-string-matching) about string comparisons.",
       "example": "Entry.objects.filter(headline__istartswith=\"Lennon\")",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#istartswith"
     },
     {
       "name": "endswith",
-      "description": "Case-sensitive ends-with.",
+      "description": "Case-sensitive ends-with.\n\nExample:\n\n\n```python\nEntry.objects.filter(headline__endswith=\"Lennon\")\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE headline LIKE '%Lennon';\n```\n\n**ADMONITION:** SQLite doesn't support case-sensitive `LIKE` statements; `endswith`\nacts like `iendswith` for SQLite. Refer to the [database note](sqlite-string-matching) documentation for more.",
       "example": "Entry.objects.filter(headline__endswith=\"Lennon\")",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#endswith"
     },
     {
       "name": "iendswith",
-      "description": "Case-insensitive ends-with.",
+      "description": "Case-insensitive ends-with.\n\nExample:\n\n\n```python\nEntry.objects.filter(headline__iendswith=\"Lennon\")\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE headline ILIKE '%Lennon'\n```\n\n**ADMONITION:** When using the SQLite backend and non-ASCII strings, bear in mind the\n[database note](sqlite-string-matching) about string comparisons.",
       "example": "Entry.objects.filter(headline__iendswith=\"Lennon\")",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#iendswith"
     },
     {
       "name": "range",
-      "description": "Range test (inclusive).",
+      "description": "Range test (inclusive).\n\nExample:\n\n\n```python\nimport datetime\n\nstart_date = datetime.date(2005, 1, 1)\nend_date = datetime.date(2005, 3, 31)\nEntry.objects.filter(pub_date__range=(start_date, end_date))\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE pub_date BETWEEN '2005-01-01' and '2005-03-31';\n```\n\nYou can use `range` anywhere you can use `BETWEEN` in SQL — for dates,\nnumbers and even characters.\n\n**WARNING:** Filtering a `DateTimeField` with dates won't include items on the last\nday, because the bounds are interpreted as \"0am on the given date\". If\n`pub_date` was a `DateTimeField`, the above expression would be turned\ninto this SQL:\n\n\n```python\nSELECT ... WHERE pub_date BETWEEN '2005-01-01 00:00:00' and '2005-03-31 00:00:00';\n```\n\nGenerally speaking, you can't mix dates and datetimes.",
       "example": "import datetime\n\nstart_date = datetime.date(2005, 1, 1)\nend_date = datetime.date(2005, 3, 31)\nEntry.objects.filter(pub_date__range=(start_date, end_date))",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#range"
     },
     {
       "name": "date",
-      "description": "For datetime fields, casts the value as date. Allows chaining additional field\nlookups. Takes a date value.",
+      "description": "For datetime fields, casts the value as date. Allows chaining additional field\nlookups. Takes a date value.\n\nExample:\n\n\n```python\nEntry.objects.filter(pub_date__date=datetime.date(2005, 1, 1))\nEntry.objects.filter(pub_date__date__gt=datetime.date(2005, 1, 1))\n```\n\n(No equivalent SQL code fragment is included for this lookup because\nimplementation of the relevant query varies among different database engines.)\n\nWhen `USE_TZ` is `True`, fields are converted to the current time\nzone before filtering. This requires [time zone definitions in the\ndatabase <database-time-zone-definitions>](time zone definitions in the\ndatabase <database-time-zone-definitions>).",
       "example": "Entry.objects.filter(pub_date__date=datetime.date(2005, 1, 1))\nEntry.objects.filter(pub_date__date__gt=datetime.date(2005, 1, 1))",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#date"
     },
     {
       "name": "year",
-      "description": "For date and datetime fields, an exact year match. Allows chaining additional\nfield lookups. Takes an integer year.",
+      "description": "For date and datetime fields, an exact year match. Allows chaining additional\nfield lookups. Takes an integer year.\n\nExample:\n\n\n```python\nEntry.objects.filter(pub_date__year=2005)\nEntry.objects.filter(pub_date__year__gte=2005)\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE pub_date BETWEEN '2005-01-01' AND '2005-12-31';\nSELECT ... WHERE pub_date >= '2005-01-01';\n```\n\n(The exact SQL syntax varies for each database engine.)\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires [time zone definitions\nin the database <database-time-zone-definitions>](time zone definitions\nin the database <database-time-zone-definitions>).",
       "example": "Entry.objects.filter(pub_date__year=2005)\nEntry.objects.filter(pub_date__year__gte=2005)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#year"
     },
     {
       "name": "iso_year",
-      "description": "For date and datetime fields, an exact ISO 8601 week-numbering year match.\nAllows chaining additional field lookups. Takes an integer year.",
+      "description": "For date and datetime fields, an exact ISO 8601 week-numbering year match.\nAllows chaining additional field lookups. Takes an integer year.\n\nExample:\n\n\n```python\nEntry.objects.filter(pub_date__iso_year=2005)\nEntry.objects.filter(pub_date__iso_year__gte=2005)\n```\n\n(The exact SQL syntax varies for each database engine.)\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires [time zone definitions\nin the database <database-time-zone-definitions>](time zone definitions\nin the database <database-time-zone-definitions>).",
       "example": "Entry.objects.filter(pub_date__iso_year=2005)\nEntry.objects.filter(pub_date__iso_year__gte=2005)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#iso_year"
     },
     {
       "name": "month",
-      "description": "For date and datetime fields, an exact month match. Allows chaining additional\nfield lookups. Takes an integer 1 (January) through 12 (December).",
+      "description": "For date and datetime fields, an exact month match. Allows chaining additional\nfield lookups. Takes an integer 1 (January) through 12 (December).\n\nExample:\n\n\n```python\nEntry.objects.filter(pub_date__month=12)\nEntry.objects.filter(pub_date__month__gte=6)\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE EXTRACT('month' FROM pub_date) = '12';\nSELECT ... WHERE EXTRACT('month' FROM pub_date) >= '6';\n```\n\n(The exact SQL syntax varies for each database engine.)\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires [time zone definitions\nin the database <database-time-zone-definitions>](time zone definitions\nin the database <database-time-zone-definitions>).",
       "example": "Entry.objects.filter(pub_date__month=12)\nEntry.objects.filter(pub_date__month__gte=6)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#month"
     },
     {
       "name": "day",
-      "description": "For date and datetime fields, an exact day match. Allows chaining additional\nfield lookups. Takes an integer day.",
+      "description": "For date and datetime fields, an exact day match. Allows chaining additional\nfield lookups. Takes an integer day.\n\nExample:\n\n\n```python\nEntry.objects.filter(pub_date__day=3)\nEntry.objects.filter(pub_date__day__gte=3)\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE EXTRACT('day' FROM pub_date) = '3';\nSELECT ... WHERE EXTRACT('day' FROM pub_date) >= '3';\n```\n\n(The exact SQL syntax varies for each database engine.)\n\nNote this will match any record with a pub\\_date on the third day of the month,\nsuch as January 3, July 3, etc.\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires [time zone definitions\nin the database <database-time-zone-definitions>](time zone definitions\nin the database <database-time-zone-definitions>).",
       "example": "Entry.objects.filter(pub_date__day=3)\nEntry.objects.filter(pub_date__day__gte=3)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#day"
     },
     {
       "name": "week",
-      "description": "For date and datetime fields, return the week number (1-52 or 53) according\nto ISO-8601 <https://en.wikipedia.org/wiki/ISO-8601>, i.e., weeks start\non a Monday and the first week contains the year's first Thursday.",
+      "description": "For date and datetime fields, return the week number (1-52 or 53) according\nto [ISO-8601](https://en.wikipedia.org/wiki/ISO-8601), i.e., weeks start\non a Monday and the first week contains the year's first Thursday.\n\nExample:\n\n\n```python\nEntry.objects.filter(pub_date__week=52)\nEntry.objects.filter(pub_date__week__gte=32, pub_date__week__lte=38)\n```\n\n(No equivalent SQL code fragment is included for this lookup because\nimplementation of the relevant query varies among different database engines.)\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires [time zone definitions\nin the database <database-time-zone-definitions>](time zone definitions\nin the database <database-time-zone-definitions>).",
       "example": "Entry.objects.filter(pub_date__week=52)\nEntry.objects.filter(pub_date__week__gte=32, pub_date__week__lte=38)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#week"
     },
     {
       "name": "week_day",
-      "description": "For date and datetime fields, a 'day of the week' match. Allows chaining\nadditional field lookups.\n\nTakes an integer value representing the day of week from 1 (Sunday) to 7\n(Saturday).",
+      "description": "For date and datetime fields, a 'day of the week' match. Allows chaining\nadditional field lookups.\n\nTakes an integer value representing the day of week from 1 (Sunday) to 7\n(Saturday).\n\nExample:\n\n\n```python\nEntry.objects.filter(pub_date__week_day=2)\nEntry.objects.filter(pub_date__week_day__gte=2)\n```\n\n(No equivalent SQL code fragment is included for this lookup because\nimplementation of the relevant query varies among different database engines.)\n\nNote this will match any record with a `pub_date` that falls on a Monday (day\n2 of the week), regardless of the month or year in which it occurs. Week days\nare indexed with day 1 being Sunday and day 7 being Saturday.\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires [time zone definitions\nin the database <database-time-zone-definitions>](time zone definitions\nin the database <database-time-zone-definitions>).",
       "example": "Entry.objects.filter(pub_date__week_day=2)\nEntry.objects.filter(pub_date__week_day__gte=2)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#week_day"
     },
     {
       "name": "iso_week_day",
-      "description": "For date and datetime fields, an exact ISO 8601 day of the week match. Allows\nchaining additional field lookups.\n\nTakes an integer value representing the day of the week from 1 (Monday) to 7\n(Sunday).",
+      "description": "For date and datetime fields, an exact ISO 8601 day of the week match. Allows\nchaining additional field lookups.\n\nTakes an integer value representing the day of the week from 1 (Monday) to 7\n(Sunday).\n\nExample:\n\n\n```python\nEntry.objects.filter(pub_date__iso_week_day=1)\nEntry.objects.filter(pub_date__iso_week_day__gte=1)\n```\n\n(No equivalent SQL code fragment is included for this lookup because\nimplementation of the relevant query varies among different database engines.)\n\nNote this will match any record with a `pub_date` that falls on a Monday (day\n1 of the week), regardless of the month or year in which it occurs. Week days\nare indexed with day 1 being Monday and day 7 being Sunday.\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires [time zone definitions\nin the database <database-time-zone-definitions>](time zone definitions\nin the database <database-time-zone-definitions>).",
       "example": "Entry.objects.filter(pub_date__iso_week_day=1)\nEntry.objects.filter(pub_date__iso_week_day__gte=1)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#iso_week_day"
     },
     {
       "name": "quarter",
-      "description": "For date and datetime fields, a 'quarter of the year' match. Allows chaining\nadditional field lookups. Takes an integer value between 1 and 4 representing\nthe quarter of the year.\n\nExample to retrieve entries in the second quarter (April 1 to June 30)::\n\n    Entry.objects.filter(pub_date__quarter=2)\n\n(No equivalent SQL code fragment is included for this lookup because\nimplementation of the relevant query varies among different database engines.)\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires database-time-zone-definitions.",
+      "description": "For date and datetime fields, a 'quarter of the year' match. Allows chaining\nadditional field lookups. Takes an integer value between 1 and 4 representing\nthe quarter of the year.\n\nExample to retrieve entries in the second quarter (April 1 to June 30):\n\n\n```python\nEntry.objects.filter(pub_date__quarter=2)\n```\n\n(No equivalent SQL code fragment is included for this lookup because\nimplementation of the relevant query varies among different database engines.)\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires [time zone definitions\nin the database <database-time-zone-definitions>](time zone definitions\nin the database <database-time-zone-definitions>).",
       "example": "Entry.objects.filter(pub_date__quarter=2)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#quarter"
     },
     {
       "name": "time",
-      "description": "For datetime fields, casts the value as time. Allows chaining additional field\nlookups. Takes a `datetime.time` value.",
+      "description": "For datetime fields, casts the value as time. Allows chaining additional field\nlookups. Takes a `datetime.time` value.\n\nExample:\n\n\n```python\nEntry.objects.filter(pub_date__time=datetime.time(14, 30))\nEntry.objects.filter(pub_date__time__range=(datetime.time(8), datetime.time(17)))\n```\n\n(No equivalent SQL code fragment is included for this lookup because\nimplementation of the relevant query varies among different database engines.)\n\nWhen `USE_TZ` is `True`, fields are converted to the current time\nzone before filtering. This requires [time zone definitions in the\ndatabase <database-time-zone-definitions>](time zone definitions in the\ndatabase <database-time-zone-definitions>).",
       "example": "Entry.objects.filter(pub_date__time=datetime.time(14, 30))\nEntry.objects.filter(pub_date__time__range=(datetime.time(8), datetime.time(17)))",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#time"
     },
     {
       "name": "hour",
-      "description": "For datetime and time fields, an exact hour match. Allows chaining additional\nfield lookups. Takes an integer between 0 and 23.",
+      "description": "For datetime and time fields, an exact hour match. Allows chaining additional\nfield lookups. Takes an integer between 0 and 23.\n\nExample:\n\n\n```python\nEvent.objects.filter(timestamp__hour=23)\nEvent.objects.filter(time__hour=5)\nEvent.objects.filter(timestamp__hour__gte=12)\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE EXTRACT('hour' FROM timestamp) = '23';\nSELECT ... WHERE EXTRACT('hour' FROM time) = '5';\nSELECT ... WHERE EXTRACT('hour' FROM timestamp) >= '12';\n```\n\n(The exact SQL syntax varies for each database engine.)\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires [time zone definitions\nin the database <database-time-zone-definitions>](time zone definitions\nin the database <database-time-zone-definitions>).",
       "example": "Event.objects.filter(timestamp__hour=23)\nEvent.objects.filter(time__hour=5)\nEvent.objects.filter(timestamp__hour__gte=12)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#hour"
     },
     {
       "name": "minute",
-      "description": "For datetime and time fields, an exact minute match. Allows chaining additional\nfield lookups. Takes an integer between 0 and 59.",
+      "description": "For datetime and time fields, an exact minute match. Allows chaining additional\nfield lookups. Takes an integer between 0 and 59.\n\nExample:\n\n\n```python\nEvent.objects.filter(timestamp__minute=29)\nEvent.objects.filter(time__minute=46)\nEvent.objects.filter(timestamp__minute__gte=29)\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE EXTRACT('minute' FROM timestamp) = '29';\nSELECT ... WHERE EXTRACT('minute' FROM time) = '46';\nSELECT ... WHERE EXTRACT('minute' FROM timestamp) >= '29';\n```\n\n(The exact SQL syntax varies for each database engine.)\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires [time zone definitions\nin the database <database-time-zone-definitions>](time zone definitions\nin the database <database-time-zone-definitions>).",
       "example": "Event.objects.filter(timestamp__minute=29)\nEvent.objects.filter(time__minute=46)\nEvent.objects.filter(timestamp__minute__gte=29)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#minute"
     },
     {
       "name": "second",
-      "description": "For datetime and time fields, an exact second match. Allows chaining additional\nfield lookups. Takes an integer between 0 and 59.",
+      "description": "For datetime and time fields, an exact second match. Allows chaining additional\nfield lookups. Takes an integer between 0 and 59.\n\nExample:\n\n\n```python\nEvent.objects.filter(timestamp__second=31)\nEvent.objects.filter(time__second=2)\nEvent.objects.filter(timestamp__second__gte=31)\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE EXTRACT('second' FROM timestamp) = '31';\nSELECT ... WHERE EXTRACT('second' FROM time) = '2';\nSELECT ... WHERE EXTRACT('second' FROM timestamp) >= '31';\n```\n\n(The exact SQL syntax varies for each database engine.)\n\nWhen `USE_TZ` is `True`, datetime fields are converted to the\ncurrent time zone before filtering. This requires [time zone definitions\nin the database <database-time-zone-definitions>](time zone definitions\nin the database <database-time-zone-definitions>).",
       "example": "Event.objects.filter(timestamp__second=31)\nEvent.objects.filter(time__second=2)\nEvent.objects.filter(timestamp__second__gte=31)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#second"
     },
     {
       "name": "isnull",
-      "description": "Takes either `True` or `False`, which correspond to SQL queries of\n`IS NULL` and `IS NOT NULL`, respectively.",
+      "description": "Takes either `True` or `False`, which correspond to SQL queries of\n`IS NULL` and `IS NOT NULL`, respectively.\n\nExample:\n\n\n```python\nEntry.objects.filter(pub_date__isnull=True)\n```\n\nSQL equivalent:\n\n\n```python\nSELECT ... WHERE pub_date IS NULL;\n```",
       "example": "Entry.objects.filter(pub_date__isnull=True)",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#isnull"
     },
     {
       "name": "regex",
-      "description": "Case-sensitive regular expression match.\n\nThe regular expression syntax is that of the database backend in use.\nIn the case of SQLite, which has no built in regular expression support,\nthis feature is provided by a (Python) user-defined REGEXP function, and\nthe regular expression syntax is therefore that of Python's `re` module.",
+      "description": "Case-sensitive regular expression match.\n\nThe regular expression syntax is that of the database backend in use.\nIn the case of SQLite, which has no built in regular expression support,\nthis feature is provided by a (Python) user-defined REGEXP function, and\nthe regular expression syntax is therefore that of Python's `re` module.\n\nExample:\n\n\n```python\nEntry.objects.get(title__regex=r\"^(An?|The) +\")\n```\n\nSQL equivalents:\n\n\n```python\nSELECT ... WHERE title REGEXP BINARY '^(An?|The) +'; -- MySQL\n\nSELECT ... WHERE REGEXP_LIKE(title, '^(An?|The) +', 'c'); -- Oracle\n\nSELECT ... WHERE title ~ '^(An?|The) +'; -- PostgreSQL\n\nSELECT ... WHERE title REGEXP '^(An?|The) +'; -- SQLite\n```\n\nUsing raw strings (e.g., `r'foo'` instead of `'foo'`) for passing in the\nregular expression syntax is recommended.",
       "example": "Entry.objects.get(title__regex=r\"^(An?|The) +\")",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#regex"
     },
     {
       "name": "iregex",
-      "description": "Case-insensitive regular expression match.",
+      "description": "Case-insensitive regular expression match.\n\nExample:\n\n\n```python\nEntry.objects.get(title__iregex=r\"^(an?|the) +\")\n```\n\nSQL equivalents:\n\n\n```python\nSELECT ... WHERE title REGEXP '^(an?|the) +'; -- MySQL\n\nSELECT ... WHERE REGEXP_LIKE(title, '^(an?|the) +', 'i'); -- Oracle\n\nSELECT ... WHERE title ~* '^(an?|the) +'; -- PostgreSQL\n\nSELECT ... WHERE title REGEXP '(?i)^(an?|the) +'; -- SQLite\n```",
       "example": "Entry.objects.get(title__iregex=r\"^(an?|the) +\")",
       "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/querysets/#iregex"
     }

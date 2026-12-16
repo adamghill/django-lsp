@@ -56,6 +56,12 @@ def main():
         help="Do not regenerate JSON catalogs after syncing",
     )
 
+    parser.add_argument(
+        "--no-download",
+        action="store_true",
+        help="Do not download documentation files (use existing cache)",
+    )
+
     args = parser.parse_args()
     cache_dir = Path(args.cache_dir)
 
@@ -65,16 +71,19 @@ def main():
     retrieved_at = datetime.now(timezone.utc).isoformat()
 
     count = 0
-    for local_path, remote_path in DOCS_MAP.items():
-        url = base_url + remote_path
-        dest = cache_dir / local_path
-        try:
-            download_file(url, dest)
-            count += 1
-        except Exception as e:
-            print(f"Error downloading {url}: {e}", file=sys.stderr)
+    if not args.no_download:
+        for local_path, remote_path in DOCS_MAP.items():
+            url = base_url + remote_path
+            dest = cache_dir / local_path
+            try:
+                download_file(url, dest)
+                count += 1
+            except Exception as e:
+                print(f"Error downloading {url}: {e}", file=sys.stderr)
 
-    print(f"\nSynced {count} documentation files to {cache_dir}")
+        print(f"\nSynced {count} documentation files to {cache_dir}")
+    else:
+        print(f"Skipping download (using files in {cache_dir})")
 
     if args.no_gen:
         print("Skipping JSON generation.")

@@ -94,13 +94,15 @@ def _fetch_configuration(revalidate: bool = False) -> None:
 
                 version = server_settings["djangoVersion"]
 
-                comp = get_orm_completion_feature()
-                if comp and hasattr(comp, "doc_generator"):
-                    comp.doc_generator.django_version = version
+                # Add guard clauses to ensure ORM features are ready
+                if model_loader and document_cache:
+                    comp = get_orm_completion_feature(model_loader, document_cache)
+                    if comp and hasattr(comp, "doc_generator"):
+                        comp.doc_generator.django_version = version
 
-                hvr = get_orm_hover_feature()
-                if hvr and hasattr(hvr, "doc_generator"):
-                    hvr.doc_generator.django_version = version
+                    hvr = get_orm_hover_feature(model_loader, document_cache)
+                    if hvr and hasattr(hvr, "doc_generator"):
+                        hvr.doc_generator.django_version = version
         except Exception as e:
             logger.exception("Error in _on_config: %s", e)
 

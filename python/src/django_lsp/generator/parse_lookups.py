@@ -11,15 +11,15 @@ Usage:
 
 import argparse
 import json
-import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 from django_lsp.generator.common import (
-    clean_rst_markup,
+    RSTDoc,
     extract_code_example,
+    section_body,
 )
 
 
@@ -31,53 +31,27 @@ class DjangoLookup:
     docs_url: str = ""
 
 
-def parse_querysets_rst(content: str) -> list[DjangoLookup]:
+def parse_querysets_rst(content: str) -> List[DjangoLookup]:
     """Parse the RST content and extract field lookups."""
+    doc = RSTDoc(content)
     lookups = []
 
-    # Pattern: .. fieldlookup:: LOOKUP_NAME
-    lookup_pattern = re.compile(r"^\.\. fieldlookup:: (\S+)\s*$", re.MULTILINE)
-    markers = list(lookup_pattern.finditer(content))
+    # Find all fieldlookup targets
+    lookup_nodes = doc.find_directives("fieldlookup")
+    # Also look for 'lookup' if some versions use that
+    lookup_nodes.extend(doc.find_directives("lookup"))
 
-    for i, marker in enumerate(markers):
-        lookup_name = marker.group(1)
-        start_pos = marker.end()
+    for node in lookup_nodes:
+        lookup_name = node["args"][0]
 
-        # Find end position (next marker or start of next big section)
-        if i + 1 < len(markers):
-            end_pos = markers[i + 1].start()
-        else:
-            # Look for next major section if it's the last lookup
-            next_sec = content.find("\n\nQuery-related tools", start_pos)
-            end_pos = next_sec if next_sec != -1 else len(content)
+        section, markdown_content = doc.get_labelled_content(node)
+        example = extract_code_example(section_body(section)) if section else ""
 
-        section = content[start_pos:end_pos].strip()
+        # description (clean up and strip pointers)
+        description = markdown_content
+        # If there's an "SQL equivalent" section, we might want to keep it or hide it
+        # For now, we'll keep it but it might be long.
 
-        # Extract heading (usually lookup_name underlined)
-        # Skip the heading part to get to the description
-        lines = section.split("\n")
-        desc_start_idx = 0
-        for idx, line in enumerate(lines):
-            if line.strip() == lookup_name or line.strip() == f"``{lookup_name}``":
-                if idx + 1 < len(lines) and (
-                    lines[idx + 1].startswith("~~~") or lines[idx + 1].startswith("---")
-                ):
-                    desc_start_idx = idx + 2
-                    break
-
-        description_text = "\n".join(lines[desc_start_idx:]).strip()
-
-        # Extract example before cleaning description
-        example = extract_code_example(description_text)
-
-        # Clean description: remove examples and other directives
-        # Split by the first occurrence of common example markers
-        clean_desc = description_text
-        for marker_str in ["Example::", ".. code-block::", "SQL equivalent:"]:
-            if marker_str in clean_desc:
-                clean_desc = clean_desc.split(marker_str)[0]
-
-        description = clean_rst_markup(clean_desc)
         docs_url = f"https://docs.djangoproject.com/en/stable/ref/models/querysets/#{lookup_name}"
 
         lookup = DjangoLookup(

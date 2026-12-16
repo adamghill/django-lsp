@@ -88,6 +88,12 @@ class SettingsCatalog:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
 
+        # Handle new format with metadata
+        if isinstance(data, dict) and "data" in data:
+            settings_list = data["data"]
+        else:
+            settings_list = data
+
         def process_setting(
             data: dict, parent: Optional[DjangoSetting] = None
         ) -> DjangoSetting:
@@ -115,7 +121,7 @@ class SettingsCatalog:
 
             return setting
 
-        for item in data:
+        for item in settings_list:
             process_setting(item)
 
     def get(self, name: str) -> Optional[DjangoSetting]:

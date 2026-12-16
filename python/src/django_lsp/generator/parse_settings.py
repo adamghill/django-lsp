@@ -17,11 +17,13 @@ import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 from django_lsp.generator.common import (
-    clean_rst_markup,
+    RSTDoc,
     extract_code_example,
+    nodes,
+    section_body,
     slugify,
     strip_trailing_pointers,
 )
@@ -103,130 +105,65 @@ def determine_category(label: str, nested_in: Optional[str]) -> str:
     return "Core"
 
 
-def parse_settings_rst(content: str) -> list[DjangoSetting]:
+def _short_name(setting_name: str, parent_rst: str, parent_label: str) -> str:
+    """Strip the parent's prefix from a nested setting's RST name (``DATABASE-ENGINE`` -> ``ENGINE``)."""
+    parent_prefixes = [
+        parent_rst.upper().replace("-", "_") + "_",
+        parent_label.upper().replace(".", "_") + "_",
+    ]
+    if "." in parent_label:
+        parent_prefixes.append(parent_label.split(".")[-1].upper() + "_")
+    if parent_label.split(".")[0].upper() == "DATABASES":
+        parent_prefixes.append("DATABASE_")
+
+    name = setting_name.upper().replace("-", "_")
+    for prefix in parent_prefixes:
+        if name.startswith(prefix):
+            name = name[len(prefix) :]
+
+    return name.strip("_ -")
+
+
+def parse_settings_rst(content: str) -> List[DjangoSetting]:
     """Parse the RST content and extract settings."""
+    doc = RSTDoc(content)
     settings = []
+    setting_by_section: dict[int, DjangoSetting] = {}
 
-    # Split by setting markers
-    # Pattern: .. setting:: SETTING_NAME
-    setting_pattern = re.compile(r"^\.\. setting:: (\S+)\s*$", re.MULTILINE)
-
-    # Find all setting markers and their positions
-    markers = list(setting_pattern.finditer(content))
-
-    # Track parent settings for nested detection
-    # Stack stores (rst_name, label)
-    parent_stack = []
-
-    for i, marker in enumerate(markers):
-        setting_name = marker.group(1)
-        start_pos = marker.end()
-
-        # Find end position (next marker or end of content)
-        if i + 1 < len(markers):
-            end_pos = markers[i + 1].start()
-        else:
-            end_pos = len(content)
-
-        section = content[start_pos:end_pos].strip()
-
-        # Skip if section is too short
-        if len(section) < 20:
+    for node in doc.find_directives("setting"):
+        setting_name = node["args"][0]
+        section, markdown_content = doc.get_labelled_content(node)
+        if section is None or id(section) in setting_by_section:
             continue
 
-        # Determine depth by checking the underline
-        underline_match = re.search(r"\n(-{3,}|~{3,}|\^{3,})\s*\n", section)
-
-        nested_in = None
-        if underline_match:
-            underline = underline_match.group(1)[0]
-            underline_chars = ["-", "~", "^"]
-            depth = (
-                underline_chars.index(underline) if underline in underline_chars else 0
-            )
-
-            # Pop stack down to the current depth
-            parent_stack = parent_stack[:depth]
-
-            # The current immediate parent is the top of the stack
-            if parent_stack:
-                nested_in = parent_stack[-1][0]
-
-        # name will be calculated below based on nesting depth
-
-        # Extract default value
-        default_match = re.search(
-            r"Default:\s*(.+?)(?:\n\n|\n[A-Z])", section, re.DOTALL
-        )
+        default_match = re.search(r"Default: `(.*?)`(?: (\([^)\n]*\)))?", markdown_content)
         default_value = ""
         if default_match:
-            default_value = default_match.group(1).strip()
-            # Clean up multi-line defaults
-            default_value = re.sub(r"\s+", " ", default_value)
-            # Remove RST code blocks
-            default_value = re.sub(r"``([^`]+)``", r"\1", default_value)
+            default_value = " ".join(part for part in default_match.groups() if part)
 
-        # Extract description (text after default until next heading or code block)
-        desc_match = re.search(
-            r"Default:[^\n]*\n\n(.+?)(?:\n\n\.\. |\n[A-Z][a-z]+ [a-z]+::|$)",
-            section,
-            re.DOTALL,
-        )
-        description = ""
-        if desc_match:
-            description = strip_trailing_pointers(clean_rst_markup(desc_match.group(1)))
+        description = strip_trailing_pointers(markdown_content)
+        if default_match:
+            description = description.replace(default_match.group(0), "").strip()
 
-        # Extract code example
-        example = extract_code_example(section)
+        example = extract_code_example(section_body(section))
 
-        # Generate docs URL
-        docs_url = f"https://docs.djangoproject.com/en/stable/ref/settings/#{slugify(setting_name)}"
+        parent = None
+        ancestor = section.parent
+        while ancestor is not None and not isinstance(ancestor, nodes.document):
+            if id(ancestor) in setting_by_section:
+                parent = setting_by_section[id(ancestor)]
+                break
+            ancestor = ancestor.parent
 
-        # Determine category
-        category = determine_category(setting_name, nested_in)
-
-        # Create the setting object
-        label = setting_name
         name = setting_name
-
-        if parent_stack:
-            parent_rst, parent_label = parent_stack[-1]
-
-            # Prepare potential prefixes to strip
-            parent_prefixes = [
-                parent_rst.upper().replace("-", "_") + "_",
-                parent_rst.upper().replace("-", "_") + "-",
-                parent_label.upper().replace(".", "_") + "_",
-                parent_label.upper().replace(".", "_") + "-",
-            ]
-
-            # Add short versions of parent names as prefixes
-            if "." in parent_label:
-                short_parent = parent_label.split(".")[-1]
-                parent_prefixes.append(short_parent.upper() + "_")
-                parent_prefixes.append(short_parent.upper() + "-")
-
-            # Special case for DATABASES
-            if "DATABASES" in [p[0].upper() for p in parent_stack]:
-                parent_prefixes.append("DATABASE_")
-                parent_prefixes.append("DATABASE-")
-
-            # Strip prefixes from the current setting name to get its short name
-            s_clean = setting_name.upper().replace("-", "_")
-            for prefix in parent_prefixes:
-                if s_clean.startswith(prefix):
-                    s_clean = s_clean[len(prefix) :]
-
-            # Ensure we remove any remaining leading underscores/dashes after prefix stripping
-            name = s_clean.strip("_ -")
-            label = f"{parent_label}.{name}"
-        else:
-            label = setting_name
-            name = setting_name
-
-        # Update parent stack for NEXT settings
-        if underline_match:
-            parent_stack.append((setting_name, label))
+        label = setting_name
+        nested_in = None
+        ancestor_labels: list[str] = []
+        if parent:
+            nested_in = parent.rst_name
+            ancestor_labels = [*parent.parent_labels, parent.label]
+            name = _short_name(setting_name, parent.rst_name, parent.label)
+            label = f"{parent.label}.{name}"
 
         setting = DjangoSetting(
             label=label,
@@ -234,14 +171,14 @@ def parse_settings_rst(content: str) -> list[DjangoSetting]:
             description=description,
             example=example,
             default=default_value,
-            docs_url=docs_url,
+            docs_url=f"https://docs.djangoproject.com/en/stable/ref/settings/#{slugify(setting_name)}",
             nested_in=nested_in,
-            parent_labels=[p[1] for p in parent_stack[:-1]],
+            parent_labels=ancestor_labels,
             deprecated=False,
-            category=category,
+            category=determine_category(setting_name, ancestor_labels[0] if ancestor_labels else None),
             name=name,
         )
-
+        setting_by_section[id(section)] = setting
         settings.append(setting)
 
     return settings

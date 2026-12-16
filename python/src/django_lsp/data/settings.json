@@ -1,11 +1,11 @@
 {
   "sha": "7c54fee7760b1c61fd7f9cb7cc6a2965f4236137",
-  "date": "2026-02-09T12:12:16.549941+00:00",
+  "date": "2026-12-16T12:01:18.570482+00:00",
   "url": "https://raw.githubusercontent.com/django/django/7c54fee7760b1c61fd7f9cb7cc6a2965f4236137/docs/ref/settings.txt",
   "data": [
     {
       "label": "ABSOLUTE_URL_OVERRIDES",
-      "description": "A dictionary mapping `\"app_label.model_name\"` strings to functions that take\na model object and return its URL. This is a way of inserting or overriding\n`get_absolute_url()` methods on a per-installation basis. Example::\n\n    ABSOLUTE_URL_OVERRIDES = {\n        \"blogs.blog\": lambda o: \"/blogs/%s/\" % o.slug,\n        \"news.story\": lambda o: \"/stories/%s/%s/\" % (o.pub_year, o.slug),\n    }\n\nThe model name used in this setting should be all lowercase, regardless of the\ncase of the actual model class name.",
+      "description": "A dictionary mapping `\"app_label.model_name\"` strings to functions that take\na model object and return its URL. This is a way of inserting or overriding\n`get_absolute_url()` methods on a per-installation basis. Example:\n\n\n```python\nABSOLUTE_URL_OVERRIDES = {\n    \"blogs.blog\": lambda o: \"/blogs/%s/\" % o.slug,\n    \"news.story\": lambda o: \"/stories/%s/%s/\" % (o.pub_year, o.slug),\n}\n```\n\nThe model name used in this setting should be all lowercase, regardless of the\ncase of the actual model class name.",
       "example": "ABSOLUTE_URL_OVERRIDES = {\n    \"blogs.blog\": lambda o: \"/blogs/%s/\" % o.slug,\n    \"news.story\": lambda o: \"/stories/%s/%s/\" % (o.pub_year, o.slug),\n}",
       "default": "{} (Empty dictionary)",
       "category": "Core",
@@ -14,7 +14,7 @@
     },
     {
       "label": "ADMINS",
-      "description": "A list of all the people who get code error notifications. When\n`DEBUG` and `django.utils.log.AdminEmailHandler`\nis configured in `LOGGING` (done by default), Django emails these\npeople the details of exceptions raised in the request/response cycle.\n\nEach item in the list should be an email address string. Example::\n\n    ADMINS = [\"john@example.com\", '\"Ng, Mary\" <mary@example.com>']",
+      "description": "A list of all the people who get code error notifications. When\n`DEBUG=False` and `AdminEmailHandler`\nis configured in `LOGGING` (done by default), Django emails these\npeople the details of exceptions raised in the request/response cycle.\n\nEach item in the list should be an email address string. Example:\n\n\n```python\nADMINS = [\"john@example.com\", '\"Ng, Mary\" <mary@example.com>']\n```",
       "example": "ADMINS = [\"john@example.com\", '\"Ng, Mary\" <mary@example.com>']",
       "default": "[] (Empty list)",
       "category": "Core",
@@ -23,7 +23,7 @@
     },
     {
       "label": "ALLOWED_HOSTS",
-      "description": "A list of strings representing the host/domain names that this Django site can\nserve. This is a security measure to prevent host-headers-virtual-hosting, which are possible even under many\nseemingly-safe web server configurations.\n\nValues in this list can be fully qualified names (e.g. `'www.example.com'`),\nin which case they will be matched against the request's `Host` header\nexactly (case-insensitive, not including port). A value beginning with a period\ncan be used as a subdomain wildcard: `'.example.com'` will match\n`example.com`, `www.example.com`, and any other subdomain of\n`example.com`. A value of `'*'` will match anything; in this case you are\nresponsible to provide your own validation of the `Host` header (perhaps in a\nmiddleware; if so this middleware must be listed first in\n`MIDDLEWARE`).\n\nDjango also allows the fully qualified domain name (FQDN) of any entries.\nSome browsers include a trailing dot in the `Host` header which Django\nstrips when performing host validation.",
+      "description": "A list of strings representing the host/domain names that this Django site can\nserve. This is a security measure to prevent [HTTP Host header attacks](host-headers-virtual-hosting), which are possible even under many\nseemingly-safe web server configurations.\n\nValues in this list can be fully qualified names (e.g. `'www.example.com'`),\nin which case they will be matched against the request's `Host` header\nexactly (case-insensitive, not including port). A value beginning with a period\ncan be used as a subdomain wildcard: `'.example.com'` will match\n`example.com`, `www.example.com`, and any other subdomain of\n`example.com`. A value of `'*'` will match anything; in this case you are\nresponsible to provide your own validation of the `Host` header (perhaps in a\nmiddleware; if so this middleware must be listed first in\n`MIDDLEWARE`).\n\nDjango also allows the [fully qualified domain name (FQDN)](https://en.wikipedia.org/wiki/Fully_qualified_domain_name) of any entries.\nSome browsers include a trailing dot in the `Host` header which Django\nstrips when performing host validation.\n\nIf the `Host` header (or `X-Forwarded-Host` if\n`USE_X_FORWARDED_HOST` is enabled) does not match any value in this\nlist, the `django.http.HttpRequest.get_host` method will raise\n`SuspiciousOperation`.\n\nWhen `DEBUG` is `True` and `ALLOWED_HOSTS` is empty, the host\nis validated against `['.localhost', '127.0.0.1', '[::1]']`.\n\n`ALLOWED_HOSTS` is also [checked when running tests](topics-testing-advanced-multiple-hosts).\n\nThis validation only applies via `get_host`;\nif your code accesses the `Host` header directly from `request.META` you\nare bypassing this security protection.",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Security",
@@ -32,7 +32,7 @@
     },
     {
       "label": "APPEND_SLASH",
-      "description": "When set to `True`, if the request URL does not match any of the patterns\nin the URLconf and it doesn't end in a slash, an HTTP redirect is issued to the\nsame URL with a slash appended. Note that the redirect may cause any data\nsubmitted in a POST request to be lost.\n\nThe `APPEND_SLASH` setting is only used if\n`django.middleware.common.CommonMiddleware` is installed\n(see /topics/http/middleware). See also `PREPEND_WWW`.",
+      "description": "When set to `True`, if the request URL does not match any of the patterns\nin the URLconf and it doesn't end in a slash, an HTTP redirect is issued to the\nsame URL with a slash appended. Note that the redirect may cause any data\nsubmitted in a POST request to be lost.\n\nThe `APPEND_SLASH` setting is only used if\n`CommonMiddleware` is installed\n(see [/topics/http/middleware](/topics/http/middleware)). See also `PREPEND_WWW`.",
       "example": "",
       "default": "True",
       "category": "Core",
@@ -41,7 +41,7 @@
     },
     {
       "label": "AUTHENTICATION_BACKENDS",
-      "description": "A list of authentication backend classes (as strings) to use when attempting to\nauthenticate a user. See the authentication-backends for details.",
+      "description": "A list of authentication backend classes (as strings) to use when attempting to\nauthenticate a user. See the [authentication backends documentation](authentication-backends) for details.",
       "example": "",
       "default": "['django.contrib.auth.backends.ModelBackend']",
       "category": "Core",
@@ -50,7 +50,7 @@
     },
     {
       "label": "AUTH_PASSWORD_VALIDATORS",
-      "description": "The list of validators that are used to check the strength of user's passwords.\nSee password-validation for more details. By default, no validation is\nperformed and all passwords are accepted.",
+      "description": "The list of validators that are used to check the strength of user's passwords.\nSee [password-validation](password-validation) for more details. By default, no validation is\nperformed and all passwords are accepted.",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Auth",
@@ -59,8 +59,8 @@
     },
     {
       "label": "AUTH_USER_MODEL",
-      "description": "The model to use to represent a User. See auth-custom-user.",
-      "example": "You cannot change the AUTH_USER_MODEL setting during the lifetime of\na project (i.e. once you have made and migrated models that depend on it)\nwithout serious effort. It is intended to be set at the project start,\nand the model it refers to must be available in the first migration of\nthe app that it lives in.\nSee :ref:`auth-custom-user` for more details.",
+      "description": "The model to use to represent a User. See [auth-custom-user](auth-custom-user).\n\n**WARNING:**",
+      "example": "",
       "default": "'auth.User'",
       "category": "Auth",
       "name": "AUTH_USER_MODEL",
@@ -77,14 +77,14 @@
     },
     {
       "label": "CACHES",
-      "description": "{\n        \"default\": {\n            \"BACKEND\": \"django.core.cache.backends.locmem.LocMemCache\",\n        }\n    }\n\nA dictionary containing the settings for all caches to be used with\nDjango. It is a nested dictionary whose contents maps cache aliases\nto a dictionary containing the options for an individual cache.\n\nThe `CACHES` setting must configure a `default` cache;\nany number of additional caches may also be specified. If you\nare using a cache backend other than the local memory cache, or\nyou need to define multiple caches, other options will be required.",
+      "description": "Default:\n\n\n```python\n{\n    \"default\": {\n        \"BACKEND\": \"django.core.cache.backends.locmem.LocMemCache\",\n    }\n}\n```\n\nA dictionary containing the settings for all caches to be used with\nDjango. It is a nested dictionary whose contents maps cache aliases\nto a dictionary containing the options for an individual cache.\n\nThe `CACHES` setting must configure a `default` cache;\nany number of additional caches may also be specified. If you\nare using a cache backend other than the local memory cache, or\nyou need to define multiple caches, other options will be required.",
       "example": "{\n    \"default\": {\n        \"BACKEND\": \"django.core.cache.backends.locmem.LocMemCache\",\n    }\n}",
-      "default": ":",
+      "default": "",
       "category": "Caching",
       "children": [
         {
           "label": "CACHES.{}.BACKEND",
-          "description": "The cache backend to use. The built-in cache backends are:\n\n* `'django.core.cache.backends.db.DatabaseCache'`\n* `'django.core.cache.backends.dummy.DummyCache'`\n* `'django.core.cache.backends.filebased.FileBasedCache'`\n* `'django.core.cache.backends.locmem.LocMemCache'`\n* `'django.core.cache.backends.memcached.PyMemcacheCache'`\n* `'django.core.cache.backends.memcached.PyLibMCCache'`\n* `'django.core.cache.backends.redis.RedisCache'`\n\nYou can use a cache backend that doesn't ship with Django by setting\n`CACHES-BACKEND` to a fully-qualified path of a cache\nbackend class (i.e. `mypackage.backends.whatever.WhateverCache`).",
+          "description": "The cache backend to use. The built-in cache backends are:\n\n- `'django.core.cache.backends.db.DatabaseCache'`\n\n\n- `'django.core.cache.backends.dummy.DummyCache'`\n\n\n- `'django.core.cache.backends.filebased.FileBasedCache'`\n\n\n- `'django.core.cache.backends.locmem.LocMemCache'`\n\n\n- `'django.core.cache.backends.memcached.PyMemcacheCache'`\n\n\n- `'django.core.cache.backends.memcached.PyLibMCCache'`\n\n\n- `'django.core.cache.backends.redis.RedisCache'`\n\n\n\nYou can use a cache backend that doesn't ship with Django by setting\n`BACKEND` to a fully-qualified path of a cache\nbackend class (i.e. `mypackage.backends.whatever.WhateverCache`).",
           "example": "",
           "default": "'' (Empty string)",
           "category": "Caching",
@@ -93,7 +93,7 @@
         },
         {
           "label": "CACHES.{}.KEY_FUNCTION",
-          "description": "",
+          "description": "A string containing a dotted path to a function (or any callable) that defines\nhow to compose a prefix, version and key into a final cache key. The default\nimplementation is equivalent to the function:\n\n\n```python\ndef make_key(key, key_prefix, version):\n    return \":\".join([key_prefix, str(version), key])\n```\n\nYou may use any key function you want, as long as it has the same\nargument signature.\n\nSee the [cache documentation](cache_key_transformation) for more\ninformation.",
           "example": "def make_key(key, key_prefix, version):\n    return \":\".join([key_prefix, str(version), key])",
           "default": "",
           "category": "Caching",
@@ -102,7 +102,7 @@
         },
         {
           "label": "CACHES.{}.KEY_PREFIX",
-          "description": "A string that will be automatically included (prepended by default) to\nall cache keys used by the Django server.\n\nSee the cache_key_prefixing for more information.",
+          "description": "A string that will be automatically included (prepended by default) to\nall cache keys used by the Django server.\n\nSee the [cache documentation](cache_key_prefixing) for more information.",
           "example": "",
           "default": "'' (Empty string)",
           "category": "Caching",
@@ -111,7 +111,7 @@
         },
         {
           "label": "CACHES.{}.LOCATION",
-          "description": "The location of the cache to use. This might be the directory for a\nfile system cache, a host and port for a memcache server, or an identifying\nname for a local memory cache. e.g.::\n\n    CACHES = {\n        \"default\": {\n            \"BACKEND\": \"django.core.cache.backends.filebased.FileBasedCache\",\n            \"LOCATION\": \"/var/tmp/django_cache\",\n        }\n    }",
+          "description": "The location of the cache to use. This might be the directory for a\nfile system cache, a host and port for a memcache server, or an identifying\nname for a local memory cache. e.g.:\n\n\n```python\nCACHES = {\n    \"default\": {\n        \"BACKEND\": \"django.core.cache.backends.filebased.FileBasedCache\",\n        \"LOCATION\": \"/var/tmp/django_cache\",\n    }\n}\n```",
           "example": "CACHES = {\n    \"default\": {\n        \"BACKEND\": \"django.core.cache.backends.filebased.FileBasedCache\",\n        \"LOCATION\": \"/var/tmp/django_cache\",\n    }\n}",
           "default": "'' (Empty string)",
           "category": "Caching",
@@ -120,7 +120,7 @@
         },
         {
           "label": "CACHES.{}.OPTIONS",
-          "description": "Extra parameters to pass to the cache backend. Available parameters\nvary depending on your cache backend.\n\nSome information on available parameters can be found in the\ncache_arguments documentation. For more information,\nconsult your backend module's own documentation.",
+          "description": "Extra parameters to pass to the cache backend. Available parameters\nvary depending on your cache backend.\n\nSome information on available parameters can be found in the\n[cache arguments](cache_arguments) documentation. For more information,\nconsult your backend module's own documentation.",
           "example": "",
           "default": "None",
           "category": "Caching",
@@ -138,7 +138,7 @@
         },
         {
           "label": "CACHES.{}.VERSION",
-          "description": "The default version number for cache keys generated by the Django server.\n\nSee the cache_versioning for more information.",
+          "description": "The default version number for cache keys generated by the Django server.\n\nSee the [cache documentation](cache_versioning) for more information.",
           "example": "",
           "default": "1",
           "category": "Caching",
@@ -151,7 +151,7 @@
     },
     {
       "label": "CACHE_MIDDLEWARE_ALIAS",
-      "description": "The cache connection to use for the the-per-site-cache.",
+      "description": "The cache connection to use for the [cache middleware](the-per-site-cache).",
       "example": "",
       "default": "'default'",
       "category": "Caching",
@@ -160,7 +160,7 @@
     },
     {
       "label": "CACHE_MIDDLEWARE_KEY_PREFIX",
-      "description": "A string which will be prefixed to the cache keys generated by the the-per-site-cache. This prefix is combined with the\n`CACHES-KEY_PREFIX` setting; it does not replace it.\n\nSee /topics/cache.",
+      "description": "A string which will be prefixed to the cache keys generated by the [cache\nmiddleware <the-per-site-cache>](cache\nmiddleware <the-per-site-cache>). This prefix is combined with the\n`KEY_PREFIX` setting; it does not replace it.\n\nSee [/topics/cache](/topics/cache).",
       "example": "",
       "default": "'' (Empty string)",
       "category": "Caching",
@@ -169,7 +169,7 @@
     },
     {
       "label": "CACHE_MIDDLEWARE_SECONDS",
-      "description": "The default integer number of seconds to cache a page for the\nthe-per-site-cache.\n\nSee /topics/cache.",
+      "description": "The default integer number of seconds to cache a page for the\n[cache middleware](the-per-site-cache).\n\nSee [/topics/cache](/topics/cache).",
       "example": "",
       "default": "600",
       "category": "Caching",
@@ -187,7 +187,7 @@
     },
     {
       "label": "CSRF_COOKIE_DOMAIN",
-      "description": "The domain to be used when setting the CSRF cookie. This can be useful for\neasily allowing cross-subdomain requests to be excluded from the normal cross\nsite request forgery protection. It should be set to a string such as\n`\".example.com\"` to allow a POST request from a form on one subdomain to be\naccepted by a view served from another subdomain.\n\nPlease note that the presence of this setting does not imply that Django's CSRF\nprotection is safe from cross-subdomain attacks by default - please see the\ncsrf-limitations section.",
+      "description": "The domain to be used when setting the CSRF cookie. This can be useful for\neasily allowing cross-subdomain requests to be excluded from the normal cross\nsite request forgery protection. It should be set to a string such as\n`\".example.com\"` to allow a POST request from a form on one subdomain to be\naccepted by a view served from another subdomain.\n\nPlease note that the presence of this setting does not imply that Django's CSRF\nprotection is safe from cross-subdomain attacks by default - please see the\n[CSRF limitations](csrf-limitations) section.",
       "example": "",
       "default": "None",
       "category": "Security",
@@ -196,7 +196,7 @@
     },
     {
       "label": "CSRF_COOKIE_HTTPONLY",
-      "description": "Whether to use `HttpOnly` flag on the CSRF cookie. If this is set to\n`True`, client-side JavaScript will not be able to access the CSRF cookie.\n\nDesignating the CSRF cookie as `HttpOnly` doesn't offer any practical\nprotection because CSRF is only to protect against cross-domain attacks. If an\nattacker can read the cookie via JavaScript, they're already on the same domain\nas far as the browser knows, so they can do anything they like anyway. (XSS is\na much bigger hole than CSRF.)\n\nAlthough the setting offers little practical benefit, it's sometimes required\nby security auditors.\n\nIf you enable this and need to send the value of the CSRF token with an AJAX\nrequest, your JavaScript must pull the value acquiring-csrf-token-from-html instead of acquiring-csrf-token-from-cookie.\n\nSee `SESSION_COOKIE_HTTPONLY` for details on `HttpOnly`.",
+      "description": "Whether to use `HttpOnly` flag on the CSRF cookie. If this is set to\n`True`, client-side JavaScript will not be able to access the CSRF cookie.\n\nDesignating the CSRF cookie as `HttpOnly` doesn't offer any practical\nprotection because CSRF is only to protect against cross-domain attacks. If an\nattacker can read the cookie via JavaScript, they're already on the same domain\nas far as the browser knows, so they can do anything they like anyway. (XSS is\na much bigger hole than CSRF.)\n\nAlthough the setting offers little practical benefit, it's sometimes required\nby security auditors.\n\nIf you enable this and need to send the value of the CSRF token with an AJAX\nrequest, your JavaScript must pull the value [from a hidden CSRF token\nform input <acquiring-csrf-token-from-html>](from a hidden CSRF token\nform input <acquiring-csrf-token-from-html>) instead of [from the cookie](acquiring-csrf-token-from-cookie).\n\nSee `SESSION_COOKIE_HTTPONLY` for details on `HttpOnly`.",
       "example": "",
       "default": "False",
       "category": "Security",
@@ -205,7 +205,7 @@
     },
     {
       "label": "CSRF_COOKIE_NAME",
-      "description": "The name of the cookie to use for the CSRF authentication token. This can be\nwhatever you want (as long as it's different from the other cookie names in\nyour application). See /ref/csrf.",
+      "description": "The name of the cookie to use for the CSRF authentication token. This can be\nwhatever you want (as long as it's different from the other cookie names in\nyour application). See [/ref/csrf](/ref/csrf).",
       "example": "",
       "default": "'csrftoken'",
       "category": "Security",
@@ -223,7 +223,7 @@
     },
     {
       "label": "CSRF_COOKIE_SAMESITE",
-      "description": "The value of the SameSite flag on the CSRF cookie. This flag prevents the\ncookie from being sent in cross-site requests.\n\nSee `SESSION_COOKIE_SAMESITE` for details about `SameSite`.",
+      "description": "The value of the [SameSite](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie#samesitesamesite-value) flag on the CSRF cookie. This flag prevents the\ncookie from being sent in cross-site requests.\n\nSee `SESSION_COOKIE_SAMESITE` for details about `SameSite`.",
       "example": "",
       "default": "'Lax'",
       "category": "Security",
@@ -241,7 +241,7 @@
     },
     {
       "label": "CSRF_FAILURE_VIEW",
-      "description": "A dotted path to the view function to be used when an incoming request is\nrejected by the /ref/csrf. The function should have\nthis signature::\n\n    def csrf_failure(request, reason=\"\"): ...\n\nwhere `reason` is a short message (intended for developers or logging, not\nfor end users) indicating the reason the request was rejected. It should return\nan `django.http.HttpResponseForbidden`.\n\n`django.views.csrf.csrf_failure()` accepts an additional `template_name`\nparameter that defaults to `'403_csrf.html'`. If a template with that name\nexists, it will be used to render the page.",
+      "description": "A dotted path to the view function to be used when an incoming request is\nrejected by the [CSRF protection](/ref/csrf). The function should have\nthis signature:\n\n\n```python\ndef csrf_failure(request, reason=\"\"): ...\n```\n\nwhere `reason` is a short message (intended for developers or logging, not\nfor end users) indicating the reason the request was rejected. It should return\nan `HttpResponseForbidden`.\n\n`django.views.csrf.csrf_failure()` accepts an additional `template_name`\nparameter that defaults to `'403_csrf.html'`. If a template with that name\nexists, it will be used to render the page.",
       "example": "def csrf_failure(request, reason=\"\"): ...",
       "default": "'django.views.csrf.csrf_failure'",
       "category": "Security",
@@ -259,7 +259,7 @@
     },
     {
       "label": "CSRF_TRUSTED_ORIGINS",
-      "description": "A list of trusted origins for unsafe requests (e.g. `POST`).\n\nFor requests that include the `Origin` header, Django's CSRF protection\nrequires that header match the origin present in the `Host` header.\n\nFor a secure (determined by `django.http.HttpRequest.is_secure()`) unsafe\nrequest that doesn't include the `Origin` header, the request must include a\n`Referer` header that matches the origin in the `Host` header.\n\nThese checks prevent, for example, a `POST` request from\n`subdomain.example.com` from succeeding against `api.example.com`. If you\nneed cross-origin unsafe requests, continuing the example, add\n`'https://subdomain.example.com'` to this list (and/or `http://...` if\nrequests originate from an insecure page).\n\nThe setting also supports subdomains, so you could add\n`'https://*.example.com'`, for example, to allow access from all subdomains\nof `example.com`.",
+      "description": "A list of trusted origins for unsafe requests (e.g. `POST`).\n\nFor requests that include the `Origin` header, Django's CSRF protection\nrequires that header match the origin present in the `Host` header.\n\nFor a secure (determined by `is_secure`) unsafe\nrequest that doesn't include the `Origin` header, the request must include a\n`Referer` header that matches the origin in the `Host` header.\n\nThese checks prevent, for example, a `POST` request from\n`subdomain.example.com` from succeeding against `api.example.com`. If you\nneed cross-origin unsafe requests, continuing the example, add\n`'https://subdomain.example.com'` to this list (and/or `http://...` if\nrequests originate from an insecure page).\n\nThe setting also supports subdomains, so you could add\n`'https://*.example.com'`, for example, to allow access from all subdomains\nof `example.com`.",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Security",
@@ -268,7 +268,7 @@
     },
     {
       "label": "CSRF_USE_SESSIONS",
-      "description": "Whether to store the CSRF token in the user's session instead of in a cookie.\nIt requires the use of `django.contrib.sessions`.\n\nStoring the CSRF token in a cookie (Django's default) is safe, but storing it\nin the session is common practice in other web frameworks and therefore\nsometimes demanded by security auditors.\n\nSince the error-views require the CSRF token,\n`django.contrib.sessions.middleware.SessionMiddleware` must appear in\n`MIDDLEWARE` before any middleware that may raise an exception to\ntrigger an error view (such as `django.core.exceptions.PermissionDenied`)\nif you're using `CSRF_USE_SESSIONS`. See middleware-ordering.",
+      "description": "Whether to store the CSRF token in the user's session instead of in a cookie.\nIt requires the use of `django.contrib.sessions`.\n\nStoring the CSRF token in a cookie (Django's default) is safe, but storing it\nin the session is common practice in other web frameworks and therefore\nsometimes demanded by security auditors.\n\nSince the [default error views](error-views) require the CSRF token,\n`SessionMiddleware` must appear in\n`MIDDLEWARE` before any middleware that may raise an exception to\ntrigger an error view (such as `PermissionDenied`)\nif you're using `CSRF_USE_SESSIONS`. See [middleware-ordering](middleware-ordering).",
       "example": "",
       "default": "False",
       "category": "Security",
@@ -277,14 +277,14 @@
     },
     {
       "label": "DATABASES",
-      "description": "A dictionary containing the settings for all databases to be used with\nDjango. It is a nested dictionary whose contents map a database alias\nto a dictionary containing the options for an individual database.\n\nThe `DATABASES` setting must configure a `default` database;\nany number of additional databases may also be specified.\n\nThe simplest possible settings file is for a single-database setup using\nSQLite. This can be configured using the following::\n\n    DATABASES = {\n        \"default\": {\n            \"ENGINE\": \"django.db.backends.sqlite3\",\n            \"NAME\": \"mydatabase\",\n        }\n    }\n\nWhen connecting to other database backends, such as MariaDB, MySQL, Oracle, or\nPostgreSQL, additional connection parameters will be required. See\nthe `DATABASE-ENGINE` setting below on how to specify\nother database types. This example is for PostgreSQL::\n\n    DATABASES = {\n        \"default\": {\n            \"ENGINE\": \"django.db.backends.postgresql\",\n            \"NAME\": \"mydatabase\",\n            \"USER\": \"mydatabaseuser\",\n            \"PASSWORD\": \"mypassword\",\n            \"HOST\": \"127.0.0.1\",\n            \"PORT\": \"5432\",\n        }\n    }",
+      "description": "A dictionary containing the settings for all databases to be used with\nDjango. It is a nested dictionary whose contents map a database alias\nto a dictionary containing the options for an individual database.\n\nThe `DATABASES` setting must configure a `default` database;\nany number of additional databases may also be specified.\n\nThe simplest possible settings file is for a single-database setup using\nSQLite. This can be configured using the following:\n\n\n```python\nDATABASES = {\n    \"default\": {\n        \"ENGINE\": \"django.db.backends.sqlite3\",\n        \"NAME\": \"mydatabase\",\n    }\n}\n```\n\nWhen connecting to other database backends, such as MariaDB, MySQL, Oracle, or\nPostgreSQL, additional connection parameters will be required. See\nthe `ENGINE` setting below on how to specify\nother database types. This example is for PostgreSQL:\n\n\n```python\nDATABASES = {\n    \"default\": {\n        \"ENGINE\": \"django.db.backends.postgresql\",\n        \"NAME\": \"mydatabase\",\n        \"USER\": \"mydatabaseuser\",\n        \"PASSWORD\": \"mypassword\",\n        \"HOST\": \"127.0.0.1\",\n        \"PORT\": \"5432\",\n    }\n}\n```",
       "example": "DATABASES = {\n    \"default\": {\n        \"ENGINE\": \"django.db.backends.sqlite3\",\n        \"NAME\": \"mydatabase\",\n    }\n}",
       "default": "{} (Empty dictionary)",
       "category": "Databases",
       "children": [
         {
           "label": "DATABASES.{}.ATOMIC_REQUESTS",
-          "description": "Set this to `True` to wrap each view in a transaction on this database. See\ntying-transactions-to-http-requests.",
+          "description": "Set this to `True` to wrap each view in a transaction on this database. See\n[tying-transactions-to-http-requests](tying-transactions-to-http-requests).",
           "example": "",
           "default": "False",
           "category": "Databases",
@@ -293,7 +293,7 @@
         },
         {
           "label": "DATABASES.{}.AUTOCOMMIT",
-          "description": "Set this to `False` if you want to deactivate-transaction-management and implement your own.",
+          "description": "Set this to `False` if you want to [disable Django's transaction\nmanagement <deactivate-transaction-management>](disable Django's transaction\nmanagement <deactivate-transaction-management>) and implement your own.",
           "example": "",
           "default": "True",
           "category": "Databases",
@@ -302,7 +302,7 @@
         },
         {
           "label": "DATABASES.{}.ENGINE",
-          "description": "The database backend to use. The built-in database backends are:\n\n* `'django.db.backends.postgresql'`\n* `'django.db.backends.mysql'`\n* `'django.db.backends.sqlite3'`\n* `'django.db.backends.oracle'`\n\nYou can use a database backend that doesn't ship with Django by setting\n`ENGINE` to a fully-qualified path (i.e. `mypackage.backends.whatever`).",
+          "description": "The database backend to use. The built-in database backends are:\n\n- `'django.db.backends.postgresql'`\n\n\n- `'django.db.backends.mysql'`\n\n\n- `'django.db.backends.sqlite3'`\n\n\n- `'django.db.backends.oracle'`\n\n\n\nYou can use a database backend that doesn't ship with Django by setting\n`ENGINE` to a fully-qualified path (i.e. `mypackage.backends.whatever`).",
           "example": "",
           "default": "'' (Empty string)",
           "category": "Databases",
@@ -311,7 +311,7 @@
         },
         {
           "label": "DATABASES.{}.HOST",
-          "description": "Which host to use when connecting to the database. An empty string means\nlocalhost. Not used with SQLite.\n\nIf this value starts with a forward slash (`'/'`) and you're using MySQL,\nMySQL will connect via a Unix socket to the specified socket. For example::\n\n    \"HOST\": \"/var/run/mysql\"\n\nIf you're using MySQL and this value *doesn't* start with a forward slash, then\nthis value is assumed to be the host.\n\nIf you're using PostgreSQL, by default (empty `HOST`), the connection\nto the database is done through UNIX domain sockets ('local' lines in\n`pg_hba.conf`). If your UNIX domain socket is not in the standard location,\nuse the same value of `unix_socket_directory` from `postgresql.conf`.\nIf you want to connect through TCP sockets, set `HOST` to 'localhost'\nor '127.0.0.1' ('host' lines in `pg_hba.conf`).\nOn Windows, you should always define `HOST`, as UNIX domain sockets\nare not available.",
+          "description": "Which host to use when connecting to the database. An empty string means\nlocalhost. Not used with SQLite.\n\nIf this value starts with a forward slash (`'/'`) and you're using MySQL,\nMySQL will connect via a Unix socket to the specified socket. For example:\n\n\n```python\n\"HOST\": \"/var/run/mysql\"\n```\n\nIf you're using MySQL and this value doesn't start with a forward slash, then\nthis value is assumed to be the host.\n\nIf you're using PostgreSQL, by default (empty `HOST`), the connection\nto the database is done through UNIX domain sockets ('local' lines in\n`pg_hba.conf`). If your UNIX domain socket is not in the standard location,\nuse the same value of `unix_socket_directory` from `postgresql.conf`.\nIf you want to connect through TCP sockets, set `HOST` to 'localhost'\nor '127.0.0.1' ('host' lines in `pg_hba.conf`).\nOn Windows, you should always define `HOST`, as UNIX domain sockets\nare not available.",
           "example": "\"HOST\": \"/var/run/mysql\"",
           "default": "'' (Empty string)",
           "category": "Databases",
@@ -329,7 +329,7 @@
         },
         {
           "label": "DATABASES.{}.CONN_MAX_AGE",
-          "description": "The lifetime of a database connection, as an integer of seconds. Use `0` to\nclose database connections at the end of each request — Django's historical\nbehavior — and `None` for unlimited persistent-database-connections.",
+          "description": "The lifetime of a database connection, as an integer of seconds. Use `0` to\nclose database connections at the end of each request — Django's historical\nbehavior — and `None` for unlimited [persistent database connections](persistent-database-connections).",
           "example": "",
           "default": "0",
           "category": "Databases",
@@ -338,7 +338,7 @@
         },
         {
           "label": "DATABASES.{}.CONN_HEALTH_CHECKS",
-          "description": "If set to `True`, existing persistent-database-connections will be health checked before they are\nreused in each request performing database access. If the health check fails,\nthe connection will be reestablished without failing the request when the\nconnection is no longer usable but the database server is ready to accept and\nserve new connections (e.g. after database server restart closing existing\nconnections).",
+          "description": "If set to `True`, existing [persistent database connections](persistent-database-connections) will be health checked before they are\nreused in each request performing database access. If the health check fails,\nthe connection will be reestablished without failing the request when the\nconnection is no longer usable but the database server is ready to accept and\nserve new connections (e.g. after database server restart closing existing\nconnections).",
           "example": "",
           "default": "False",
           "category": "Databases",
@@ -347,7 +347,7 @@
         },
         {
           "label": "DATABASES.{}.OPTIONS",
-          "description": "Extra parameters to use when connecting to the database. Available parameters\nvary depending on your database backend.\n\nSome information on available parameters can be found in the\n/ref/databases documentation. For more information,\nconsult your backend module's own documentation.",
+          "description": "Extra parameters to use when connecting to the database. Available parameters\nvary depending on your database backend.\n\nSome information on available parameters can be found in the\n[Database Backends](/ref/databases) documentation. For more information,\nconsult your backend module's own documentation.",
           "example": "",
           "default": "{} (Empty dictionary)",
           "category": "Databases",
@@ -374,7 +374,7 @@
         },
         {
           "label": "DATABASES.{}.TIME_ZONE",
-          "description": "A string representing the time zone for this database connection or `None`.\nThis inner option of the `DATABASES` setting accepts the same values\nas the general `TIME_ZONE` setting.\n\nWhen `USE_TZ` is `True`, reading datetimes from the database\nreturns aware datetimes with the timezone set to this option's value if not\n`None`, or to UTC otherwise.\n\nWhen `USE_TZ` is `False`, it is an error to set this option.\n\n* If the database backend doesn't support time zones (e.g. SQLite, MySQL,\n  Oracle), Django reads and writes datetimes in local time according to this\n  option if it is set and in UTC if it isn't.\n\n  Changing the connection time zone changes how datetimes are read from and\n  written to the database.\n\n  * If Django manages the database and you don't have a strong reason to do\n    otherwise, you should leave this option unset. It's best to store datetimes\n    in UTC because it avoids ambiguous or nonexistent datetimes during daylight\n    saving time changes. Also, receiving datetimes in UTC keeps datetime\n    arithmetic simple — there's no need to consider potential offset changes\n    over a DST transition.\n\n  * If you're connecting to a third-party database that stores datetimes in a\n    local time rather than UTC, then you must set this option to the\n    appropriate time zone. Likewise, if Django manages the database but\n    third-party systems connect to the same database and expect to find\n    datetimes in local time, then you must set this option.\n\n* If the database backend supports time zones (e.g., PostgreSQL), then the\n  database connection's time zone is set to this value.\n\n  Although setting the `TIME_ZONE` option is very rarely needed, there are\n  situations where it becomes necessary. Specifically, it's recommended to\n  match the general `TIME_ZONE` setting when dealing with raw queries\n  involving date/time functions like PostgreSQL's `date_trunc()` or\n  `generate_series()`, especially when generating time-based series that\n  transition daylight savings.\n\n  This value can be changed at any time, the database will handle the\n  conversion of datetimes to the configured time zone.\n\n  However, this has a downside: receiving all datetimes in local time makes\n  datetime arithmetic more tricky — you must account for possible offset\n  changes over DST transitions.\n\n  Consider converting to local time explicitly with `AT TIME ZONE` in raw SQL\n  queries instead of setting the `TIME_ZONE` option.",
+          "description": "A string representing the time zone for this database connection or `None`.\nThis inner option of the `DATABASES` setting accepts the same values\nas the general `TIME_ZONE` setting.\n\nWhen `USE_TZ` is `True`, reading datetimes from the database\nreturns aware datetimes with the timezone set to this option's value if not\n`None`, or to UTC otherwise.\n\nWhen `USE_TZ` is `False`, it is an error to set this option.\n\n- If the database backend doesn't support time zones (e.g. SQLite, MySQL,\nOracle), Django reads and writes datetimes in local time according to this\noption if it is set and in UTC if it isn't.\n\nChanging the connection time zone changes how datetimes are read from and\nwritten to the database.\n\n- If Django manages the database and you don't have a strong reason to do\notherwise, you should leave this option unset. It's best to store datetimes\nin UTC because it avoids ambiguous or nonexistent datetimes during daylight\nsaving time changes. Also, receiving datetimes in UTC keeps datetime\narithmetic simple — there's no need to consider potential offset changes\nover a DST transition.\n\n\n- If you're connecting to a third-party database that stores datetimes in a\nlocal time rather than UTC, then you must set this option to the\nappropriate time zone. Likewise, if Django manages the database but\nthird-party systems connect to the same database and expect to find\ndatetimes in local time, then you must set this option.\n\n\n\n\n- If the database backend supports time zones (e.g., PostgreSQL), then the\ndatabase connection's time zone is set to this value.\n\nAlthough setting the `TIME_ZONE` option is very rarely needed, there are\nsituations where it becomes necessary. Specifically, it's recommended to\nmatch the general `TIME_ZONE` setting when dealing with raw queries\ninvolving date/time functions like PostgreSQL's `date_trunc()` or\n`generate_series()`, especially when generating time-based series that\ntransition daylight savings.\n\nThis value can be changed at any time, the database will handle the\nconversion of datetimes to the configured time zone.\n\nHowever, this has a downside: receiving all datetimes in local time makes\ndatetime arithmetic more tricky — you must account for possible offset\nchanges over DST transitions.\n\nConsider converting to local time explicitly with `AT TIME ZONE` in raw SQL\nqueries instead of setting the `TIME_ZONE` option.",
           "example": "",
           "default": "None",
           "category": "Databases",
@@ -383,7 +383,7 @@
         },
         {
           "label": "DATABASES.{}.DISABLE_SERVER_SIDE_CURSORS",
-          "description": "Set this to `True` if you want to disable the use of server-side cursors with\n`.QuerySet.iterator()`. transaction-pooling-server-side-cursors\ndescribes the use case.\n\nThis is a PostgreSQL-specific setting.",
+          "description": "Set this to `True` if you want to disable the use of server-side cursors with\n`.QuerySet.iterator`. [transaction-pooling-server-side-cursors](transaction-pooling-server-side-cursors)\ndescribes the use case.\n\nThis is a PostgreSQL-specific setting.",
           "example": "",
           "default": "False",
           "category": "Databases",
@@ -401,35 +401,35 @@
         },
         {
           "label": "DATABASES.{}.TEST",
-          "description": "A dictionary of settings for test databases; for more details about the\ncreation and use of test databases, see the-test-database.",
+          "description": "A dictionary of settings for test databases; for more details about the\ncreation and use of test databases, see [the-test-database](the-test-database).",
           "example": "DATABASES = {\n    \"default\": {\n        \"ENGINE\": \"django.db.backends.postgresql\",\n        \"USER\": \"mydatabaseuser\",\n        \"NAME\": \"mydatabase\",\n        \"TEST\": {\n            \"NAME\": \"mytestdatabase\",\n        },\n    },\n}",
           "default": "{} (Empty dictionary)",
           "category": "Databases",
           "children": [
             {
               "label": "DATABASES.{}.TEST.CHARSET",
-              "description": "The character set encoding used to create the test database. The value of this\nstring is passed directly through to the database, so its format is\nbackend-specific.\n\nSupported by the PostgreSQL_ (`postgresql`) and MySQL_ (`mysql`) backends.",
+              "description": "The character set encoding used to create the test database. The value of this\nstring is passed directly through to the database, so its format is\nbackend-specific.\n\nSupported by the [PostgreSQL](https://www.postgresql.org/docs/current/multibyte.html) (`postgresql`) and [MySQL](https://dev.mysql.com/doc/refman/en/charset-charsets.html) (`mysql`) backends.",
               "example": "",
               "default": "None",
-              "category": "Core",
+              "category": "Databases",
               "name": "CHARSET",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-charset"
             },
             {
               "label": "DATABASES.{}.TEST.COLLATION",
-              "description": "The collation order to use when creating the test database. This value is\npassed directly to the backend, so its format is backend-specific.\n\nOnly supported for the `mysql` backend (see the MySQL manual for details).",
+              "description": "The collation order to use when creating the test database. This value is\npassed directly to the backend, so its format is backend-specific.\n\nOnly supported for the `mysql` backend (see the [MySQL manual](https://dev.mysql.com/doc/refman/en/charset-charsets.html) for details).",
               "example": "",
               "default": "None",
-              "category": "Core",
+              "category": "Databases",
               "name": "COLLATION",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-collation"
             },
             {
               "label": "DATABASES.{}.TEST.DEPENDENCIES",
-              "description": "",
+              "description": ", for all databases other than `default`,\nwhich has no dependencies.\n\nThe creation-order dependencies of the database. See the documentation\non [controlling the creation order of test databases](topics-testing-creation-dependencies) for details.",
               "example": "",
-              "default": "['default'], for all databases other than default, which has no dependencies.",
-              "category": "Core",
+              "default": "['default']",
+              "category": "Databases",
               "name": "DEPENDENCIES",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-dependencies"
             },
@@ -438,34 +438,34 @@
               "description": "When set to `False`, migrations won't run when creating the test database.\nThis is similar to setting `None` as a value in `MIGRATION_MODULES`,\nbut for all apps.",
               "example": "",
               "default": "True",
-              "category": "Core",
+              "category": "Databases",
               "name": "MIGRATE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-migrate"
             },
             {
               "label": "DATABASES.{}.TEST.MIRROR",
-              "description": "The alias of the database that this database should mirror during\ntesting. It depends on transactions and therefore must be used within\n`django.test.TransactionTestCase` instead of\n`django.test.TestCase`.\n\nThis setting exists to allow for testing of primary/replica\n(referred to as master/slave by some databases)\nconfigurations of multiple databases. See the documentation on\ntopics-testing-primaryreplica for details.",
+              "description": "The alias of the database that this database should mirror during\ntesting. It depends on transactions and therefore must be used within\n`TransactionTestCase` instead of\n`TestCase`.\n\nThis setting exists to allow for testing of primary/replica\n(referred to as master/slave by some databases)\nconfigurations of multiple databases. See the documentation on\n[testing primary/replica configurations](topics-testing-primaryreplica) for details.",
               "example": "",
               "default": "None",
-              "category": "Core",
+              "category": "Databases",
               "name": "MIRROR",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-mirror"
             },
             {
               "label": "DATABASES.{}.TEST.NAME",
-              "description": "The name of database to use when running the test suite.\n\nIf the default value (`None`) is used with the SQLite database engine, the\ntests will use a memory resident database. For all other database engines the\ntest database will use the name `'test_' + DATABASE_NAME`.\n\nSee the-test-database.",
+              "description": "The name of database to use when running the test suite.\n\nIf the default value (`None`) is used with the SQLite database engine, the\ntests will use a memory resident database. For all other database engines the\ntest database will use the name `'test_' + DATABASE_NAME`.\n\nSee [the-test-database](the-test-database).",
               "example": "",
               "default": "None",
-              "category": "Core",
+              "category": "Databases",
               "name": "NAME",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-name"
             },
             {
               "label": "DATABASES.{}.TEST.TEMPLATE",
-              "description": "",
+              "description": "This is a PostgreSQL-specific setting.\n\nThe name of a [template](https://www.postgresql.org/docs/current/sql-createdatabase.html) (e.g. `'template0'`) from which to create the test\ndatabase.",
               "example": "",
               "default": "",
-              "category": "Core",
+              "category": "Databases",
               "name": "TEMPLATE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-template"
             },
@@ -474,7 +474,7 @@
               "description": "This is an Oracle-specific setting.\n\nIf it is set to `False`, the test tablespaces won't be automatically created\nat the beginning of the tests or dropped at the end.",
               "example": "",
               "default": "True",
-              "category": "Core",
+              "category": "Databases",
               "name": "CREATE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-create"
             },
@@ -483,7 +483,7 @@
               "description": "This is an Oracle-specific setting.\n\nIf it is set to `False`, the test user won't be automatically created at the\nbeginning of the tests and dropped at the end.",
               "example": "",
               "default": "True",
-              "category": "Core",
+              "category": "Databases",
               "name": "USER_CREATE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-user-create"
             },
@@ -492,7 +492,7 @@
               "description": "This is an Oracle-specific setting.\n\nThe username to use when connecting to the Oracle database that will be used\nwhen running tests. If not provided, Django will use `'test_' + USER`.",
               "example": "",
               "default": "None",
-              "category": "Core",
+              "category": "Databases",
               "name": "USER",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-user"
             },
@@ -501,7 +501,7 @@
               "description": "This is an Oracle-specific setting.\n\nThe password to use when connecting to the Oracle database that will be used\nwhen running tests. If not provided, Django will generate a random password.",
               "example": "",
               "default": "None",
-              "category": "Core",
+              "category": "Databases",
               "name": "PASSWD",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-passwd"
             },
@@ -510,7 +510,7 @@
               "description": "This is an Oracle-specific setting.\n\nIf set to `True`, Oracle Managed Files (OMF) tablespaces will be used.\n`DATAFILE` and `DATAFILE_TMP` will be ignored.",
               "example": "",
               "default": "False",
-              "category": "Core",
+              "category": "Databases",
               "name": "ORACLE_MANAGED_FILES",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-oracle-managed-files"
             },
@@ -519,7 +519,7 @@
               "description": "This is an Oracle-specific setting.\n\nThe name of the tablespace that will be used when running tests. If not\nprovided, Django will use `'test_' + USER`.",
               "example": "",
               "default": "None",
-              "category": "Core",
+              "category": "Databases",
               "name": "TBLSPACE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-tblspace"
             },
@@ -528,7 +528,7 @@
               "description": "This is an Oracle-specific setting.\n\nThe name of the temporary tablespace that will be used when running tests. If\nnot provided, Django will use `'test_' + USER + '_temp'`.",
               "example": "",
               "default": "None",
-              "category": "Core",
+              "category": "Databases",
               "name": "TBLSPACE_TMP",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#test-tblspace-tmp"
             },
@@ -537,16 +537,16 @@
               "description": "This is an Oracle-specific setting.\n\nThe name of the datafile to use for the TBLSPACE. If not provided, Django will\nuse `TBLSPACE + '.dbf'`.",
               "example": "",
               "default": "None",
-              "category": "Core",
+              "category": "Databases",
               "name": "DATAFILE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#datafile"
             },
             {
               "label": "DATABASES.{}.TEST.DATAFILE_TMP",
-              "description": "This is an Oracle-specific setting.\n\nThe name of the datafile to use for the TBLSPACE_TMP. If not provided, Django\nwill use `TBLSPACE_TMP + '.dbf'`.",
+              "description": "This is an Oracle-specific setting.\n\nThe name of the datafile to use for the TBLSPACE\\_TMP. If not provided, Django\nwill use `TBLSPACE_TMP + '.dbf'`.",
               "example": "",
               "default": "None",
-              "category": "Core",
+              "category": "Databases",
               "name": "DATAFILE_TMP",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#datafile-tmp"
             },
@@ -555,16 +555,16 @@
               "description": "This is an Oracle-specific setting.\n\nThe maximum size that the DATAFILE is allowed to grow to.",
               "example": "",
               "default": "'500M'",
-              "category": "Core",
+              "category": "Databases",
               "name": "DATAFILE_MAXSIZE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#datafile-maxsize"
             },
             {
               "label": "DATABASES.{}.TEST.DATAFILE_TMP_MAXSIZE",
-              "description": "This is an Oracle-specific setting.\n\nThe maximum size that the DATAFILE_TMP is allowed to grow to.",
+              "description": "This is an Oracle-specific setting.\n\nThe maximum size that the DATAFILE\\_TMP is allowed to grow to.",
               "example": "",
               "default": "'500M'",
-              "category": "Core",
+              "category": "Databases",
               "name": "DATAFILE_TMP_MAXSIZE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#datafile-tmp-maxsize"
             },
@@ -573,16 +573,16 @@
               "description": "This is an Oracle-specific setting.\n\nThe initial size of the DATAFILE.",
               "example": "",
               "default": "'50M'",
-              "category": "Core",
+              "category": "Databases",
               "name": "DATAFILE_SIZE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#datafile-size"
             },
             {
               "label": "DATABASES.{}.TEST.DATAFILE_TMP_SIZE",
-              "description": "This is an Oracle-specific setting.\n\nThe initial size of the DATAFILE_TMP.",
+              "description": "This is an Oracle-specific setting.\n\nThe initial size of the DATAFILE\\_TMP.",
               "example": "",
               "default": "'50M'",
-              "category": "Core",
+              "category": "Databases",
               "name": "DATAFILE_TMP_SIZE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#datafile-tmp-size"
             },
@@ -591,16 +591,16 @@
               "description": "This is an Oracle-specific setting.\n\nThe amount by which the DATAFILE is extended when more space is required.",
               "example": "",
               "default": "'25M'",
-              "category": "Core",
+              "category": "Databases",
               "name": "DATAFILE_EXTSIZE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#datafile-extsize"
             },
             {
               "label": "DATABASES.{}.TEST.DATAFILE_TMP_EXTSIZE",
-              "description": "This is an Oracle-specific setting.\n\nThe amount by which the DATAFILE_TMP is extended when more space is required.",
+              "description": "This is an Oracle-specific setting.\n\nThe amount by which the DATAFILE\\_TMP is extended when more space is required.",
               "example": "",
               "default": "'25M'",
-              "category": "Core",
+              "category": "Databases",
               "name": "DATAFILE_TMP_EXTSIZE",
               "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#datafile-tmp-extsize"
             }
@@ -614,7 +614,7 @@
     },
     {
       "label": "DATABASE_ROUTERS",
-      "description": "The list of routers that will be used to determine which database\nto use when performing a database query.\n\nSee the documentation on topics-db-multi-db-routing.",
+      "description": "The list of routers that will be used to determine which database\nto use when performing a database query.\n\nSee the documentation on [automatic database routing in multi\ndatabase configurations <topics-db-multi-db-routing>](automatic database routing in multi\ndatabase configurations <topics-db-multi-db-routing>).",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Databases",
@@ -623,16 +623,16 @@
     },
     {
       "label": "DATA_UPLOAD_MAX_MEMORY_SIZE",
-      "description": "The maximum size in bytes that a request body may be before a\n`django.core.exceptions.SuspiciousOperation` (`RequestDataTooBig`) is\nraised. The check is done when accessing `request.body` or `request.POST`\nand is calculated against the total request size excluding any file upload\ndata. You can set this to `None` to disable the check. Applications that are\nexpected to receive unusually large form posts should tune this setting.\n\nThe amount of request data is correlated to the amount of memory needed to\nprocess the request and populate the GET and POST dictionaries. Large requests\ncould be used as a denial-of-service attack vector if left unchecked. Since web\nservers don't typically perform deep request inspection, it's not possible to\nperform a similar check at that level.\n\nSee also `FILE_UPLOAD_MAX_MEMORY_SIZE`.",
+      "description": ".\n\nThe maximum size in bytes that a request body may be before a\n`SuspiciousOperation` (`RequestDataTooBig`) is\nraised. The check is done when accessing `request.body` or `request.POST`\nand is calculated against the total request size excluding any file upload\ndata. You can set this to `None` to disable the check. Applications that are\nexpected to receive unusually large form posts should tune this setting.\n\nThe amount of request data is correlated to the amount of memory needed to\nprocess the request and populate the GET and POST dictionaries. Large requests\ncould be used as a denial-of-service attack vector if left unchecked. Since web\nservers don't typically perform deep request inspection, it's not possible to\nperform a similar check at that level.\n\nSee also `FILE_UPLOAD_MAX_MEMORY_SIZE`.",
       "example": "",
-      "default": "2621440 (i.e. 2.5 MB).",
+      "default": "2621440 (i.e. 2.5 MB)",
       "category": "Core",
       "name": "DATA_UPLOAD_MAX_MEMORY_SIZE",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#data-upload-max-memory-size"
     },
     {
       "label": "DATA_UPLOAD_MAX_NUMBER_FIELDS",
-      "description": "The maximum number of parameters that may be received via GET or POST before a\n`django.core.exceptions.SuspiciousOperation` (`TooManyFields`) is\nraised. You can set this to `None` to disable the check. Applications that\nare expected to receive an unusually large number of form fields should tune\nthis setting.\n\nThe number of request parameters is correlated to the amount of time needed to\nprocess the request and populate the GET and POST dictionaries. Large requests\ncould be used as a denial-of-service attack vector if left unchecked. Since web\nservers don't typically perform deep request inspection, it's not possible to\nperform a similar check at that level.",
+      "description": "The maximum number of parameters that may be received via GET or POST before a\n`SuspiciousOperation` (`TooManyFields`) is\nraised. You can set this to `None` to disable the check. Applications that\nare expected to receive an unusually large number of form fields should tune\nthis setting.\n\nThe number of request parameters is correlated to the amount of time needed to\nprocess the request and populate the GET and POST dictionaries. Large requests\ncould be used as a denial-of-service attack vector if left unchecked. Since web\nservers don't typically perform deep request inspection, it's not possible to\nperform a similar check at that level.",
       "example": "",
       "default": "1000",
       "category": "Core",
@@ -641,7 +641,7 @@
     },
     {
       "label": "DATA_UPLOAD_MAX_NUMBER_FILES",
-      "description": "The maximum number of files that may be received via POST in a\n`multipart/form-data` encoded request before a\n`django.core.exceptions.SuspiciousOperation` (`TooManyFiles`) is\nraised. You can set this to `None` to disable the check. Applications that\nare expected to receive an unusually large number of file fields should tune\nthis setting.\n\nThe number of accepted files is correlated to the amount of time and memory\nneeded to process the request. Large requests could be used as a\ndenial-of-service attack vector if left unchecked. Since web servers don't\ntypically perform deep request inspection, it's not possible to perform a\nsimilar check at that level.",
+      "description": "The maximum number of files that may be received via POST in a\n`multipart/form-data` encoded request before a\n`SuspiciousOperation` (`TooManyFiles`) is\nraised. You can set this to `None` to disable the check. Applications that\nare expected to receive an unusually large number of file fields should tune\nthis setting.\n\nThe number of accepted files is correlated to the amount of time and memory\nneeded to process the request. Large requests could be used as a\ndenial-of-service attack vector if left unchecked. Since web servers don't\ntypically perform deep request inspection, it's not possible to perform a\nsimilar check at that level.",
       "example": "",
       "default": "100",
       "category": "Core",
@@ -650,44 +650,44 @@
     },
     {
       "label": "DATETIME_FORMAT",
-      "description": "The default formatting to use for displaying datetime fields in any part of the\nsystem. Note that the locale-dictated format has higher precedence and will be\napplied instead. See date.\n\nSee also `DATE_FORMAT`, `TIME_FORMAT` and\n`SHORT_DATETIME_FORMAT`.",
+      "description": "The default formatting to use for displaying datetime fields in any part of the\nsystem. Note that the locale-dictated format has higher precedence and will be\napplied instead. See [allowed date format strings](date).\n\nSee also `DATE_FORMAT`, `TIME_FORMAT` and\n`SHORT_DATETIME_FORMAT`.",
       "example": "",
-      "default": "'N j, Y, P' (e.g. Feb. 4, 2003, 4 p.m.)",
+      "default": "'N j, Y, P' (e.g. `Feb. 4, 2003, 4 p.m.`)",
       "category": "i18n",
       "name": "DATETIME_FORMAT",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#datetime-format"
     },
     {
       "label": "DATETIME_INPUT_FORMATS",
-      "description": "[\n        \"%Y-%m-%d %H:%M:%S\",  # '2006-10-25 14:30:59'\n        \"%Y-%m-%d %H:%M:%S.%f\",  # '2006-10-25 14:30:59.000200'\n        \"%Y-%m-%d %H:%M\",  # '2006-10-25 14:30'\n        \"%m/%d/%Y %H:%M:%S\",  # '10/25/2006 14:30:59'\n        \"%m/%d/%Y %H:%M:%S.%f\",  # '10/25/2006 14:30:59.000200'\n        \"%m/%d/%Y %H:%M\",  # '10/25/2006 14:30'\n        \"%m/%d/%y %H:%M:%S\",  # '10/25/06 14:30:59'\n        \"%m/%d/%y %H:%M:%S.%f\",  # '10/25/06 14:30:59.000200'\n        \"%m/%d/%y %H:%M\",  # '10/25/06 14:30'\n    ]\n\nA list of formats that will be accepted when inputting data on a datetime\nfield. Formats will be tried in order, using the first valid one. Note that\nthese format strings use Python's strftime-strptime-behavior, not the format strings from the date\ntemplate filter. Date-only formats are not included as datetime fields will\nautomatically try `DATE_INPUT_FORMATS` in last resort.\n\nThe locale-dictated format has higher precedence and will be applied instead.\n\nSee also `DATE_INPUT_FORMATS` and `TIME_INPUT_FORMATS`.",
+      "description": "Default:\n\n\n```python\n[\n    \"%Y-%m-%d %H:%M:%S\",  # '2006-10-25 14:30:59'\n    \"%Y-%m-%d %H:%M:%S.%f\",  # '2006-10-25 14:30:59.000200'\n    \"%Y-%m-%d %H:%M\",  # '2006-10-25 14:30'\n    \"%m/%d/%Y %H:%M:%S\",  # '10/25/2006 14:30:59'\n    \"%m/%d/%Y %H:%M:%S.%f\",  # '10/25/2006 14:30:59.000200'\n    \"%m/%d/%Y %H:%M\",  # '10/25/2006 14:30'\n    \"%m/%d/%y %H:%M:%S\",  # '10/25/06 14:30:59'\n    \"%m/%d/%y %H:%M:%S.%f\",  # '10/25/06 14:30:59.000200'\n    \"%m/%d/%y %H:%M\",  # '10/25/06 14:30'\n]\n```\n\nA list of formats that will be accepted when inputting data on a datetime\nfield. Formats will be tried in order, using the first valid one. Note that\nthese format strings use Python's [datetime module syntax](strftime-strptime-behavior), not the format strings from the [date](date)\ntemplate filter. Date-only formats are not included as datetime fields will\nautomatically try `DATE_INPUT_FORMATS` in last resort.\n\nThe locale-dictated format has higher precedence and will be applied instead.\n\nSee also `DATE_INPUT_FORMATS` and `TIME_INPUT_FORMATS`.",
       "example": "[\n    \"%Y-%m-%d %H:%M:%S\",  # '2006-10-25 14:30:59'\n    \"%Y-%m-%d %H:%M:%S.%f\",  # '2006-10-25 14:30:59.000200'\n    \"%Y-%m-%d %H:%M\",  # '2006-10-25 14:30'\n    \"%m/%d/%Y %H:%M:%S\",  # '10/25/2006 14:30:59'\n    \"%m/%d/%Y %H:%M:%S.%f\",  # '10/25/2006 14:30:59.000200'\n    \"%m/%d/%Y %H:%M\",  # '10/25/2006 14:30'\n    \"%m/%d/%y %H:%M:%S\",  # '10/25/06 14:30:59'\n    \"%m/%d/%y %H:%M:%S.%f\",  # '10/25/06 14:30:59.000200'\n    \"%m/%d/%y %H:%M\",  # '10/25/06 14:30'\n]",
-      "default": ":",
+      "default": "",
       "category": "i18n",
       "name": "DATETIME_INPUT_FORMATS",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#datetime-input-formats"
     },
     {
       "label": "DATE_FORMAT",
-      "description": "The default formatting to use for displaying date fields in any part of the\nsystem. Note that the locale-dictated format has higher precedence and will be\napplied instead. See date.\n\nSee also `DATETIME_FORMAT`, `TIME_FORMAT` and\n`SHORT_DATE_FORMAT`.",
+      "description": "The default formatting to use for displaying date fields in any part of the\nsystem. Note that the locale-dictated format has higher precedence and will be\napplied instead. See [allowed date format strings](date).\n\nSee also `DATETIME_FORMAT`, `TIME_FORMAT` and\n`SHORT_DATE_FORMAT`.",
       "example": "",
-      "default": "'N j, Y' (e.g. Feb. 4, 2003)",
+      "default": "'N j, Y' (e.g. `Feb. 4, 2003`)",
       "category": "i18n",
       "name": "DATE_FORMAT",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#date-format"
     },
     {
       "label": "DATE_INPUT_FORMATS",
-      "description": "[\n        \"%Y-%m-%d\",  # '2006-10-25'\n        \"%m/%d/%Y\",  # '10/25/2006'\n        \"%m/%d/%y\",  # '10/25/06'\n        \"%b %d %Y\",  # 'Oct 25 2006'\n        \"%b %d, %Y\",  # 'Oct 25, 2006'\n        \"%d %b %Y\",  # '25 Oct 2006'\n        \"%d %b, %Y\",  # '25 Oct, 2006'\n        \"%B %d %Y\",  # 'October 25 2006'\n        \"%B %d, %Y\",  # 'October 25, 2006'\n        \"%d %B %Y\",  # '25 October 2006'\n        \"%d %B, %Y\",  # '25 October, 2006'\n    ]\n\nA list of formats that will be accepted when inputting data on a date field.\nFormats will be tried in order, using the first valid one. Note that these\nformat strings use Python's strftime-strptime-behavior, not the format strings from the date\ntemplate filter.\n\nThe locale-dictated format has higher precedence and will be applied instead.\n\nSee also `DATETIME_INPUT_FORMATS` and `TIME_INPUT_FORMATS`.",
+      "description": "Default:\n\n\n```python\n[\n    \"%Y-%m-%d\",  # '2006-10-25'\n    \"%m/%d/%Y\",  # '10/25/2006'\n    \"%m/%d/%y\",  # '10/25/06'\n    \"%b %d %Y\",  # 'Oct 25 2006'\n    \"%b %d, %Y\",  # 'Oct 25, 2006'\n    \"%d %b %Y\",  # '25 Oct 2006'\n    \"%d %b, %Y\",  # '25 Oct, 2006'\n    \"%B %d %Y\",  # 'October 25 2006'\n    \"%B %d, %Y\",  # 'October 25, 2006'\n    \"%d %B %Y\",  # '25 October 2006'\n    \"%d %B, %Y\",  # '25 October, 2006'\n]\n```\n\nA list of formats that will be accepted when inputting data on a date field.\nFormats will be tried in order, using the first valid one. Note that these\nformat strings use Python's [datetime module syntax](strftime-strptime-behavior), not the format strings from the [date](date)\ntemplate filter.\n\nThe locale-dictated format has higher precedence and will be applied instead.\n\nSee also `DATETIME_INPUT_FORMATS` and `TIME_INPUT_FORMATS`.",
       "example": "[\n    \"%Y-%m-%d\",  # '2006-10-25'\n    \"%m/%d/%Y\",  # '10/25/2006'\n    \"%m/%d/%y\",  # '10/25/06'\n    \"%b %d %Y\",  # 'Oct 25 2006'\n    \"%b %d, %Y\",  # 'Oct 25, 2006'\n    \"%d %b %Y\",  # '25 Oct 2006'\n    \"%d %b, %Y\",  # '25 Oct, 2006'\n    \"%B %d %Y\",  # 'October 25 2006'\n    \"%B %d, %Y\",  # 'October 25, 2006'\n    \"%d %B %Y\",  # '25 October 2006'\n    \"%d %B, %Y\",  # '25 October, 2006'\n]",
-      "default": ":",
+      "default": "",
       "category": "i18n",
       "name": "DATE_INPUT_FORMATS",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#date-input-formats"
     },
     {
       "label": "DEBUG",
-      "description": "A boolean that turns on/off debug mode.\n\nNever deploy a site into production with `DEBUG` turned on.\n\nOne of the main features of debug mode is the display of detailed error pages.\nIf your app raises an exception when `DEBUG` is `True`, Django will\ndisplay a detailed traceback, including a lot of metadata about your\nenvironment, such as all the currently defined Django settings (from\n`settings.py`).\n\nAs a security measure, Django will *not* include settings that might be\nsensitive, such as `SECRET_KEY`. Specifically, it will exclude any\nsetting whose name includes any of the following:\n\n* `'API'`\n* `'KEY'`\n* `'PASS'`\n* `'SECRET'`\n* `'SIGNATURE'`\n* `'TOKEN'`\n\nNote that these are *partial* matches. `'PASS'` will also match PASSWORD,\njust as `'TOKEN'` will also match TOKENIZED and so on.\n\nStill, note that there are always going to be sections of your debug output\nthat are inappropriate for public consumption. File paths, configuration\noptions and the like all give attackers extra information about your server.\n\nIt is also important to remember that when running with `DEBUG`\nturned on, Django will remember every SQL query it executes. This is useful\nwhen you're debugging, but it'll rapidly consume memory on a production server.\n\nFinally, if `DEBUG` is `False`, you also need to properly set\nthe `ALLOWED_HOSTS` setting. Failing to do so will result in all\nrequests being returned as \"Bad Request (400)\".",
-      "example": "The default :file:`settings.py` file created by :djadmin:`django-admin\nstartproject <startproject>` sets ``DEBUG = True`` for convenience.",
+      "description": "A boolean that turns on/off debug mode.\n\nNever deploy a site into production with `DEBUG` turned on.\n\nOne of the main features of debug mode is the display of detailed error pages.\nIf your app raises an exception when `DEBUG` is `True`, Django will\ndisplay a detailed traceback, including a lot of metadata about your\nenvironment, such as all the currently defined Django settings (from\n`settings.py`).\n\nAs a security measure, Django will not include settings that might be\nsensitive, such as `SECRET_KEY`. Specifically, it will exclude any\nsetting whose name includes any of the following:\n\n- `'API'`\n\n\n- `'KEY'`\n\n\n- `'PASS'`\n\n\n- `'SECRET'`\n\n\n- `'SIGNATURE'`\n\n\n- `'TOKEN'`\n\n\n\nNote that these are partial matches. `'PASS'` will also match PASSWORD,\njust as `'TOKEN'` will also match TOKENIZED and so on.\n\nStill, note that there are always going to be sections of your debug output\nthat are inappropriate for public consumption. File paths, configuration\noptions and the like all give attackers extra information about your server.\n\nIt is also important to remember that when running with `DEBUG`\nturned on, Django will remember every SQL query it executes. This is useful\nwhen you're debugging, but it'll rapidly consume memory on a production server.\n\nFinally, if `DEBUG` is `False`, you also need to properly set\nthe `ALLOWED_HOSTS` setting. Failing to do so will result in all\nrequests being returned as \"Bad Request (400)\".\n\n**NOTE:** The default :file:`settings.py` file created by :djadmin:`django-admin\nstartproject <startproject>` sets `DEBUG = True` for convenience.",
+      "example": "",
       "default": "False",
       "category": "Project",
       "name": "DEBUG",
@@ -695,7 +695,7 @@
     },
     {
       "label": "DEBUG_PROPAGATE_EXCEPTIONS",
-      "description": "If set to `True`, Django's exception handling of view functions\n(:data:`~django.conf.urls.handler500`, or the debug view if `DEBUG`\nis `True`) and logging of 500 responses (django-request-logger) is\nskipped and exceptions propagate upward.\n\nThis can be useful for some test setups. It shouldn't be used on a live site\nunless you want your web server (instead of Django) to generate \"Internal\nServer Error\" responses. In that case, make sure your server doesn't show the\nstack trace or other sensitive information in the response.",
+      "description": "If set to `True`, Django's exception handling of view functions\n(`handler500`, or the debug view if `DEBUG`\nis `True`) and logging of 500 responses ([django-request-logger](django-request-logger)) is\nskipped and exceptions propagate upward.\n\nThis can be useful for some test setups. It shouldn't be used on a live site\nunless you want your web server (instead of Django) to generate \"Internal\nServer Error\" responses. In that case, make sure your server doesn't show the\nstack trace or other sensitive information in the response.",
       "example": "",
       "default": "False",
       "category": "Project",
@@ -713,9 +713,9 @@
     },
     {
       "label": "DEFAULT_AUTO_FIELD",
-      "description": "Default primary key field type to use for models that don't have a field with\n`primary_key=True <django.db.models.Field.primary_key>`.",
+      "description": "`django.db.models.BigAutoField``'`\n\nDefault primary key field type to use for models that don't have a field with\n`primary_key=True`.\n\n**ADMONITION:** The value of `DEFAULT_AUTO_FIELD` will be respected when creating new\nauto-created through tables for many-to-many relationships.\n\nUnfortunately, the primary keys of existing auto-created through tables\ncannot currently be updated by the migrations framework.\n\nThis means that if you switch the value of `DEFAULT_AUTO_FIELD` and then\ngenerate migrations, the primary keys of the related models will be\nupdated, as will the foreign keys from the through table, but the primary\nkey of the auto-created through table will not be migrated.\n\nIn order to address this, you should add a\n`RunSQL` operation to your\nmigrations to perform the required `ALTER TABLE` step. You can check the\nexisting table name through `sqlmigrate`, `dbshell`, or with the\nfield’s `remote_field.through._meta.db_table` property.\n\nExplicitly defined through models are already handled by the migrations\nsystem.\n\nAllowing automatic migrations for the primary key of existing auto-created\nthrough tables :ticket:`may be implemented at a later date <32674>`.",
       "example": "",
-      "default": "':class:`django.db.models.BigAutoField`\\ '",
+      "default": "'",
       "category": "Project",
       "name": "DEFAULT_AUTO_FIELD",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#default-auto-field"
@@ -731,18 +731,18 @@
     },
     {
       "label": "DEFAULT_EXCEPTION_REPORTER",
-      "description": "Default exception reporter class to be used if none has been assigned to the\n`django.http.HttpRequest` instance yet. See\ncustom-error-reports.",
+      "description": "`django.views.debug.ExceptionReporter``'`\n\nDefault exception reporter class to be used if none has been assigned to the\n`HttpRequest` instance yet. See\n[custom-error-reports](custom-error-reports).",
       "example": "",
-      "default": "':class:`django.views.debug.ExceptionReporter`\\ '",
+      "default": "'",
       "category": "Core",
       "name": "DEFAULT_EXCEPTION_REPORTER",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#default-exception-reporter"
     },
     {
       "label": "DEFAULT_EXCEPTION_REPORTER_FILTER",
-      "description": "Default exception reporter filter class to be used if none has been assigned to\nthe `django.http.HttpRequest` instance yet.\nSee filtering-error-reports.",
+      "description": "`django.views.debug.SafeExceptionReporterFilter``'`\n\nDefault exception reporter filter class to be used if none has been assigned to\nthe `HttpRequest` instance yet.\nSee [Filtering error reports](filtering-error-reports).",
       "example": "",
-      "default": "':class:`django.views.debug.SafeExceptionReporterFilter`\\ '",
+      "default": "'",
       "category": "Core",
       "name": "DEFAULT_EXCEPTION_REPORTER_FILTER",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#default-exception-reporter-filter"
@@ -758,7 +758,7 @@
     },
     {
       "label": "DEFAULT_INDEX_TABLESPACE",
-      "description": "Default tablespace to use for indexes on fields that don't specify\none, if the backend supports it (see /topics/db/tablespaces).",
+      "description": "Default tablespace to use for indexes on fields that don't specify\none, if the backend supports it (see [/topics/db/tablespaces](/topics/db/tablespaces)).",
       "example": "",
       "default": "'' (Empty string)",
       "category": "Core",
@@ -767,7 +767,7 @@
     },
     {
       "label": "DEFAULT_TABLESPACE",
-      "description": "Default tablespace to use for models that don't specify one, if the\nbackend supports it (see /topics/db/tablespaces).",
+      "description": "Default tablespace to use for models that don't specify one, if the\nbackend supports it (see [/topics/db/tablespaces](/topics/db/tablespaces)).",
       "example": "",
       "default": "'' (Empty string)",
       "category": "Core",
@@ -776,7 +776,7 @@
     },
     {
       "label": "DISALLOWED_USER_AGENTS",
-      "description": "List of compiled regular expression objects representing User-Agent strings\nthat are not allowed to visit any page, systemwide. Use this for bots/crawlers.\nThis is only used if `CommonMiddleware` is installed (see\n/topics/http/middleware).",
+      "description": "List of compiled regular expression objects representing User-Agent strings\nthat are not allowed to visit any page, systemwide. Use this for bots/crawlers.\nThis is only used if `CommonMiddleware` is installed (see\n[/topics/http/middleware](/topics/http/middleware)).",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Core",
@@ -785,18 +785,18 @@
     },
     {
       "label": "EMAIL_BACKEND",
-      "description": "The backend to use for sending emails. For the list of available backends see\ntopic-email-backends.",
+      "description": "`django.core.mail.backends.smtp.EmailBackend``'`\n\nThe backend to use for sending emails. For the list of available backends see\n[topic-email-backends](topic-email-backends).",
       "example": "",
-      "default": "':class:`django.core.mail.backends.smtp.EmailBackend`\\ '",
+      "default": "'",
       "category": "Email",
       "name": "EMAIL_BACKEND",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#email-backend"
     },
     {
       "label": "EMAIL_FILE_PATH",
-      "description": "The directory used by the topic-email-file-backend\nto store output files.",
+      "description": "Default: Not defined\n\nThe directory used by the [file email backend](topic-email-file-backend)\nto store output files.",
       "example": "",
-      "default": "Not defined",
+      "default": "",
       "category": "Email",
       "name": "EMAIL_FILE_PATH",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#email-file-path"
@@ -839,7 +839,7 @@
     },
     {
       "label": "EMAIL_SSL_CERTFILE",
-      "description": "If `EMAIL_USE_SSL` or `EMAIL_USE_TLS` is `True` and the\nsecure connection to the SMTP server requires client authentication, use this\nsetting to specify the path to a PEM-formatted certificate chain file, which\nmust be used in conjunction with `EMAIL_SSL_KEYFILE`.\n\n`EMAIL_SSL_CERTFILE` should not be used with a self-signed server certificate\nor a certificate from a private certificate authority (CA). In such cases, the\nserver's certificate (or the root certificate of the private CA) should be\ninstalled into the system's CA bundle. This can be done by following\nplatform-specific instructions for installing a root CA certificate,\nor by using OpenSSL's `SSL_CERT_FILE` or `SSL_CERT_DIR` environment\nvariables to specify a custom certificate bundle (if modifying the system\nbundle is not possible or desired).\n\nFor more complex scenarios, the SMTP\n`django.core.mail.backends.smtp.EmailBackend` can be subclassed to add\nroot certificates to its `ssl_context` using\n`python:ssl.SSLContext.load_verify_locations()`.",
+      "description": "If `EMAIL_USE_SSL` or `EMAIL_USE_TLS` is `True` and the\nsecure connection to the SMTP server requires client authentication, use this\nsetting to specify the path to a PEM-formatted certificate chain file, which\nmust be used in conjunction with `EMAIL_SSL_KEYFILE`.\n\n`EMAIL_SSL_CERTFILE` should not be used with a self-signed server certificate\nor a certificate from a private certificate authority (CA). In such cases, the\nserver's certificate (or the root certificate of the private CA) should be\ninstalled into the system's CA bundle. This can be done by following\nplatform-specific instructions for installing a root CA certificate,\nor by using OpenSSL's `SSL_CERT_FILE` or `SSL_CERT_DIR` environment\nvariables to specify a custom certificate bundle (if modifying the system\nbundle is not possible or desired).\n\nFor more complex scenarios, the SMTP\n`EmailBackend` can be subclassed to add\nroot certificates to its `ssl_context` using\n`python:ssl.SSLContext.load_verify_locations`.",
       "example": "",
       "default": "None",
       "category": "Email",
@@ -848,7 +848,7 @@
     },
     {
       "label": "EMAIL_SSL_KEYFILE",
-      "description": "If `EMAIL_USE_SSL` or `EMAIL_USE_TLS` is `True`, you can\noptionally specify the path to a PEM-formatted private key file for client\nauthentication of the SSL connection along with `EMAIL_SSL_CERTFILE`.\n\nNote that setting `EMAIL_SSL_CERTFILE` and\n`EMAIL_SSL_KEYFILE` doesn't result in any certificate checking.\nThey're passed to the underlying SSL connection. Please refer to the\ndocumentation of Python's `python:ssl.SSLContext.wrap_socket()` function\nfor details on how the certificate chain file and private key file are handled.",
+      "description": "If `EMAIL_USE_SSL` or `EMAIL_USE_TLS` is `True`, you can\noptionally specify the path to a PEM-formatted private key file for client\nauthentication of the SSL connection along with `EMAIL_SSL_CERTFILE`.\n\nNote that setting `EMAIL_SSL_CERTFILE` and\n`EMAIL_SSL_KEYFILE` doesn't result in any certificate checking.\nThey're passed to the underlying SSL connection. Please refer to the\ndocumentation of Python's `python:ssl.SSLContext.wrap_socket` function\nfor details on how the certificate chain file and private key file are handled.",
       "example": "",
       "default": "None",
       "category": "Email",
@@ -911,26 +911,26 @@
     },
     {
       "label": "FILE_UPLOAD_HANDLERS",
-      "description": "[\n        \"django.core.files.uploadhandler.MemoryFileUploadHandler\",\n        \"django.core.files.uploadhandler.TemporaryFileUploadHandler\",\n    ]\n\nA list of handlers to use for uploading. Changing this setting allows complete\ncustomization -- even replacement -- of Django's upload process.\n\nSee /topics/files for details.",
+      "description": "Default:\n\n\n```python\n[\n    \"django.core.files.uploadhandler.MemoryFileUploadHandler\",\n    \"django.core.files.uploadhandler.TemporaryFileUploadHandler\",\n]\n```\n\nA list of handlers to use for uploading. Changing this setting allows complete\ncustomization -- even replacement -- of Django's upload process.\n\nSee [/topics/files](/topics/files) for details.",
       "example": "[\n    \"django.core.files.uploadhandler.MemoryFileUploadHandler\",\n    \"django.core.files.uploadhandler.TemporaryFileUploadHandler\",\n]",
-      "default": ":",
+      "default": "",
       "category": "Core",
       "name": "FILE_UPLOAD_HANDLERS",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#file-upload-handlers"
     },
     {
       "label": "FILE_UPLOAD_MAX_MEMORY_SIZE",
-      "description": "The maximum size (in bytes) that an upload will be before it gets streamed to\nthe file system. See /topics/files for details.\n\nSee also `DATA_UPLOAD_MAX_MEMORY_SIZE`.",
+      "description": ".\n\nThe maximum size (in bytes) that an upload will be before it gets streamed to\nthe file system. See [/topics/files](/topics/files) for details.\n\nSee also `DATA_UPLOAD_MAX_MEMORY_SIZE`.",
       "example": "",
-      "default": "2621440 (i.e. 2.5 MB).",
+      "default": "2621440 (i.e. 2.5 MB)",
       "category": "Core",
       "name": "FILE_UPLOAD_MAX_MEMORY_SIZE",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#file-upload-max-memory-size"
     },
     {
       "label": "FILE_UPLOAD_PERMISSIONS",
-      "description": "The numeric mode (i.e. `0o644`) to set newly uploaded files to. For\nmore information about what these modes mean, see the documentation for\n`os.chmod()`.\n\nIf `None`, you'll get operating-system dependent behavior. On most platforms,\ntemporary files will have a mode of `0o600`, and files saved from memory will\nbe saved using the system's standard umask.\n\nFor security reasons, these permissions aren't applied to the temporary files\nthat are stored in `FILE_UPLOAD_TEMP_DIR`.\n\nThis setting also determines the default permissions for collected static files\nwhen using the :djadmin:`collectstatic` management command. See\n:djadmin:`collectstatic` for details on overriding it.",
-      "example": "**Always prefix the mode with** ``0o`` **.**\n\nIf you're not familiar with file modes, please note that the ``0o`` prefix\nis very important: it indicates an octal number, which is the way that\nmodes must be specified. If you try to use ``644``, you'll get totally\nincorrect behavior.",
+      "description": "The numeric mode (i.e. `0o644`) to set newly uploaded files to. For\nmore information about what these modes mean, see the documentation for\n`os.chmod`.\n\nIf `None`, you'll get operating-system dependent behavior. On most platforms,\ntemporary files will have a mode of `0o600`, and files saved from memory will\nbe saved using the system's standard umask.\n\nFor security reasons, these permissions aren't applied to the temporary files\nthat are stored in `FILE_UPLOAD_TEMP_DIR`.\n\nThis setting also determines the default permissions for collected static files\nwhen using the :djadmin:`collectstatic` management command. See\n:djadmin:`collectstatic` for details on overriding it.\n\n**WARNING:** Always prefix the mode with `0o` .\n\nIf you're not familiar with file modes, please note that the `0o` prefix\nis very important: it indicates an octal number, which is the way that\nmodes must be specified. If you try to use `644`, you'll get totally\nincorrect behavior.",
+      "example": "",
       "default": "0o644",
       "category": "Core",
       "name": "FILE_UPLOAD_PERMISSIONS",
@@ -938,7 +938,7 @@
     },
     {
       "label": "FILE_UPLOAD_TEMP_DIR",
-      "description": "The directory to store data to (typically files larger than\n`FILE_UPLOAD_MAX_MEMORY_SIZE`) temporarily while uploading files.\nIf `None`, Django will use the standard temporary directory for the operating\nsystem. For example, this will default to `/tmp` on \\*nix-style operating\nsystems.\n\nSee /topics/files for details.",
+      "description": "The directory to store data to (typically files larger than\n`FILE_UPLOAD_MAX_MEMORY_SIZE`) temporarily while uploading files.\nIf `None`, Django will use the standard temporary directory for the operating\nsystem. For example, this will default to `/tmp` on \\*nix-style operating\nsystems.\n\nSee [/topics/files](/topics/files) for details.",
       "example": "",
       "default": "None",
       "category": "Core",
@@ -956,7 +956,7 @@
     },
     {
       "label": "FIXTURE_DIRS",
-      "description": "List of directories searched for fixtures-explanation files,\nin addition to the `fixtures` directory of each application, in search order.\n\nNote that these paths should use Unix-style forward slashes, even on Windows.\n\nSee initial-data-via-fixtures and topics-testing-fixtures.",
+      "description": "List of directories searched for [fixture](fixtures-explanation) files,\nin addition to the `fixtures` directory of each application, in search order.\n\nNote that these paths should use Unix-style forward slashes, even on Windows.\n\nSee [initial-data-via-fixtures](initial-data-via-fixtures) and [topics-testing-fixtures](topics-testing-fixtures).",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Core",
@@ -965,7 +965,7 @@
     },
     {
       "label": "FORCE_SCRIPT_NAME",
-      "description": "If not `None`, this will be used as the value of the `SCRIPT_NAME`\nenvironment variable in any HTTP request. This setting can be used to override\nthe server-provided value of `SCRIPT_NAME`, which may be a rewritten version\nof the preferred value or not supplied at all. It is also used by\n`django.setup()` to set the URL resolver script prefix outside of the\nrequest/response cycle (e.g. in management commands and standalone scripts) to\ngenerate correct URLs when `FORCE_SCRIPT_NAME` is provided.",
+      "description": "If not `None`, this will be used as the value of the `SCRIPT_NAME`\nenvironment variable in any HTTP request. This setting can be used to override\nthe server-provided value of `SCRIPT_NAME`, which may be a rewritten version\nof the preferred value or not supplied at all. It is also used by\n`django.setup` to set the URL resolver script prefix outside of the\nrequest/response cycle (e.g. in management commands and standalone scripts) to\ngenerate correct URLs when `FORCE_SCRIPT_NAME` is provided.",
       "example": "",
       "default": "None",
       "category": "Core",
@@ -974,7 +974,7 @@
     },
     {
       "label": "FORMAT_MODULE_PATH",
-      "description": "A full Python path to a Python package that contains custom format definitions\nfor project locales. If not `None`, Django will check for a `formats.py`\nfile, under the directory named as the current locale, and will use the\nformats defined in this file.\n\nThe name of the directory containing the format definitions is expected to be\nnamed using :term:`locale name` notation, for example `de`, `pt_BR`,\n`en_US`, etc.\n\nFor example, if `FORMAT_MODULE_PATH` is set to `mysite.formats`,\nand current language is `en` (English), Django will expect a directory tree\nlike:",
+      "description": "A full Python path to a Python package that contains custom format definitions\nfor project locales. If not `None`, Django will check for a `formats.py`\nfile, under the directory named as the current locale, and will use the\nformats defined in this file.\n\nThe name of the directory containing the format definitions is expected to be\nnamed using `locale name` notation, for example `de`, `pt_BR`,\n`en_US`, etc.\n\nFor example, if `FORMAT_MODULE_PATH` is set to `mysite.formats`,\nand current language is `en` (English), Django will expect a directory tree\nlike:\n\n\n```python\nmysite/\n    formats/\n        __init__.py\n        en/\n            __init__.py\n            formats.py\n```\n\nYou can also set this setting to a list of Python paths, for example:\n\n\n```python\nFORMAT_MODULE_PATH = [\n    \"mysite.formats\",\n    \"some_app.formats\",\n]\n```\n\nWhen Django searches for a certain format, it will go through all given Python\npaths until it finds a module that actually defines the given format. This\nmeans that formats defined in packages farther up in the list will take\nprecedence over the same formats in packages farther down.\n\nAvailable formats are:\n\n- `DATE_FORMAT`\n\n\n- `DATE_INPUT_FORMATS`\n\n\n- `DATETIME_FORMAT`,\n\n\n- `DATETIME_INPUT_FORMATS`\n\n\n- `DECIMAL_SEPARATOR`\n\n\n- `FIRST_DAY_OF_WEEK`\n\n\n- `MONTH_DAY_FORMAT`\n\n\n- `NUMBER_GROUPING`\n\n\n- `SHORT_DATE_FORMAT`\n\n\n- `SHORT_DATETIME_FORMAT`\n\n\n- `THOUSAND_SEPARATOR`\n\n\n- `TIME_FORMAT`\n\n\n- `TIME_INPUT_FORMATS`\n\n\n- `YEAR_MONTH_FORMAT`",
       "example": "mysite/\n    formats/\n        __init__.py\n        en/\n            __init__.py\n            formats.py",
       "default": "None",
       "category": "Core",
@@ -983,16 +983,16 @@
     },
     {
       "label": "FORM_RENDERER",
-      "description": "The class that renders forms and form widgets. It must implement\nlow-level-widget-render-api. Included form\nrenderers are:\n\n* `'``django.forms.renderers.DjangoTemplates`\\ `'`\n* `'``django.forms.renderers.Jinja2`\\ `'`\n* `'``django.forms.renderers.TemplatesSetting`\\ `'`",
+      "description": "`django.forms.renderers.DjangoTemplates``'`\n\nThe class that renders forms and form widgets. It must implement\n[the low-level render API](low-level-widget-render-api). Included form\nrenderers are:\n\n- `'``django.forms.renderers.DjangoTemplates``'`\n\n\n- `'``django.forms.renderers.Jinja2``'`\n\n\n- `'``django.forms.renderers.TemplatesSetting``'`",
       "example": "",
-      "default": "':class:`django.forms.renderers.DjangoTemplates`\\ '",
+      "default": "'",
       "category": "Core",
       "name": "FORM_RENDERER",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#form-renderer"
     },
     {
       "label": "IGNORABLE_404_URLS",
-      "description": "List of compiled regular expression objects describing URLs that should be\nignored when reporting HTTP 404 errors via email (see\n/howto/error-reporting). Regular expressions are matched against\nrequest's full paths, as returned by\n`django.http.HttpRequest.get_full_path()` (including any query strings).\nUse this if your site does not provide a commonly requested file such as\n`favicon.ico` or `robots.txt`.\n\nThis is only used if\n`django.middleware.common.BrokenLinkEmailsMiddleware` is enabled (see\n/topics/http/middleware).",
+      "description": "List of compiled regular expression objects describing URLs that should be\nignored when reporting HTTP 404 errors via email (see\n[/howto/error-reporting](/howto/error-reporting)). Regular expressions are matched against\nrequest's full paths, as returned by\n`get_full_path` (including any query strings).\nUse this if your site does not provide a commonly requested file such as\n`favicon.ico` or `robots.txt`.\n\nThis is only used if\n`BrokenLinkEmailsMiddleware` is enabled (see\n[/topics/http/middleware](/topics/http/middleware)).",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Core",
@@ -1001,7 +1001,7 @@
     },
     {
       "label": "INSTALLED_APPS",
-      "description": "A list of strings designating all applications that are enabled in this\nDjango installation. Each string should be a dotted Python path to:\n\n* an application configuration class (preferred), or\n* a package containing an application.\n\n/ref/applications.",
+      "description": "A list of strings designating all applications that are enabled in this\nDjango installation. Each string should be a dotted Python path to:\n\n- an application configuration class (preferred), or\n\n\n- a package containing an application.\n\n\n\n[Learn more about application configurations](/ref/applications).\n\n**ADMONITION:** Your code should never access `INSTALLED_APPS` directly. Use\n`django.apps.apps` instead.\n\n**ADMONITION:** Application `names` — the dotted Python\npath to the application package — must be unique. There is no way to\ninclude the same application twice, short of duplicating its code under\nanother name.\n\nApplication `labels` — by default the\nfinal part of the name — must be unique too. For example, you can't\ninclude both `django.contrib.auth` and `myproject.auth`. However, you\ncan relabel an application with a custom configuration that defines a\ndifferent `label`.\n\nThese rules apply regardless of whether `INSTALLED_APPS`\nreferences application configuration classes or application packages.\n\nWhen several applications provide different versions of the same resource\n(template, static file, management command, translation), the application\nlisted first in `INSTALLED_APPS` has precedence.",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Apps",
@@ -1010,7 +1010,7 @@
     },
     {
       "label": "INTERNAL_IPS",
-      "description": "A list of IP addresses, as strings, that:\n\n* Allow the `~django.template.context_processors.debug()` context processor\n  to add some variables to the template context.\n* Can use the admindocs-bookmarklets even if\n  not logged in as a staff user.\n* Are marked as \"internal\" (as opposed to \"EXTERNAL\") in\n  `django.utils.log.AdminEmailHandler` emails.",
+      "description": "A list of IP addresses, as strings, that:\n\n- Allow the `debug` context processor\nto add some variables to the template context.\n\n\n- Can use the [admindocs bookmarklets](admindocs-bookmarklets) even if\nnot logged in as a staff user.\n\n\n- Are marked as \"internal\" (as opposed to \"EXTERNAL\") in\n`AdminEmailHandler` emails.",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Core",
@@ -1019,25 +1019,25 @@
     },
     {
       "label": "LANGUAGES",
-      "description": "",
+      "description": "Default: A list of all available languages. This list is continually growing\nand including a copy here would inevitably become rapidly out of date. You can\nsee the current list of translated languages by looking in\n:source:`django/conf/global\\_settings.py`.\n\nThe list is a list of 2-tuples in the format\n(`language code`, `language name`) -- for example,\n`('ja', 'Japanese')`.\nThis specifies which languages are available for language selection. See\n[/topics/i18n/index](/topics/i18n/index).\n\nGenerally, the default value should suffice. Only set this setting if you want\nto restrict language selection to a subset of the Django-provided languages.\n\nIf you define a custom `LANGUAGES` setting, you can mark the\nlanguage names as translation strings using the\n`gettext_lazy` function.\n\nHere's a sample settings file:\n\n\n```python\nfrom django.utils.translation import gettext_lazy as _\n\nLANGUAGES = [\n    (\"de\", _(\"German\")),\n    (\"en\", _(\"English\")),\n]\n```",
       "example": "from django.utils.translation import gettext_lazy as _\n\nLANGUAGES = [\n    (\"de\", _(\"German\")),\n    (\"en\", _(\"English\")),\n]",
-      "default": "A list of all available languages. This list is continually growing and including a copy here would inevitably become rapidly out of date. You can see the current list of translated languages by looking in :source:`django/conf/global_settings.py`.",
+      "default": "",
       "category": "i18n",
       "name": "LANGUAGES",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#languages"
     },
     {
       "label": "LANGUAGES_BIDI",
-      "description": "",
+      "description": "Default: A list of all language codes that are written right-to-left. You can\nsee the current list of these languages by looking in\n:source:`django/conf/global\\_settings.py`.\n\nThe list contains `language codes` for languages that are\nwritten right-to-left.\n\nGenerally, the default value should suffice. Only set this setting if you want\nto restrict language selection to a subset of the Django-provided languages.\nIf you define a custom `LANGUAGES` setting, the list of bidirectional\nlanguages may contain language codes which are not enabled on a given site.",
       "example": "",
-      "default": "A list of all language codes that are written right-to-left. You can see the current list of these languages by looking in :source:`django/conf/global_settings.py`.",
+      "default": "",
       "category": "i18n",
       "name": "LANGUAGES_BIDI",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#languages-bidi"
     },
     {
       "label": "LANGUAGE_CODE",
-      "description": "A string representing the language code for this installation. This should be\nin standard :term:`language ID format <language code>`. For example, U.S.\nEnglish is `\"en-us\"`. See also the list of language identifiers and\nlocalize tag, it provides fallback\n  localization formats which will be applied instead. See\n  topic-l10n-templates for\n  details.\n\nSee how-django-discovers-language-preference for more details.",
+      "description": "A string representing the language code for this installation. This should be\nin standard `language ID format`. For example, U.S.\nEnglish is `\"en-us\"`. See also the [list of language identifiers](http://www.i18nguy.com/unicode/language-identifiers.html) and\n[/topics/i18n/index](/topics/i18n/index).\n\nIt serves three purposes:\n\n- If the locale middleware isn't in use, it decides which translation is served\nto all users.\n\n\n- If the locale middleware is active, it provides a fallback language in case\nthe user's preferred language can't be determined or is not supported by the\nwebsite. It also provides the fallback translation when a translation for a\ngiven literal doesn't exist for the user's preferred language.\n\n\n- If localization is explicitly disabled via the [unlocalize](unlocalize) filter\nor the :ttag:`{% localize off %}<localize>` tag, it provides fallback\nlocalization formats which will be applied instead. See\n[controlling localization in templates](topic-l10n-templates) for\ndetails.\n\n\n\nSee [how-django-discovers-language-preference](how-django-discovers-language-preference) for more details.",
       "example": "",
       "default": "'en-us'",
       "category": "i18n",
@@ -1073,7 +1073,7 @@
     },
     {
       "label": "LANGUAGE_COOKIE_NAME",
-      "description": "The name of the cookie to use for the language cookie. This can be whatever\nyou want (as long as it's different from the other cookie names in your\napplication). See /topics/i18n/index.",
+      "description": "The name of the cookie to use for the language cookie. This can be whatever\nyou want (as long as it's different from the other cookie names in your\napplication). See [/topics/i18n/index](/topics/i18n/index).",
       "example": "",
       "default": "'django_language'",
       "category": "i18n",
@@ -1091,7 +1091,7 @@
     },
     {
       "label": "LANGUAGE_COOKIE_SAMESITE",
-      "description": "The value of the SameSite flag on the language cookie. This flag prevents\nthe cookie from being sent in cross-site requests.\n\nSee `SESSION_COOKIE_SAMESITE` for details about `SameSite`.",
+      "description": "The value of the [SameSite](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie#samesitesamesite-value) flag on the language cookie. This flag prevents\nthe cookie from being sent in cross-site requests.\n\nSee `SESSION_COOKIE_SAMESITE` for details about `SameSite`.",
       "example": "",
       "default": "None",
       "category": "i18n",
@@ -1109,7 +1109,7 @@
     },
     {
       "label": "LOCALE_PATHS",
-      "description": "A list of directories where Django looks for translation files.\nSee how-django-discovers-translations.\n\nExample::\n\n    LOCALE_PATHS = [\n        \"/home/www/project/common_files/locale\",\n        \"/var/local/translations/locale\",\n    ]\n\nDjango will look within each of these paths for the\n`<locale_code>/LC_MESSAGES` directories containing the actual translation\nfiles.",
+      "description": "A list of directories where Django looks for translation files.\nSee [how-django-discovers-translations](how-django-discovers-translations).\n\nExample:\n\n\n```python\nLOCALE_PATHS = [\n    \"/home/www/project/common_files/locale\",\n    \"/var/local/translations/locale\",\n]\n```\n\nDjango will look within each of these paths for the\n`<locale_code>/LC_MESSAGES` directories containing the actual translation\nfiles.",
       "example": "LOCALE_PATHS = [\n    \"/home/www/project/common_files/locale\",\n    \"/var/local/translations/locale\",\n]",
       "default": "[] (Empty list)",
       "category": "i18n",
@@ -1118,16 +1118,16 @@
     },
     {
       "label": "LOGGING",
-      "description": "A data structure containing configuration information. When not-empty, the\ncontents of this data structure will be passed as the argument to the\nconfiguration method described in `LOGGING_CONFIG`.\n\nAmong other things, the default logging configuration passes HTTP 500 server\nerrors to an email log handler when `DEBUG` is `False`. See also\nconfiguring-logging.\n\nYou can see the default logging configuration by looking in\n:source:`django/utils/log.py`.",
+      "description": "Default: A logging configuration dictionary.\n\nA data structure containing configuration information. When not-empty, the\ncontents of this data structure will be passed as the argument to the\nconfiguration method described in `LOGGING_CONFIG`.\n\nAmong other things, the default logging configuration passes HTTP 500 server\nerrors to an email log handler when `DEBUG` is `False`. See also\n[configuring-logging](configuring-logging).\n\nYou can see the default logging configuration by looking in\n:source:`django/utils/log.py`.",
       "example": "",
-      "default": "A logging configuration dictionary.",
+      "default": "",
       "category": "Logging",
       "name": "LOGGING",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#logging"
     },
     {
       "label": "LOGGING_CONFIG",
-      "description": "A path to a callable that will be used to configure logging in the\nDjango project. Points at an instance of Python's logging-config-dictschema configuration method by default.\n\nIf you set `LOGGING_CONFIG` to `None`, the logging\nconfiguration process will be skipped.",
+      "description": "A path to a callable that will be used to configure logging in the\nDjango project. Points at an instance of Python's [dictConfig](logging-config-dictschema) configuration method by default.\n\nIf you set `LOGGING_CONFIG` to `None`, the logging\nconfiguration process will be skipped.",
       "example": "",
       "default": "'logging.config.dictConfig'",
       "category": "Logging",
@@ -1136,7 +1136,7 @@
     },
     {
       "label": "LOGIN_REDIRECT_URL",
-      "description": "The URL or naming-url-patterns where requests are\nredirected after login when the `django.contrib.auth.views.LoginView`\ndoesn't get a `next` GET parameter.",
+      "description": "The URL or [named URL pattern](naming-url-patterns) where requests are\nredirected after login when the `LoginView`\ndoesn't get a `next` GET parameter.",
       "example": "",
       "default": "'/accounts/profile/'",
       "category": "Auth",
@@ -1145,7 +1145,7 @@
     },
     {
       "label": "LOGIN_URL",
-      "description": "The URL or naming-url-patterns where requests are\nredirected for login when using the\n`~django.contrib.auth.decorators.login_required()` decorator,\n`django.contrib.auth.mixins.LoginRequiredMixin`,\n`django.contrib.auth.mixins.AccessMixin`, or when\n`django.contrib.auth.middleware.LoginRequiredMiddleware` is installed.",
+      "description": "The URL or [named URL pattern](naming-url-patterns) where requests are\nredirected for login when using the\n`login_required` decorator,\n`LoginRequiredMixin`,\n`AccessMixin`, or when\n`LoginRequiredMiddleware` is installed.",
       "example": "",
       "default": "'/accounts/login/'",
       "category": "Auth",
@@ -1154,7 +1154,7 @@
     },
     {
       "label": "LOGOUT_REDIRECT_URL",
-      "description": "The URL or naming-url-patterns where requests are\nredirected after logout if `django.contrib.auth.views.LogoutView`\ndoesn't have a `next_page` attribute.\n\nIf `None`, no redirect will be performed and the logout view will be\nrendered.",
+      "description": "The URL or [named URL pattern](naming-url-patterns) where requests are\nredirected after logout if `LogoutView`\ndoesn't have a `next_page` attribute.\n\nIf `None`, no redirect will be performed and the logout view will be\nrendered.",
       "example": "",
       "default": "None",
       "category": "Auth",
@@ -1163,7 +1163,7 @@
     },
     {
       "label": "MANAGERS",
-      "description": "A list in the same format as `ADMINS` that specifies who should get\nbroken link notifications when\n`django.middleware.common.BrokenLinkEmailsMiddleware` is enabled.",
+      "description": "A list in the same format as `ADMINS` that specifies who should get\nbroken link notifications when\n`BrokenLinkEmailsMiddleware` is enabled.",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Core",
@@ -1172,8 +1172,8 @@
     },
     {
       "label": "MEDIA_ROOT",
-      "description": "Absolute filesystem path to the directory that will hold /topics/files.\n\nExample: `\"/var/www/example.com/media/\"`\n\nSee also `MEDIA_URL`.",
-      "example": ":setting:`MEDIA_ROOT` and :setting:`STATIC_ROOT` must have different\nvalues. Before :setting:`STATIC_ROOT` was introduced, it was common to\nrely or fallback on :setting:`MEDIA_ROOT` to also serve static files;\nhowever, since this can have serious security implications, there is a\nvalidation check to prevent it.",
+      "description": "Absolute filesystem path to the directory that will hold [user-uploaded\nfiles </topics/files>](user-uploaded\nfiles </topics/files>).\n\nExample: `\"/var/www/example.com/media/\"`\n\nSee also `MEDIA_URL`.\n\n**WARNING:** `MEDIA_ROOT` and `STATIC_ROOT` must have different\nvalues. Before `STATIC_ROOT` was introduced, it was common to\nrely or fallback on `MEDIA_ROOT` to also serve static files;\nhowever, since this can have serious security implications, there is a\nvalidation check to prevent it.",
+      "example": "",
       "default": "'' (Empty string)",
       "category": "Static Files",
       "name": "MEDIA_ROOT",
@@ -1181,8 +1181,8 @@
     },
     {
       "label": "MEDIA_URL",
-      "description": "URL that handles the media served from `MEDIA_ROOT`, used\nfor /topics/files. It must end in a slash if set\nto a non-empty value. You will need to serving-uploaded-files-in-development in both development and production\nenvironments.\n\nIf you want to use `{{ MEDIA_URL }}` in your templates, add\n`'django.template.context_processors.media'` in the `'context_processors'`\noption of `TEMPLATES`.\n\nExample: `\"https://media.example.com/\"`",
-      "example": "There are security risks if you are accepting uploaded content from\nuntrusted users! See the security guide's topic on\n:ref:`user-uploaded-content-security` for mitigation details.",
+      "description": "URL that handles the media served from `MEDIA_ROOT`, used\nfor [managing stored files](/topics/files). It must end in a slash if set\nto a non-empty value. You will need to [configure these files to be served](serving-uploaded-files-in-development) in both development and production\nenvironments.\n\nIf you want to use `{{ MEDIA_URL }}` in your templates, add\n`'django.template.context_processors.media'` in the `'context_processors'`\noption of `TEMPLATES`.\n\nExample: `\"https://media.example.com/\"`\n\n**WARNING:** There are security risks if you are accepting uploaded content from\nuntrusted users! See the security guide's topic on\n[user-uploaded-content-security](user-uploaded-content-security) for mitigation details.\n\n**WARNING:** `MEDIA_URL` and `STATIC_URL` must have different\nvalues. See `MEDIA_ROOT` for more details.\n\n**NOTE:** If `MEDIA_URL` is a relative path, then it will be prefixed by the\nserver-provided value of `SCRIPT_NAME` (or `/` if not set). This makes\nit easier to serve a Django application in a subpath without adding an\nextra configuration to the settings.",
+      "example": "",
       "default": "'' (Empty string)",
       "category": "Static Files",
       "name": "MEDIA_URL",
@@ -1190,7 +1190,7 @@
     },
     {
       "label": "MESSAGE_LEVEL",
-      "description": "Sets the minimum message level that will be recorded by the messages\nframework. See message-level for more details.",
+      "description": "Sets the minimum message level that will be recorded by the messages\nframework. See [message levels](message-level) for more details.\n\n**ADMONITION:** If you override `MESSAGE_LEVEL` in your settings file and rely on any of\nthe built-in constants, you must import the constants module directly to\navoid the potential for circular imports, e.g.:\n\n\n```python\nfrom django.contrib.messages import constants as message_constants\n\nMESSAGE_LEVEL = message_constants.DEBUG\n```\n\nIf desired, you may specify the numeric values for the constants directly\naccording to the values in the above [constants table](message-level-constants).",
       "example": "from django.contrib.messages import constants as message_constants\n\nMESSAGE_LEVEL = message_constants.DEBUG",
       "default": "messages.INFO",
       "category": "Core",
@@ -1199,7 +1199,7 @@
     },
     {
       "label": "MESSAGE_STORAGE",
-      "description": "Controls where Django stores message data. Valid values are:\n\n* `'django.contrib.messages.storage.fallback.FallbackStorage'`\n* `'django.contrib.messages.storage.session.SessionStorage'`\n* `'django.contrib.messages.storage.cookie.CookieStorage'`\n\nSee message-storage-backends for more\ndetails.\n\nThe backends that use cookies --\n`django.contrib.messages.storage.cookie.CookieStorage` and\n`django.contrib.messages.storage.fallback.FallbackStorage` --\nuse the value of `SESSION_COOKIE_DOMAIN`,\n`SESSION_COOKIE_SECURE` and `SESSION_COOKIE_HTTPONLY` when\nsetting their cookies.",
+      "description": "Controls where Django stores message data. Valid values are:\n\n- `'django.contrib.messages.storage.fallback.FallbackStorage'`\n\n\n- `'django.contrib.messages.storage.session.SessionStorage'`\n\n\n- `'django.contrib.messages.storage.cookie.CookieStorage'`\n\n\n\nSee [message storage backends](message-storage-backends) for more\ndetails.\n\nThe backends that use cookies --\n`CookieStorage` and\n`FallbackStorage` --\nuse the value of `SESSION_COOKIE_DOMAIN`,\n`SESSION_COOKIE_SECURE` and `SESSION_COOKIE_HTTPONLY` when\nsetting their cookies.",
       "example": "",
       "default": "'django.contrib.messages.storage.fallback.FallbackStorage'",
       "category": "Core",
@@ -1208,16 +1208,16 @@
     },
     {
       "label": "MESSAGE_TAGS",
-      "description": "{\n        messages.DEBUG: \"debug\",\n        messages.INFO: \"info\",\n        messages.SUCCESS: \"success\",\n        messages.WARNING: \"warning\",\n        messages.ERROR: \"error\",\n    }\n\nThis sets the mapping of message level to message tag, which is typically\nrendered as a CSS class in HTML. If you specify a value, it will extend\nthe default. This means you only have to specify those values which you need\nto override. See message-displaying above for more details.",
+      "description": "Default:\n\n\n```python\n{\n    messages.DEBUG: \"debug\",\n    messages.INFO: \"info\",\n    messages.SUCCESS: \"success\",\n    messages.WARNING: \"warning\",\n    messages.ERROR: \"error\",\n}\n```\n\nThis sets the mapping of message level to message tag, which is typically\nrendered as a CSS class in HTML. If you specify a value, it will extend\nthe default. This means you only have to specify those values which you need\nto override. See [message-displaying](message-displaying) above for more details.\n\n**ADMONITION:** If you override `MESSAGE_TAGS` in your settings file and rely on any of\nthe built-in constants, you must import the `constants` module directly to\navoid the potential for circular imports, e.g.:\n\n\n```python\nfrom django.contrib.messages import constants as message_constants\n\nMESSAGE_TAGS = {message_constants.INFO: \"\"}\n```\n\nIf desired, you may specify the numeric values for the constants directly\naccording to the values in the above [constants table](message-level-constants).",
       "example": "{\n    messages.DEBUG: \"debug\",\n    messages.INFO: \"info\",\n    messages.SUCCESS: \"success\",\n    messages.WARNING: \"warning\",\n    messages.ERROR: \"error\",\n}",
-      "default": ":",
+      "default": "",
       "category": "Core",
       "name": "MESSAGE_TAGS",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#message-tags"
     },
     {
       "label": "MIDDLEWARE",
-      "description": "A list of middleware to use. See /topics/http/middleware.",
+      "description": "A list of middleware to use. See [/topics/http/middleware](/topics/http/middleware).",
       "example": "",
       "default": "None",
       "category": "Apps",
@@ -1226,7 +1226,7 @@
     },
     {
       "label": "MIGRATION_MODULES",
-      "description": "A dictionary specifying the package where migration modules can be found on a\nper-app basis. The default value of this setting is an empty dictionary, but\nthe default package name for migration modules is `migrations`.\n\nExample::\n\n    {\"blog\": \"blog.db_migrations\"}\n\nIn this case, migrations pertaining to the `blog` app will be contained in\nthe `blog.db_migrations` package.\n\nIf you provide the `app_label` argument, :djadmin:`makemigrations` will\nautomatically create the package if it doesn't already exist.\n\nWhen you supply `None` as a value for an app, Django will consider the app as\nan app without migrations regardless of an existing `migrations` submodule.\nThis can be used, for example, in a test settings file to skip migrations while\ntesting (tables will still be created for the apps' models). To disable\nmigrations for all apps during tests, you can set the\n`TEST_MIGRATE` to `False` instead. If\n`MIGRATION_MODULES` is used in your general project settings, remember to use\nthe :option:`migrate --run-syncdb` option if you want to create tables for the\napp.",
+      "description": "A dictionary specifying the package where migration modules can be found on a\nper-app basis. The default value of this setting is an empty dictionary, but\nthe default package name for migration modules is `migrations`.\n\nExample:\n\n\n```python\n{\"blog\": \"blog.db_migrations\"}\n```\n\nIn this case, migrations pertaining to the `blog` app will be contained in\nthe `blog.db_migrations` package.\n\nIf you provide the `app_label` argument, :djadmin:`makemigrations` will\nautomatically create the package if it doesn't already exist.\n\nWhen you supply `None` as a value for an app, Django will consider the app as\nan app without migrations regardless of an existing `migrations` submodule.\nThis can be used, for example, in a test settings file to skip migrations while\ntesting (tables will still be created for the apps' models). To disable\nmigrations for all apps during tests, you can set the\n`MIGRATE` to `False` instead. If\n`MIGRATION_MODULES` is used in your general project settings, remember to use\nthe :option:`migrate --run-syncdb` option if you want to create tables for the\napp.",
       "example": "{\"blog\": \"blog.db_migrations\"}",
       "default": "{} (Empty dictionary)",
       "category": "Core",
@@ -1235,7 +1235,7 @@
     },
     {
       "label": "MONTH_DAY_FORMAT",
-      "description": "The default formatting to use for date fields on Django admin change-list\npages -- and, possibly, by other parts of the system -- in cases when only the\nmonth and day are displayed.\n\nFor example, when a Django admin change-list page is being filtered by a date\ndrilldown, the header for a given day displays the day and month. Different\nlocales have different formats. For example, U.S. English would say\n\"January 1,\" whereas Spanish might say \"1 Enero.\"\n\nNote that the corresponding locale-dictated format has higher precedence and\nwill be applied instead.\n\nSee date. See also\n`DATE_FORMAT`, `DATETIME_FORMAT`,\n`TIME_FORMAT` and `YEAR_MONTH_FORMAT`.",
+      "description": "The default formatting to use for date fields on Django admin change-list\npages -- and, possibly, by other parts of the system -- in cases when only the\nmonth and day are displayed.\n\nFor example, when a Django admin change-list page is being filtered by a date\ndrilldown, the header for a given day displays the day and month. Different\nlocales have different formats. For example, U.S. English would say\n\"January 1,\" whereas Spanish might say \"1 Enero.\"\n\nNote that the corresponding locale-dictated format has higher precedence and\nwill be applied instead.\n\nSee [allowed date format strings](date). See also\n`DATE_FORMAT`, `DATETIME_FORMAT`,\n`TIME_FORMAT` and `YEAR_MONTH_FORMAT`.",
       "example": "",
       "default": "'F j'",
       "category": "Core",
@@ -1244,7 +1244,7 @@
     },
     {
       "label": "NUMBER_GROUPING",
-      "description": "Number of digits grouped together on the integer part of a number.\n\nCommon use is to display a thousand separator. If this setting is `0`, then\nno grouping will be applied to the number. If this setting is greater than\n`0`, then `THOUSAND_SEPARATOR` will be used as the separator between\nthose groups.\n\nSome locales use non-uniform digit grouping, e.g. `10,00,00,000` in\n`en_IN`. For this case, you can provide a sequence with the number of digit\ngroup sizes to be applied. The first number defines the size of the group\npreceding the decimal delimiter, and each number that follows defines the size\nof preceding groups. If the sequence is terminated with `-1`, no further\ngrouping is performed. If the sequence terminates with a `0`, the last group\nsize is used for the remainder of the number.\n\nExample tuple for `en_IN`::\n\n    NUMBER_GROUPING = (3, 2, 0)\n\nNote that the locale-dictated format has higher precedence and will be applied\ninstead.\n\nSee also `DECIMAL_SEPARATOR`, `THOUSAND_SEPARATOR` and\n`USE_THOUSAND_SEPARATOR`.",
+      "description": "Number of digits grouped together on the integer part of a number.\n\nCommon use is to display a thousand separator. If this setting is `0`, then\nno grouping will be applied to the number. If this setting is greater than\n`0`, then `THOUSAND_SEPARATOR` will be used as the separator between\nthose groups.\n\nSome locales use non-uniform digit grouping, e.g. `10,00,00,000` in\n`en_IN`. For this case, you can provide a sequence with the number of digit\ngroup sizes to be applied. The first number defines the size of the group\npreceding the decimal delimiter, and each number that follows defines the size\nof preceding groups. If the sequence is terminated with `-1`, no further\ngrouping is performed. If the sequence terminates with a `0`, the last group\nsize is used for the remainder of the number.\n\nExample tuple for `en_IN`:\n\n\n```python\nNUMBER_GROUPING = (3, 2, 0)\n```\n\nNote that the locale-dictated format has higher precedence and will be applied\ninstead.\n\nSee also `DECIMAL_SEPARATOR`, `THOUSAND_SEPARATOR` and\n`USE_THOUSAND_SEPARATOR`.",
       "example": "NUMBER_GROUPING = (3, 2, 0)",
       "default": "0",
       "category": "Core",
@@ -1253,17 +1253,17 @@
     },
     {
       "label": "PASSWORD_HASHERS",
-      "description": "[\n        \"django.contrib.auth.hashers.PBKDF2PasswordHasher\",\n        \"django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher\",\n        \"django.contrib.auth.hashers.Argon2PasswordHasher\",\n        \"django.contrib.auth.hashers.BCryptSHA256PasswordHasher\",\n        \"django.contrib.auth.hashers.ScryptPasswordHasher\",\n    ]",
+      "description": "See [auth\\_password\\_storage](auth_password_storage).\n\nDefault:\n\n\n```python\n[\n    \"django.contrib.auth.hashers.PBKDF2PasswordHasher\",\n    \"django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher\",\n    \"django.contrib.auth.hashers.Argon2PasswordHasher\",\n    \"django.contrib.auth.hashers.BCryptSHA256PasswordHasher\",\n    \"django.contrib.auth.hashers.ScryptPasswordHasher\",\n]\n```",
       "example": "[\n    \"django.contrib.auth.hashers.PBKDF2PasswordHasher\",\n    \"django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher\",\n    \"django.contrib.auth.hashers.Argon2PasswordHasher\",\n    \"django.contrib.auth.hashers.BCryptSHA256PasswordHasher\",\n    \"django.contrib.auth.hashers.ScryptPasswordHasher\",\n]",
-      "default": ":",
+      "default": "",
       "category": "Auth",
       "name": "PASSWORD_HASHERS",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#password-hashers"
     },
     {
       "label": "PASSWORD_RESET_TIMEOUT",
-      "description": "The number of seconds a password reset link is valid for.\n\nUsed by the `django.contrib.auth.views.PasswordResetConfirmView`.",
-      "example": "Reducing the value of this timeout doesn't make any difference to the\nability of an attacker to brute-force a password reset token. Tokens are\ndesigned to be safe from brute-forcing without any timeout.\n\nThis timeout exists to protect against some unlikely attack scenarios, such\nas someone gaining access to email archives that may contain old, unused\npassword reset tokens.",
+      "description": "The number of seconds a password reset link is valid for.\n\nUsed by the `PasswordResetConfirmView`.\n\n**NOTE:** Reducing the value of this timeout doesn't make any difference to the\nability of an attacker to brute-force a password reset token. Tokens are\ndesigned to be safe from brute-forcing without any timeout.\n\nThis timeout exists to protect against some unlikely attack scenarios, such\nas someone gaining access to email archives that may contain old, unused\npassword reset tokens.",
+      "example": "",
       "default": "259200 (3 days, in seconds)",
       "category": "Auth",
       "name": "PASSWORD_RESET_TIMEOUT",
@@ -1271,7 +1271,7 @@
     },
     {
       "label": "PREPEND_WWW",
-      "description": "Whether to prepend the \"www.\" subdomain to URLs that don't have it. This is\nonly used if `django.middleware.common.CommonMiddleware` is installed\n(see /topics/http/middleware). See also `APPEND_SLASH`.",
+      "description": "Whether to prepend the \"www.\" subdomain to URLs that don't have it. This is\nonly used if `CommonMiddleware` is installed\n(see [/topics/http/middleware](/topics/http/middleware)). See also `APPEND_SLASH`.",
       "example": "",
       "default": "False",
       "category": "Core",
@@ -1280,17 +1280,17 @@
     },
     {
       "label": "ROOT_URLCONF",
-      "description": "A string representing the full Python import path to your root URLconf, for\nexample `\"mydjangoapps.urls\"`. Can be overridden on a per-request basis by\nsetting the attribute `urlconf` on the incoming `HttpRequest`\nobject. See how-django-processes-a-request for details.",
+      "description": "Default: Not defined\n\nA string representing the full Python import path to your root URLconf, for\nexample `\"mydjangoapps.urls\"`. Can be overridden on a per-request basis by\nsetting the attribute `urlconf` on the incoming `HttpRequest`\nobject. See [how-django-processes-a-request](how-django-processes-a-request) for details.",
       "example": "",
-      "default": "Not defined",
+      "default": "",
       "category": "Apps",
       "name": "ROOT_URLCONF",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#root-urlconf"
     },
     {
       "label": "SECRET_KEY",
-      "description": "A secret key for a particular Django installation. This is used to provide\n/topics/signing, and should be set to a unique,\nunpredictable value.\n\n:djadmin:`django-admin startproject <startproject>` automatically adds a\nrandomly-generated `SECRET_KEY` to each new project.\n\nUses of the key shouldn't assume that it's text or bytes. Every use should go\nthrough `~django.utils.encoding.force_str()` or\n`~django.utils.encoding.force_bytes()` to convert it to the desired type.\n\nDjango will refuse to start if `SECRET_KEY` is not set.",
-      "example": "**Keep this value secret.**\n\nRunning Django with a known :setting:`SECRET_KEY` defeats many of Django's\nsecurity protections, and can lead to privilege escalation and remote code\nexecution vulnerabilities.",
+      "description": "A secret key for a particular Django installation. This is used to provide\n[cryptographic signing](/topics/signing), and should be set to a unique,\nunpredictable value.\n\n:djadmin:`django-admin startproject <startproject>` automatically adds a\nrandomly-generated `SECRET_KEY` to each new project.\n\nUses of the key shouldn't assume that it's text or bytes. Every use should go\nthrough `force_str` or\n`force_bytes` to convert it to the desired type.\n\nDjango will refuse to start if `SECRET_KEY` is not set.\n\n**WARNING:** Keep this value secret.\n\nRunning Django with a known `SECRET_KEY` defeats many of Django's\nsecurity protections, and can lead to privilege escalation and remote code\nexecution vulnerabilities.\n\nThe secret key is used for:\n\n- All [sessions](/topics/http/sessions) if you are using\nany other session backend than `django.contrib.sessions.backends.cache`,\nor are using the default\n`get_session_auth_hash`.\n\n\n- All [messages](/ref/contrib/messages) if you are using\n`CookieStorage` or\n`FallbackStorage`.\n\n\n- All `PasswordResetView` tokens.\n\n\n- Any usage of [cryptographic signing](/topics/signing), unless a\ndifferent key is provided.\n\n\n\nWhen a secret key is no longer set as `SECRET_KEY` or contained within\n`SECRET_KEY_FALLBACKS` all of the above will be invalidated. When\nrotating your secret key, you should move the old key to\n`SECRET_KEY_FALLBACKS` temporarily. Secret keys are not used for\npasswords of users and key rotation will not affect them.\n\n**NOTE:** The default :file:`settings.py` file created by :djadmin:`django-admin\nstartproject <startproject>` creates a unique `SECRET_KEY` for\nconvenience.",
+      "example": "",
       "default": "'' (Empty string)",
       "category": "Security",
       "name": "SECRET_KEY",
@@ -1298,8 +1298,8 @@
     },
     {
       "label": "SECRET_KEY_FALLBACKS",
-      "description": "A list of fallback secret keys for a particular Django installation. These are\nused to allow rotation of the `SECRET_KEY`.\n\nIn order to rotate your secret keys, set a new `SECRET_KEY` and move the\nprevious value to the beginning of `SECRET_KEY_FALLBACKS`. Then remove the\nold values from the end of the `SECRET_KEY_FALLBACKS` when you are ready to\nexpire the sessions, password reset tokens, and so on, that make use of them.",
-      "example": "Signing operations are computationally expensive. Having multiple old key\nvalues in ``SECRET_KEY_FALLBACKS`` adds additional overhead to all checks\nthat don't match an earlier key.\n\nAs such, fallback values should be removed after an appropriate period,\nallowing for key rotation.",
+      "description": "A list of fallback secret keys for a particular Django installation. These are\nused to allow rotation of the `SECRET_KEY`.\n\nIn order to rotate your secret keys, set a new `SECRET_KEY` and move the\nprevious value to the beginning of `SECRET_KEY_FALLBACKS`. Then remove the\nold values from the end of the `SECRET_KEY_FALLBACKS` when you are ready to\nexpire the sessions, password reset tokens, and so on, that make use of them.\n\n**NOTE:** Signing operations are computationally expensive. Having multiple old key\nvalues in `SECRET_KEY_FALLBACKS` adds additional overhead to all checks\nthat don't match an earlier key.\n\nAs such, fallback values should be removed after an appropriate period,\nallowing for key rotation.\n\nUses of the secret key values shouldn't assume that they are text or bytes.\nEvery use should go through `force_str` or\n`force_bytes` to convert it to the desired type.",
+      "example": "",
       "default": "[]",
       "category": "Security",
       "name": "SECRET_KEY_FALLBACKS",
@@ -1307,7 +1307,7 @@
     },
     {
       "label": "SECURE_CONTENT_TYPE_NOSNIFF",
-      "description": "If `True`, the `django.middleware.security.SecurityMiddleware`\nsets the x-content-type-options header on all responses that do not\nalready have it.",
+      "description": "If `True`, the `SecurityMiddleware`\nsets the [x-content-type-options](x-content-type-options) header on all responses that do not\nalready have it.",
       "example": "",
       "default": "True",
       "category": "Security",
@@ -1316,7 +1316,7 @@
     },
     {
       "label": "SECURE_CROSS_ORIGIN_OPENER_POLICY",
-      "description": "Unless set to `None`, the\n`django.middleware.security.SecurityMiddleware` sets the\ncross-origin-opener-policy header on all responses that do not already\nhave it to the value provided.",
+      "description": "Unless set to `None`, the\n`SecurityMiddleware` sets the\n[cross-origin-opener-policy](cross-origin-opener-policy) header on all responses that do not already\nhave it to the value provided.",
       "example": "",
       "default": "'same-origin'",
       "category": "Security",
@@ -1325,7 +1325,7 @@
     },
     {
       "label": "SECURE_CSP",
-      "description": "This setting defines the directives used by the\n`django.middleware.csp.ContentSecurityPolicyMiddleware`, which\ngenerates and adds a csp-overview (CSP) header\nto all responses that do not already include one.\n\nThe `Content-Security-Policy` header instructs browsers to restrict which\nresources a page is allowed to load. A properly configured CSP can block\ncontent that violates defined rules, helping prevent cross-site scripting (XSS)\nand other content injection attacks by explicitly declaring trusted sources for\ncontent such as scripts, styles, images, fonts, and more.\n\nThe setting must be a mapping (typically a dictionary) of directive names to\ntheir values. Each key should be a valid CSP directive such as `default-src`\nor `script-src`. The corresponding value can be a list, tuple, or set of\nsource expressions or URLs to allow for that directive. If a set is used, it\nwill be automatically sorted to ensure consistent output in the generated\nheaders.\n\nThis example illustrates the expected structure, using the constants defined in\ncsp-constants::\n\n    from django.utils.csp import CSP\n\n    SECURE_CSP = {\n        \"default-src\": [CSP.SELF],\n        \"img-src\": [\"data:\", CSP.SELF, \"https://images.example.com\"],\n        \"frame-src\": [CSP.NONE],\n    }",
+      "description": "This setting defines the directives used by the\n`ContentSecurityPolicyMiddleware`, which\ngenerates and adds a [Content-Security-Policy](csp-overview) (CSP) header\nto all responses that do not already include one.\n\nThe `Content-Security-Policy` header instructs browsers to restrict which\nresources a page is allowed to load. A properly configured CSP can block\ncontent that violates defined rules, helping prevent cross-site scripting (XSS)\nand other content injection attacks by explicitly declaring trusted sources for\ncontent such as scripts, styles, images, fonts, and more.\n\nThe setting must be a mapping (typically a dictionary) of directive names to\ntheir values. Each key should be a valid CSP directive such as `default-src`\nor `script-src`. The corresponding value can be a list, tuple, or set of\nsource expressions or URLs to allow for that directive. If a set is used, it\nwill be automatically sorted to ensure consistent output in the generated\nheaders.\n\nThis example illustrates the expected structure, using the constants defined in\n[csp-constants](csp-constants):\n\n\n```python\nfrom django.utils.csp import CSP\n\nSECURE_CSP = {\n    \"default-src\": [CSP.SELF],\n    \"img-src\": [\"data:\", CSP.SELF, \"https://images.example.com\"],\n    \"frame-src\": [CSP.NONE],\n}\n```\n\n**ADMONITION:** Django's CSP middleware helps construct and send the appropriate header\nbased on your settings, but it does not validate that the directives and\nvalues conform to the CSP specification. It is your responsibility to ensure\nthat the configuration is syntactically and semantically correct. Use\nbrowser developer tools or external CSP validators during development.\n\nFor a list of available directives and their values, refer to the [MDN\ndocumentation on CSP directives](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy#directives).",
       "example": "from django.utils.csp import CSP\n\nSECURE_CSP = {\n    \"default-src\": [CSP.SELF],\n    \"img-src\": [\"data:\", CSP.SELF, \"https://images.example.com\"],\n    \"frame-src\": [CSP.NONE],\n}",
       "default": "{}",
       "category": "Security",
@@ -1334,7 +1334,7 @@
     },
     {
       "label": "SECURE_CSP_REPORT_ONLY",
-      "description": "This setting is just like `SECURE_CSP`, but instead of enforcing the\npolicy, it instructs the\n`django.middleware.csp.ContentSecurityPolicyMiddleware` to apply a\n`Content-Security-Policy-Report-Only` header to responses, which allows\nbrowsers to monitor and report policy violations without blocking content. This\nis useful for testing and refining a policy before enforcement.\n\nMost browsers log CSP violations to the developer console and can optionally\nsend them to a reporting endpoint. To collect these reports, the `report-uri`\ndirective must be defined (see csp-reports for more details).\n\nAs noted in the MDN documentation on Content-Security-Policy-Report-Only\n<https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy-Report-Only>,\nthe `report-uri` directive must be specified for reports to be sent;\notherwise, the header has no reporting effect (other than logging to the\nbrowser's developer tools console).\n\nFollowing the example from the `SECURE_CSP` setting::\n\n    from django.utils.csp import CSP\n\n    SECURE_CSP_REPORT_ONLY = {\n        \"default-src\": [CSP.SELF],\n        \"img-src\": [\"data:\", CSP.SELF, \"https://images.example.com\"],\n        \"frame-src\": [CSP.NONE],\n        \"report-uri\": \"/my-site/csp/reports/\",\n    }",
+      "description": "This setting is just like `SECURE_CSP`, but instead of enforcing the\npolicy, it instructs the\n`ContentSecurityPolicyMiddleware` to apply a\n`Content-Security-Policy-Report-Only` header to responses, which allows\nbrowsers to monitor and report policy violations without blocking content. This\nis useful for testing and refining a policy before enforcement.\n\nMost browsers log CSP violations to the developer console and can optionally\nsend them to a reporting endpoint. To collect these reports, the `report-uri`\ndirective must be defined (see [csp-reports](csp-reports) for more details).\n\nAs noted in the [MDN documentation on Content-Security-Policy-Report-Only](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy-Report-Only),\nthe `report-uri` directive must be specified for reports to be sent;\notherwise, the header has no reporting effect (other than logging to the\nbrowser's developer tools console).\n\nFollowing the example from the `SECURE_CSP` setting:\n\n\n```python\nfrom django.utils.csp import CSP\n\nSECURE_CSP_REPORT_ONLY = {\n    \"default-src\": [CSP.SELF],\n    \"img-src\": [\"data:\", CSP.SELF, \"https://images.example.com\"],\n    \"frame-src\": [CSP.NONE],\n    \"report-uri\": \"/my-site/csp/reports/\",\n}\n```",
       "example": "from django.utils.csp import CSP\n\nSECURE_CSP_REPORT_ONLY = {\n    \"default-src\": [CSP.SELF],\n    \"img-src\": [\"data:\", CSP.SELF, \"https://images.example.com\"],\n    \"frame-src\": [CSP.NONE],\n    \"report-uri\": \"/my-site/csp/reports/\",\n}",
       "default": "{}",
       "category": "Security",
@@ -1343,8 +1343,8 @@
     },
     {
       "label": "SECURE_HSTS_INCLUDE_SUBDOMAINS",
-      "description": "If `True`, the `django.middleware.security.SecurityMiddleware` adds\nthe `includeSubDomains` directive to the\nhttp-strict-transport-security header. It has no effect unless\n`SECURE_HSTS_SECONDS` is set to a non-zero value.",
-      "example": "Setting this incorrectly can irreversibly (for the value of\n:setting:`SECURE_HSTS_SECONDS`) break your site. Read the\n:ref:`http-strict-transport-security` documentation first.",
+      "description": "If `True`, the `SecurityMiddleware` adds\nthe `includeSubDomains` directive to the\n[http-strict-transport-security](http-strict-transport-security) header. It has no effect unless\n`SECURE_HSTS_SECONDS` is set to a non-zero value.\n\n**WARNING:**",
+      "example": "",
       "default": "False",
       "category": "Security",
       "name": "SECURE_HSTS_INCLUDE_SUBDOMAINS",
@@ -1352,7 +1352,7 @@
     },
     {
       "label": "SECURE_HSTS_PRELOAD",
-      "description": "If `True`, the `django.middleware.security.SecurityMiddleware` adds\nthe `preload` directive to the http-strict-transport-security\nheader. It has no effect unless `SECURE_HSTS_SECONDS` is set to a\nnon-zero value.",
+      "description": "If `True`, the `SecurityMiddleware` adds\nthe `preload` directive to the [http-strict-transport-security](http-strict-transport-security)\nheader. It has no effect unless `SECURE_HSTS_SECONDS` is set to a\nnon-zero value.",
       "example": "",
       "default": "False",
       "category": "Security",
@@ -1361,8 +1361,8 @@
     },
     {
       "label": "SECURE_HSTS_SECONDS",
-      "description": "If set to a non-zero integer value, the\n`django.middleware.security.SecurityMiddleware` sets the\nhttp-strict-transport-security header on all responses that do not\nalready have it.",
-      "example": "Setting this incorrectly can irreversibly (for some time) break your site.\nRead the :ref:`http-strict-transport-security` documentation first.",
+      "description": "If set to a non-zero integer value, the\n`SecurityMiddleware` sets the\n[http-strict-transport-security](http-strict-transport-security) header on all responses that do not\nalready have it.\n\n**WARNING:**",
+      "example": "",
       "default": "0",
       "category": "Security",
       "name": "SECURE_HSTS_SECONDS",
@@ -1370,7 +1370,7 @@
     },
     {
       "label": "SECURE_PROXY_SSL_HEADER",
-      "description": "A tuple representing an HTTP header/value combination that signifies a request\nis secure. This controls the behavior of the request object's `is_secure()`\nmethod.\n\nBy default, `is_secure()` determines if a request is secure by confirming\nthat a requested URL uses `https://`. This method is important for Django's\nCSRF protection, and it may be used by your own code or third-party apps.\n\nIf your Django app is behind a proxy, though, the proxy may be \"swallowing\"\nwhether the original request uses HTTPS or not. If there is a non-HTTPS\nconnection between the proxy and Django then `is_secure()` would always\nreturn `False` -- even for requests that were made via HTTPS by the end user.\nIn contrast, if there is an HTTPS connection between the proxy and Django then\n`is_secure()` would always return `True` -- even for requests that were\nmade originally via HTTP.\n\nIn this situation, configure your proxy to set a custom HTTP header that tells\nDjango whether the request came in via HTTPS, and set\n`SECURE_PROXY_SSL_HEADER` so that Django knows what header to look for.\n\nSet a tuple with two elements -- the name of the header to look for and the\nrequired value. For example::\n\n    SECURE_PROXY_SSL_HEADER = (\"HTTP_X_FORWARDED_PROTO\", \"https\")\n\nThis tells Django to trust the `X-Forwarded-Proto` header that comes from our\nproxy and that the request is guaranteed to be secure (i.e., it originally came\nin via HTTPS) when:\n\n* the header value is `'https'`, or\n* its initial, leftmost value is `'https'` in the case of a comma-separated\n  list of protocols (e.g. `'https,http,http'`).\n\nYou should *only* set this setting if you control your proxy or have some other\nguarantee that it sets/strips this header appropriately.\n\nNote that the header needs to be in the format as used by `request.META` --\nall caps and likely starting with `HTTP_`. (Remember, Django automatically\nadds `'HTTP_'` to the start of x-header names before making the header\navailable in `request.META`.)",
+      "description": "A tuple representing an HTTP header/value combination that signifies a request\nis secure. This controls the behavior of the request object's `is_secure()`\nmethod.\n\nBy default, `is_secure()` determines if a request is secure by confirming\nthat a requested URL uses `https://`. This method is important for Django's\nCSRF protection, and it may be used by your own code or third-party apps.\n\nIf your Django app is behind a proxy, though, the proxy may be \"swallowing\"\nwhether the original request uses HTTPS or not. If there is a non-HTTPS\nconnection between the proxy and Django then `is_secure()` would always\nreturn `False` -- even for requests that were made via HTTPS by the end user.\nIn contrast, if there is an HTTPS connection between the proxy and Django then\n`is_secure()` would always return `True` -- even for requests that were\nmade originally via HTTP.\n\nIn this situation, configure your proxy to set a custom HTTP header that tells\nDjango whether the request came in via HTTPS, and set\n`SECURE_PROXY_SSL_HEADER` so that Django knows what header to look for.\n\nSet a tuple with two elements -- the name of the header to look for and the\nrequired value. For example:\n\n\n```python\nSECURE_PROXY_SSL_HEADER = (\"HTTP_X_FORWARDED_PROTO\", \"https\")\n```\n\nThis tells Django to trust the `X-Forwarded-Proto` header that comes from our\nproxy and that the request is guaranteed to be secure (i.e., it originally came\nin via HTTPS) when:\n\n- the header value is `'https'`, or\n\n\n- its initial, leftmost value is `'https'` in the case of a comma-separated\nlist of protocols (e.g. `'https,http,http'`).\n\n\n\nYou should only set this setting if you control your proxy or have some other\nguarantee that it sets/strips this header appropriately.\n\nNote that the header needs to be in the format as used by `request.META` --\nall caps and likely starting with `HTTP_`. (Remember, Django automatically\nadds `'HTTP_'` to the start of x-header names before making the header\navailable in `request.META`.)\n\n**WARNING:** Modifying this setting can compromise your site's security. Ensure you\nfully understand your setup before changing it.\n\nMake sure ALL of the following are true before setting this (assuming the\nvalues from the example above):\n\n- Your Django app is behind a proxy.\n\n\n- Your proxy strips the `X-Forwarded-Proto` header from all incoming\nrequests, even when it contains a comma-separated list of protocols. In\nother words, if end users include that header in their requests, the\nproxy will discard it.\n\n\n- Your proxy sets the `X-Forwarded-Proto` header and sends it to Django,\nbut only for requests that originally come in via HTTPS.\n\n\n\nIf any of those are not true, you should keep this setting set to `None`\nand find another way of determining HTTPS, perhaps via custom middleware.",
       "example": "SECURE_PROXY_SSL_HEADER = (\"HTTP_X_FORWARDED_PROTO\", \"https\")",
       "default": "None",
       "category": "Security",
@@ -1379,7 +1379,7 @@
     },
     {
       "label": "SECURE_REDIRECT_EXEMPT",
-      "description": "If a URL path matches a regular expression in this list, the request will not\nbe redirected to HTTPS. The\n`django.middleware.security.SecurityMiddleware` strips leading slashes\nfrom URL paths, so patterns shouldn't include them, e.g.\n`SECURE_REDIRECT_EXEMPT = [r'^no-ssl/$', …]`. If\n`SECURE_SSL_REDIRECT` is `False`, this setting has no effect.",
+      "description": "If a URL path matches a regular expression in this list, the request will not\nbe redirected to HTTPS. The\n`SecurityMiddleware` strips leading slashes\nfrom URL paths, so patterns shouldn't include them, e.g.\n`SECURE_REDIRECT_EXEMPT = [r'^no-ssl/$', …]`. If\n`SECURE_SSL_REDIRECT` is `False`, this setting has no effect.",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Security",
@@ -1388,7 +1388,7 @@
     },
     {
       "label": "SECURE_REFERRER_POLICY",
-      "description": "If configured, the `django.middleware.security.SecurityMiddleware` sets\nthe referrer-policy header on all responses that do not already have it\nto the value provided.",
+      "description": "If configured, the `SecurityMiddleware` sets\nthe [referrer-policy](referrer-policy) header on all responses that do not already have it\nto the value provided.",
       "example": "",
       "default": "'same-origin'",
       "category": "Security",
@@ -1406,8 +1406,8 @@
     },
     {
       "label": "SECURE_SSL_REDIRECT",
-      "description": "If `True`, the `django.middleware.security.SecurityMiddleware`\nssl-redirect all non-HTTPS requests to HTTPS (except for\nthose URLs matching a regular expression listed in\n`SECURE_REDIRECT_EXEMPT`).",
-      "example": "If turning this to ``True`` causes infinite redirects, it probably means\nyour site is running behind a proxy and can't tell which requests are secure\nand which are not. Your proxy likely sets a header to indicate secure\nrequests; you can correct the problem by finding out what that header is and\nconfiguring the :setting:`SECURE_PROXY_SSL_HEADER` setting accordingly.",
+      "description": "If `True`, the `SecurityMiddleware`\n[redirects](ssl-redirect) all non-HTTPS requests to HTTPS (except for\nthose URLs matching a regular expression listed in\n`SECURE_REDIRECT_EXEMPT`).\n\n**NOTE:** If turning this to `True` causes infinite redirects, it probably means\nyour site is running behind a proxy and can't tell which requests are secure\nand which are not. Your proxy likely sets a header to indicate secure\nrequests; you can correct the problem by finding out what that header is and\nconfiguring the `SECURE_PROXY_SSL_HEADER` setting accordingly.",
+      "example": "",
       "default": "False",
       "category": "Security",
       "name": "SECURE_SSL_REDIRECT",
@@ -1415,16 +1415,16 @@
     },
     {
       "label": "SERIALIZATION_MODULES",
-      "description": "A dictionary of modules containing serializer definitions (provided as\nstrings), keyed by a string identifier for that serialization type. For\nexample, to define a YAML serializer, use::\n\n    SERIALIZATION_MODULES = {\"yaml\": \"path.to.yaml_serializer\"}",
+      "description": "Default: Not defined\n\nA dictionary of modules containing serializer definitions (provided as\nstrings), keyed by a string identifier for that serialization type. For\nexample, to define a YAML serializer, use:\n\n\n```python\nSERIALIZATION_MODULES = {\"yaml\": \"path.to.yaml_serializer\"}\n```",
       "example": "SERIALIZATION_MODULES = {\"yaml\": \"path.to.yaml_serializer\"}",
-      "default": "Not defined",
+      "default": "",
       "category": "Core",
       "name": "SERIALIZATION_MODULES",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#serialization-modules"
     },
     {
       "label": "SERVER_EMAIL",
-      "description": "The email address that error messages come from, such as those sent to\n`ADMINS` and `MANAGERS`. This address is used in the\n`From:` header and can take any format valid in the chosen email sending\nprotocol.",
+      "description": "The email address that error messages come from, such as those sent to\n`ADMINS` and `MANAGERS`. This address is used in the\n`From:` header and can take any format valid in the chosen email sending\nprotocol.\n\n**ADMONITION:** This address is used only for error messages. It is not the address that\nregular email messages sent with `send_mail`\ncome from; for that, see `DEFAULT_FROM_EMAIL`.",
       "example": "",
       "default": "'root@localhost'",
       "category": "Email",
@@ -1433,7 +1433,7 @@
     },
     {
       "label": "SESSION_CACHE_ALIAS",
-      "description": "If you're using cached-sessions-backend,\nthis selects the cache to use.",
+      "description": "If you're using [cache-based session storage](cached-sessions-backend),\nthis selects the cache to use.",
       "example": "",
       "default": "'default'",
       "category": "Auth",
@@ -1460,7 +1460,7 @@
     },
     {
       "label": "SESSION_COOKIE_HTTPONLY",
-      "description": "Whether to use `HttpOnly` flag on the session cookie. If this is set to\n`True`, client-side JavaScript will not be able to access the session\ncookie.\n\nHttpOnly_ is a flag included in a Set-Cookie HTTP response header. It's part of\nthe :rfc:`6265#section-4.1.2.6` standard for cookies and can be a useful way to\nmitigate the risk of a client-side script accessing the protected cookie data.\n\nThis makes it less trivial for an attacker to escalate a cross-site scripting\nvulnerability into full hijacking of a user's session. There aren't many good\nreasons for turning this off. Your code shouldn't read session cookies from\nJavaScript.",
+      "description": "Whether to use `HttpOnly` flag on the session cookie. If this is set to\n`True`, client-side JavaScript will not be able to access the session\ncookie.\n\n[HttpOnly](https://owasp.org/www-community/HttpOnly) is a flag included in a Set-Cookie HTTP response header. It's part of\nthe [RFC 6265](https://tools.ietf.org/html/rfc6265.html#section-4.1.2.6) standard for cookies and can be a useful way to\nmitigate the risk of a client-side script accessing the protected cookie data.\n\nThis makes it less trivial for an attacker to escalate a cross-site scripting\nvulnerability into full hijacking of a user's session. There aren't many good\nreasons for turning this off. Your code shouldn't read session cookies from\nJavaScript.",
       "example": "",
       "default": "True",
       "category": "Auth",
@@ -1487,8 +1487,8 @@
     },
     {
       "label": "SESSION_COOKIE_SAMESITE",
-      "description": "The value of the SameSite flag on the session cookie. This flag prevents the\ncookie from being sent in cross-site requests thus preventing CSRF attacks and\nmaking some methods of stealing session cookie impossible.\n\nPossible values for the setting are:\n\n* `'Strict'`: prevents the cookie from being sent by the browser to the\n  target site in all cross-site browsing context, even when following a regular\n  link.\n\n  For example, for a GitHub-like website this would mean that if a logged-in\n  user follows a link to a private GitHub project posted on a corporate\n  discussion forum or email, GitHub will not receive the session cookie and the\n  user won't be able to access the project. A bank website, however, most\n  likely doesn't want to allow any transactional pages to be linked from\n  external sites so the `'Strict'` flag would be appropriate.\n\n* `'Lax'` (default): provides a balance between security and usability for\n  websites that want to maintain user's logged-in session after the user\n  arrives from an external link.\n\n  In the GitHub scenario, the session cookie would be allowed when following a\n  regular link from an external website and be blocked in CSRF-prone request\n  methods (e.g. `POST`).\n\n* `'None'` (string): the session cookie will be sent with all same-site and\n  cross-site requests.\n\n* `False`: disables the flag.",
-      "example": "Modern browsers provide a more secure default policy for the ``SameSite``\nflag and will assume ``Lax`` for cookies without an explicit value set.",
+      "description": "The value of the [SameSite](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie#samesitesamesite-value) flag on the session cookie. This flag prevents the\ncookie from being sent in cross-site requests thus preventing CSRF attacks and\nmaking some methods of stealing session cookie impossible.\n\nPossible values for the setting are:\n\n- `'Strict'`: prevents the cookie from being sent by the browser to the\ntarget site in all cross-site browsing context, even when following a regular\nlink.\n\nFor example, for a GitHub-like website this would mean that if a logged-in\nuser follows a link to a private GitHub project posted on a corporate\ndiscussion forum or email, GitHub will not receive the session cookie and the\nuser won't be able to access the project. A bank website, however, most\nlikely doesn't want to allow any transactional pages to be linked from\nexternal sites so the `'Strict'` flag would be appropriate.\n\n\n- `'Lax'` (default): provides a balance between security and usability for\nwebsites that want to maintain user's logged-in session after the user\narrives from an external link.\n\nIn the GitHub scenario, the session cookie would be allowed when following a\nregular link from an external website and be blocked in CSRF-prone request\nmethods (e.g. `POST`).\n\n\n- `'None'` (string): the session cookie will be sent with all same-site and\ncross-site requests.\n\n\n- `False`: disables the flag.\n\n\n\n**NOTE:** Modern browsers provide a more secure default policy for the `SameSite`\nflag and will assume `Lax` for cookies without an explicit value set.",
+      "example": "",
       "default": "'Lax'",
       "category": "Auth",
       "name": "SESSION_COOKIE_SAMESITE",
@@ -1505,7 +1505,7 @@
     },
     {
       "label": "SESSION_ENGINE",
-      "description": "Controls where Django stores session data. Included engines are:\n\n* `'django.contrib.sessions.backends.db'`\n* `'django.contrib.sessions.backends.file'`\n* `'django.contrib.sessions.backends.cache'`\n* `'django.contrib.sessions.backends.cached_db'`\n* `'django.contrib.sessions.backends.signed_cookies'`\n\nSee configuring-sessions for more details.",
+      "description": "Controls where Django stores session data. Included engines are:\n\n- `'django.contrib.sessions.backends.db'`\n\n\n- `'django.contrib.sessions.backends.file'`\n\n\n- `'django.contrib.sessions.backends.cache'`\n\n\n- `'django.contrib.sessions.backends.cached_db'`\n\n\n- `'django.contrib.sessions.backends.signed_cookies'`\n\n\n\nSee [configuring-sessions](configuring-sessions) for more details.",
       "example": "",
       "default": "'django.contrib.sessions.backends.db'",
       "category": "Auth",
@@ -1514,7 +1514,7 @@
     },
     {
       "label": "SESSION_EXPIRE_AT_BROWSER_CLOSE",
-      "description": "Whether to expire the session when the user closes their browser. See\nbrowser-length-vs-persistent-sessions.",
+      "description": "Whether to expire the session when the user closes their browser. See\n[browser-length-vs-persistent-sessions](browser-length-vs-persistent-sessions).",
       "example": "",
       "default": "False",
       "category": "Auth",
@@ -1541,7 +1541,7 @@
     },
     {
       "label": "SESSION_SERIALIZER",
-      "description": "Full import path of a serializer class to use for serializing session data.\nIncluded serializer is:\n\n* `'django.contrib.sessions.serializers.JSONSerializer'`\n\nSee session_serialization for details.\n\nSites\n=====\n\nSettings for `django.contrib.sites`.",
+      "description": "Full import path of a serializer class to use for serializing session data.\nIncluded serializer is:\n\n- `'django.contrib.sessions.serializers.JSONSerializer'`\n\n\n\nSee [session\\_serialization](session_serialization) for details.",
       "example": "",
       "default": "'django.contrib.sessions.serializers.JSONSerializer'",
       "category": "Auth",
@@ -1550,25 +1550,25 @@
     },
     {
       "label": "SHORT_DATETIME_FORMAT",
-      "description": "An available formatting that can be used for displaying datetime fields on\ntemplates. Note that the corresponding locale-dictated format has higher\nprecedence and will be applied instead. See\ndate.\n\nSee also `DATE_FORMAT` and `SHORT_DATE_FORMAT`.",
+      "description": "An available formatting that can be used for displaying datetime fields on\ntemplates. Note that the corresponding locale-dictated format has higher\nprecedence and will be applied instead. See\n[allowed date format strings](date).\n\nSee also `DATE_FORMAT` and `SHORT_DATE_FORMAT`.",
       "example": "",
-      "default": "'m/d/Y P' (e.g. 12/31/2003 4 p.m.)",
+      "default": "'m/d/Y P' (e.g. `12/31/2003 4 p.m.`)",
       "category": "Core",
       "name": "SHORT_DATETIME_FORMAT",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#short-datetime-format"
     },
     {
       "label": "SHORT_DATE_FORMAT",
-      "description": "An available formatting that can be used for displaying date fields on\ntemplates. Note that the corresponding locale-dictated format has higher\nprecedence and will be applied instead. See\ndate.\n\nSee also `DATE_FORMAT` and `SHORT_DATETIME_FORMAT`.",
+      "description": "An available formatting that can be used for displaying date fields on\ntemplates. Note that the corresponding locale-dictated format has higher\nprecedence and will be applied instead. See\n[allowed date format strings](date).\n\nSee also `DATE_FORMAT` and `SHORT_DATETIME_FORMAT`.",
       "example": "",
-      "default": "'m/d/Y' (e.g. 12/31/2003)",
+      "default": "'m/d/Y' (e.g. `12/31/2003`)",
       "category": "Core",
       "name": "SHORT_DATE_FORMAT",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#short-date-format"
     },
     {
       "label": "SIGNING_BACKEND",
-      "description": "The backend used for signing cookies and other data.\n\nSee also the /topics/signing documentation.",
+      "description": "The backend used for signing cookies and other data.\n\nSee also the [/topics/signing](/topics/signing) documentation.",
       "example": "",
       "default": "'django.core.signing.TimestampSigner'",
       "category": "Core",
@@ -1577,7 +1577,7 @@
     },
     {
       "label": "SILENCED_SYSTEM_CHECKS",
-      "description": "A list of identifiers of messages generated by the system check framework\n(i.e. `[\"models.W001\"]`) that you wish to permanently acknowledge and ignore.\nSilenced checks will not be output to the console.\n\nSee also the /ref/checks documentation.",
+      "description": "A list of identifiers of messages generated by the system check framework\n(i.e. `[\"models.W001\"]`) that you wish to permanently acknowledge and ignore.\nSilenced checks will not be output to the console.\n\nSee also the [/ref/checks](/ref/checks) documentation.",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Core",
@@ -1586,16 +1586,16 @@
     },
     {
       "label": "SITE_ID",
-      "description": "The ID, as an integer, of the current site in the `django_site` database\ntable. This is used so that application data can hook into specific sites\nand a single database can manage content for multiple sites.",
+      "description": "Default: Not defined\n\nThe ID, as an integer, of the current site in the `django_site` database\ntable. This is used so that application data can hook into specific sites\nand a single database can manage content for multiple sites.",
       "example": "",
-      "default": "Not defined",
+      "default": "",
       "category": "Core",
       "name": "SITE_ID",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#site-id"
     },
     {
       "label": "STATICFILES_DIRS",
-      "description": "This setting defines the additional locations the staticfiles app will traverse\nif the `FileSystemFinder` finder is enabled, e.g. if you use the\n:djadmin:`collectstatic` or :djadmin:`findstatic` management command or use the\nstatic file serving view.\n\nThis should be set to a list of strings that contain full paths to\nyour additional files directory(ies) e.g.::\n\n    STATICFILES_DIRS = [\n        \"/home/special.polls.com/polls/static\",\n        \"/home/polls.com/polls/static\",\n        \"/opt/webfiles/common\",\n    ]\n\nNote that these paths should use Unix-style forward slashes, even on Windows\n(e.g. `\"C:/Users/user/mysite/extra_static_content\"`).",
+      "description": "This setting defines the additional locations the staticfiles app will traverse\nif the `FileSystemFinder` finder is enabled, e.g. if you use the\n:djadmin:`collectstatic` or :djadmin:`findstatic` management command or use the\nstatic file serving view.\n\nThis should be set to a list of strings that contain full paths to\nyour additional files directory(ies) e.g.:\n\n\n```python\nSTATICFILES_DIRS = [\n    \"/home/special.polls.com/polls/static\",\n    \"/home/polls.com/polls/static\",\n    \"/opt/webfiles/common\",\n]\n```\n\nNote that these paths should use Unix-style forward slashes, even on Windows\n(e.g. `\"C:/Users/user/mysite/extra_static_content\"`).",
       "example": "STATICFILES_DIRS = [\n    \"/home/special.polls.com/polls/static\",\n    \"/home/polls.com/polls/static\",\n    \"/opt/webfiles/common\",\n]",
       "default": "[] (Empty list)",
       "category": "Static Files",
@@ -1604,17 +1604,17 @@
     },
     {
       "label": "STATICFILES_FINDERS",
-      "description": "[\n        \"django.contrib.staticfiles.finders.FileSystemFinder\",\n        \"django.contrib.staticfiles.finders.AppDirectoriesFinder\",\n    ]\n\nThe list of finder backends that know how to find static files in\nvarious locations.\n\nThe default will find files stored in the `STATICFILES_DIRS` setting\n(using `django.contrib.staticfiles.finders.FileSystemFinder`) and in a\n`static` subdirectory of each app (using\n`django.contrib.staticfiles.finders.AppDirectoriesFinder`). If multiple\nfiles with the same name are present, the first file that is found will be\nused.\n\nOne finder is disabled by default:\n`django.contrib.staticfiles.finders.DefaultStorageFinder`. If added to\nyour `STATICFILES_FINDERS` setting, it will look for static files in\nthe default file storage as defined by the `default` key in the\n`STORAGES` setting.",
+      "description": "Default:\n\n\n```python\n[\n    \"django.contrib.staticfiles.finders.FileSystemFinder\",\n    \"django.contrib.staticfiles.finders.AppDirectoriesFinder\",\n]\n```\n\nThe list of finder backends that know how to find static files in\nvarious locations.\n\nThe default will find files stored in the `STATICFILES_DIRS` setting\n(using `django.contrib.staticfiles.finders.FileSystemFinder`) and in a\n`static` subdirectory of each app (using\n`django.contrib.staticfiles.finders.AppDirectoriesFinder`). If multiple\nfiles with the same name are present, the first file that is found will be\nused.\n\nOne finder is disabled by default:\n`django.contrib.staticfiles.finders.DefaultStorageFinder`. If added to\nyour `STATICFILES_FINDERS` setting, it will look for static files in\nthe default file storage as defined by the `default` key in the\n`STORAGES` setting.\n\n**NOTE:** When using the `AppDirectoriesFinder` finder, make sure your apps\ncan be found by staticfiles by adding the app to the\n`INSTALLED_APPS` setting of your site.\n\nStatic file finders are currently considered a private interface, and this\ninterface is thus undocumented.",
       "example": "[\n    \"django.contrib.staticfiles.finders.FileSystemFinder\",\n    \"django.contrib.staticfiles.finders.AppDirectoriesFinder\",\n]",
-      "default": ":",
+      "default": "",
       "category": "Static Files",
       "name": "STATICFILES_FINDERS",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#staticfiles-finders"
     },
     {
       "label": "STATIC_ROOT",
-      "description": "The absolute path to the directory where :djadmin:`collectstatic` will collect\nstatic files for deployment.\n\nExample: `\"/var/www/example.com/static/\"`\n\nIf the /ref/contrib/staticfiles contrib app is enabled\n(as in the default project template), the :djadmin:`collectstatic` management\ncommand will collect static files into this directory. See the how-to on\n/howto/static-files/index for more details about\nusage.",
-      "example": "This should be an initially empty destination directory for collecting\nyour static files from their permanent locations into one directory for\nease of deployment; it is **not** a place to store your static files\npermanently. You should do that in directories that will be found by\n:doc:`staticfiles</ref/contrib/staticfiles>`’s\n:setting:`finders<STATICFILES_FINDERS>`, which by default, are\n``'static/'`` app sub-directories and any directories you include in\n:setting:`STATICFILES_DIRS`.",
+      "description": "The absolute path to the directory where :djadmin:`collectstatic` will collect\nstatic files for deployment.\n\nExample: `\"/var/www/example.com/static/\"`\n\nIf the [staticfiles](/ref/contrib/staticfiles) contrib app is enabled\n(as in the default project template), the :djadmin:`collectstatic` management\ncommand will collect static files into this directory. See the how-to on\n[managing static files](/howto/static-files/index) for more details about\nusage.\n\n**WARNING:** This should be an initially empty destination directory for collecting\nyour static files from their permanent locations into one directory for\nease of deployment; it is not a place to store your static files\npermanently. You should do that in directories that will be found by\n[staticfiles](/ref/contrib/staticfiles)’s\n`finders`, which by default, are\n`'static/'` app sub-directories and any directories you include in\n`STATICFILES_DIRS`.",
+      "example": "",
       "default": "None",
       "category": "Static Files",
       "name": "STATIC_ROOT",
@@ -1622,8 +1622,8 @@
     },
     {
       "label": "STATIC_URL",
-      "description": "URL to use when referring to static files located in `STATIC_ROOT`.\n\nExample: `\"static/\"` or `\"https://static.example.com/\"`\n\nIf not `None`, this will be used as the base path for\nform-asset-paths (the `Media` class) and the\n/ref/contrib/staticfiles.\n\nIt must end in a slash if set to a non-empty value.\n\nYou may need to serving-static-files-in-development and will definitely need to do so\n/howto/static-files/deployment.",
-      "example": "If :setting:`STATIC_URL` is a relative path, then it will be prefixed by\nthe server-provided value of ``SCRIPT_NAME`` (or ``/`` if not set). This\nmakes it easier to serve a Django application in a subpath without adding\nan extra configuration to the settings.",
+      "description": "URL to use when referring to static files located in `STATIC_ROOT`.\n\nExample: `\"static/\"` or `\"https://static.example.com/\"`\n\nIf not `None`, this will be used as the base path for\n[asset definitions](form-asset-paths) (the `Media` class) and the\n[staticfiles app](/ref/contrib/staticfiles).\n\nIt must end in a slash if set to a non-empty value.\n\nYou may need to [configure these files to be served in development](serving-static-files-in-development) and will definitely need to do so\n[in production](/howto/static-files/deployment).\n\n**NOTE:** If `STATIC_URL` is a relative path, then it will be prefixed by\nthe server-provided value of `SCRIPT_NAME` (or `/` if not set). This\nmakes it easier to serve a Django application in a subpath without adding\nan extra configuration to the settings.",
+      "example": "",
       "default": "None",
       "category": "Static Files",
       "name": "STATIC_URL",
@@ -1631,23 +1631,23 @@
     },
     {
       "label": "STORAGES",
-      "description": "{\n        \"default\": {\n            \"BACKEND\": \"django.core.files.storage.FileSystemStorage\",\n        },\n        \"staticfiles\": {\n            \"BACKEND\": \"django.contrib.staticfiles.storage.StaticFilesStorage\",\n        },\n    }\n\nA dictionary containing the settings for all storages to be used with Django.\nIt is a nested dictionary whose contents map a storage alias to a dictionary\ncontaining the options for an individual storage.\n\nStorages can have any alias you choose. However, there are two aliases with\nspecial significance:\n\n* `default` for /topics/files.\n  `'``django.core.files.storage.FileSystemStorage`\\ `'` is the\n  default storage engine.\n* `staticfiles` for /ref/contrib/staticfiles.\n  `'``django.contrib.staticfiles.storage.StaticFilesStorage`\\ `'` is\n  the default storage engine.\n\nThe following is an example `settings.py` snippet defining a custom file\nstorage called `example`::\n\n    STORAGES = {\n        # ...\n        \"example\": {\n            \"BACKEND\": \"django.core.files.storage.FileSystemStorage\",\n            \"OPTIONS\": {\n                \"location\": \"/example\",\n                \"base_url\": \"/example/\",\n            },\n        },\n    }\n\n`OPTIONS` are passed to the `BACKEND` on initialization in `**kwargs`.\n\nA ready-to-use instance of the storage backends can be retrieved from\n:data:`django.core.files.storage.storages`. Use a key corresponding to the\nbackend definition in `STORAGES`.",
+      "description": "Default:\n\n\n```python\n{\n    \"default\": {\n        \"BACKEND\": \"django.core.files.storage.FileSystemStorage\",\n    },\n    \"staticfiles\": {\n        \"BACKEND\": \"django.contrib.staticfiles.storage.StaticFilesStorage\",\n    },\n}\n```\n\nA dictionary containing the settings for all storages to be used with Django.\nIt is a nested dictionary whose contents map a storage alias to a dictionary\ncontaining the options for an individual storage.\n\nStorages can have any alias you choose. However, there are two aliases with\nspecial significance:\n\n- `default` for [managing files](/topics/files).\n`'``django.core.files.storage.FileSystemStorage``'` is the\ndefault storage engine.\n\n\n- `staticfiles` for [managing static files](/ref/contrib/staticfiles).\n`'``django.contrib.staticfiles.storage.StaticFilesStorage``'` is\nthe default storage engine.\n\n\n\nThe following is an example `settings.py` snippet defining a custom file\nstorage called `example`:\n\n\n```python\nSTORAGES = {\n    # ...\n    \"example\": {\n        \"BACKEND\": \"django.core.files.storage.FileSystemStorage\",\n        \"OPTIONS\": {\n            \"location\": \"/example\",\n            \"base_url\": \"/example/\",\n        },\n    },\n}\n```\n\n`OPTIONS` are passed to the `BACKEND` on initialization in `**kwargs`.\n\nA ready-to-use instance of the storage backends can be retrieved from\n`django.core.files.storage.storages`. Use a key corresponding to the\nbackend definition in `STORAGES`.\n\n**ADMONITION:** Defining this setting overrides the default value and is not merged with\nit.",
       "example": "{\n    \"default\": {\n        \"BACKEND\": \"django.core.files.storage.FileSystemStorage\",\n    },\n    \"staticfiles\": {\n        \"BACKEND\": \"django.contrib.staticfiles.storage.StaticFilesStorage\",\n    },\n}",
-      "default": ":",
+      "default": "",
       "category": "Static Files",
       "name": "STORAGES",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#storages"
     },
     {
       "label": "TASKS",
-      "description": "{\n        \"default\": {\n            \"BACKEND\": \"django.tasks.backends.immediate.ImmediateBackend\",\n        }\n    }\n\nA dictionary containing the settings for all Task backends to be used with\nDjango. It is a nested dictionary whose contents maps backend aliases to a\ndictionary containing the options for each backend.\n\nThe `TASKS` setting must configure a `default` backend; any number\nof additional backends may also be specified. Depending on which backend is\nused, other options may be required.",
+      "description": "Default:\n\n\n```python\n{\n    \"default\": {\n        \"BACKEND\": \"django.tasks.backends.immediate.ImmediateBackend\",\n    }\n}\n```\n\nA dictionary containing the settings for all Task backends to be used with\nDjango. It is a nested dictionary whose contents maps backend aliases to a\ndictionary containing the options for each backend.\n\nThe `TASKS` setting must configure a `default` backend; any number\nof additional backends may also be specified. Depending on which backend is\nused, other options may be required.",
       "example": "{\n    \"default\": {\n        \"BACKEND\": \"django.tasks.backends.immediate.ImmediateBackend\",\n    }\n}",
-      "default": ":",
+      "default": "",
       "category": "Core",
       "children": [
         {
           "label": "TASKS.{}.BACKEND",
-          "description": "The Tasks backend to use. The built-in backends are:\n\n* `'django.tasks.backends.dummy.DummyBackend'`\n* `'django.tasks.backends.immediate.ImmediateBackend'`\n\nYou can use a backend that doesn't ship with Django by setting\n`TASKS-BACKEND` to a fully-qualified path of a backend\nclass (i.e. `mypackage.backends.whatever.WhateverBackend`).",
+          "description": "The Tasks backend to use. The built-in backends are:\n\n- `'django.tasks.backends.dummy.DummyBackend'`\n\n\n- `'django.tasks.backends.immediate.ImmediateBackend'`\n\n\n\nYou can use a backend that doesn't ship with Django by setting\n`BACKEND` to a fully-qualified path of a backend\nclass (i.e. `mypackage.backends.whatever.WhateverBackend`).",
           "example": "",
           "default": "'' (Empty string)",
           "category": "Core",
@@ -1685,18 +1685,18 @@
       "children": [
         {
           "label": "TEMPLATES.[].BACKEND",
-          "description": "The template backend to use. The built-in template backends are:\n\n* `'django.template.backends.django.DjangoTemplates'`\n* `'django.template.backends.jinja2.Jinja2'`\n\nYou can use a template backend that doesn't ship with Django by setting\n`BACKEND` to a fully-qualified path (i.e. `'mypackage.whatever.Backend'`).",
+          "description": "Default: Not defined\n\nThe template backend to use. The built-in template backends are:\n\n- `'django.template.backends.django.DjangoTemplates'`\n\n\n- `'django.template.backends.jinja2.Jinja2'`\n\n\n\nYou can use a template backend that doesn't ship with Django by setting\n`BACKEND` to a fully-qualified path (i.e. `'mypackage.whatever.Backend'`).",
           "example": "",
-          "default": "Not defined",
+          "default": "",
           "category": "Templates",
           "name": "BACKEND",
           "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#templates-backend"
         },
         {
           "label": "TEMPLATES.[].NAME",
-          "description": "The alias for this particular template engine. It's an identifier that allows\nselecting an engine for rendering. Aliases must be unique across all\nconfigured template engines.\n\nIt defaults to the name of the module defining the engine class, i.e. the\nnext to last piece of `TEMPLATES-BACKEND`, when it isn't\nprovided. For example if the backend is `'mypackage.whatever.Backend'` then\nits default name is `'whatever'`.",
+          "description": "Default: see below\n\nThe alias for this particular template engine. It's an identifier that allows\nselecting an engine for rendering. Aliases must be unique across all\nconfigured template engines.\n\nIt defaults to the name of the module defining the engine class, i.e. the\nnext to last piece of `BACKEND`, when it isn't\nprovided. For example if the backend is `'mypackage.whatever.Backend'` then\nits default name is `'whatever'`.",
           "example": "",
-          "default": "see below",
+          "default": "",
           "category": "Templates",
           "name": "NAME",
           "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#templates-name"
@@ -1712,8 +1712,8 @@
         },
         {
           "label": "TEMPLATES.[].APP_DIRS",
-          "description": "Whether the engine should look for template source files inside installed\napplications.",
-          "example": "The default :file:`settings.py` file created by :djadmin:`django-admin\nstartproject <startproject>` sets ``'APP_DIRS': True``.",
+          "description": "Whether the engine should look for template source files inside installed\napplications.\n\n**NOTE:** The default :file:`settings.py` file created by :djadmin:`django-admin\nstartproject <startproject>` sets `'APP_DIRS': True`.",
+          "example": "",
           "default": "False",
           "category": "Templates",
           "name": "APP_DIRS",
@@ -1721,7 +1721,7 @@
         },
         {
           "label": "TEMPLATES.[].OPTIONS",
-          "description": "Extra parameters to pass to the template backend. Available parameters vary\ndepending on the template backend. See\n`django.template.backends.django.DjangoTemplates` and\n`django.template.backends.jinja2.Jinja2` for the options of the\nbuilt-in backends.",
+          "description": "Extra parameters to pass to the template backend. Available parameters vary\ndepending on the template backend. See\n`DjangoTemplates` and\n`Jinja2` for the options of the\nbuilt-in backends.",
           "example": "",
           "default": "{} (Empty dict)",
           "category": "Templates",
@@ -1734,7 +1734,7 @@
     },
     {
       "label": "TEST_NON_SERIALIZED_APPS",
-      "description": "In order to restore the database state between tests for\n`TransactionTestCase`\\s and database backends without transactions, Django\nwill test-case-serialized-rollback\nwhen it starts the test run so it can then reload from that copy before running\ntests that need it.\n\nThis slows down the startup time of the test runner; if you have apps that\nyou know don't need this feature, you can add their full names in here (e.g.\n`'django.contrib.contenttypes'`) to exclude them from this serialization\nprocess.",
+      "description": "In order to restore the database state between tests for\n`TransactionTestCase`s and database backends without transactions, Django\nwill [serialize the contents of all apps](test-case-serialized-rollback)\nwhen it starts the test run so it can then reload from that copy before running\ntests that need it.\n\nThis slows down the startup time of the test runner; if you have apps that\nyou know don't need this feature, you can add their full names in here (e.g.\n`'django.contrib.contenttypes'`) to exclude them from this serialization\nprocess.",
       "example": "",
       "default": "[] (Empty list)",
       "category": "Core",
@@ -1743,7 +1743,7 @@
     },
     {
       "label": "TEST_RUNNER",
-      "description": "The name of the class to use for starting the test suite. See\nother-testing-frameworks.",
+      "description": "The name of the class to use for starting the test suite. See\n[other-testing-frameworks](other-testing-frameworks).",
       "example": "",
       "default": "'django.test.runner.DiscoverRunner'",
       "category": "Core",
@@ -1761,26 +1761,26 @@
     },
     {
       "label": "TIME_FORMAT",
-      "description": "The default formatting to use for displaying time fields in any part of the\nsystem. Note that the locale-dictated format has higher precedence and will be\napplied instead. See date.\n\nSee also `DATE_FORMAT` and `DATETIME_FORMAT`.",
+      "description": "The default formatting to use for displaying time fields in any part of the\nsystem. Note that the locale-dictated format has higher precedence and will be\napplied instead. See [allowed date format strings](date).\n\nSee also `DATE_FORMAT` and `DATETIME_FORMAT`.",
       "example": "",
-      "default": "'P' (e.g. 4 p.m.)",
+      "default": "'P' (e.g. `4 p.m.`)",
       "category": "i18n",
       "name": "TIME_FORMAT",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#time-format"
     },
     {
       "label": "TIME_INPUT_FORMATS",
-      "description": "[\n        \"%H:%M:%S\",  # '14:30:59'\n        \"%H:%M:%S.%f\",  # '14:30:59.000200'\n        \"%H:%M\",  # '14:30'\n    ]\n\nA list of formats that will be accepted when inputting data on a time field.\nFormats will be tried in order, using the first valid one. Note that these\nformat strings use Python's strftime-strptime-behavior, not the format strings from the date\ntemplate filter.\n\nThe locale-dictated format has higher precedence and will be applied instead.\n\nSee also `DATE_INPUT_FORMATS` and `DATETIME_INPUT_FORMATS`.",
+      "description": "Default:\n\n\n```python\n[\n    \"%H:%M:%S\",  # '14:30:59'\n    \"%H:%M:%S.%f\",  # '14:30:59.000200'\n    \"%H:%M\",  # '14:30'\n]\n```\n\nA list of formats that will be accepted when inputting data on a time field.\nFormats will be tried in order, using the first valid one. Note that these\nformat strings use Python's [datetime module syntax](strftime-strptime-behavior), not the format strings from the [date](date)\ntemplate filter.\n\nThe locale-dictated format has higher precedence and will be applied instead.\n\nSee also `DATE_INPUT_FORMATS` and `DATETIME_INPUT_FORMATS`.",
       "example": "[\n    \"%H:%M:%S\",  # '14:30:59'\n    \"%H:%M:%S.%f\",  # '14:30:59.000200'\n    \"%H:%M\",  # '14:30'\n]",
-      "default": ":",
+      "default": "",
       "category": "i18n",
       "name": "TIME_INPUT_FORMATS",
       "docsUrl": "https://docs.djangoproject.com/en/stable/ref/settings/#time-input-formats"
     },
     {
       "label": "TIME_ZONE",
-      "description": "A string representing the time zone for this installation. See the list of\ntime zones.",
-      "example": "Since Django was first released with the :setting:`TIME_ZONE` set to\n``'America/Chicago'``, the global setting (used if nothing is defined in\nyour project's ``settings.py``) remains ``'America/Chicago'`` for backwards\ncompatibility. New project templates default to ``'UTC'``.",
+      "description": "A string representing the time zone for this installation. See the [list of\ntime zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).\n\n**NOTE:** Note that this isn't necessarily the time zone of the server. For example, one\nserver may serve multiple Django-powered sites, each with a separate time zone\nsetting.\n\nWhen `USE_TZ` is `False`, this is the time zone in which Django\nwill store all datetimes. When `USE_TZ` is `True`, this is the\ndefault time zone that Django will use to display datetimes in templates and\nto interpret datetimes entered in forms.\n\nOn Unix environments (where `time.tzset` is implemented), Django sets the\n`os.environ['TZ']` variable to the time zone you specify in the\n`TIME_ZONE` setting. Thus, all your views and models will\nautomatically operate in this time zone. However, Django won't set the `TZ`\nenvironment variable if you're using the manual configuration option as\ndescribed in [manually configuring settings](settings-without-django-settings-module). If Django doesn't set the `TZ`\nenvironment variable, it's up to you to ensure your processes are running in\nthe correct environment.\n\n**NOTE:**",
+      "example": "",
       "default": "'America/Chicago'",
       "category": "i18n",
       "name": "TIME_ZONE",
@@ -1788,7 +1788,7 @@
     },
     {
       "label": "URLIZE_ASSUME_HTTPS",
-      "description": "Set this transitional setting to `True` to opt into using HTTPS as the\ndefault protocol when none is provided in URLs processed by the\nurlize and urlizetrunc template filters during the Django\n6.x release cycle.",
+      "description": "Set this transitional setting to `True` to opt into using HTTPS as the\ndefault protocol when none is provided in URLs processed by the\n[urlize](urlize) and [urlizetrunc](urlizetrunc) template filters during the Django\n6.x release cycle.",
       "example": "",
       "default": "False",
       "category": "Core",
@@ -1797,8 +1797,8 @@
     },
     {
       "label": "USE_I18N",
-      "description": "A boolean that specifies whether Django's translation system should be enabled.\nThis provides a way to turn it off, for performance. If this is set to\n`False`, Django will make some optimizations so as not to load the\ntranslation machinery.\n\nSee also `LANGUAGE_CODE` and `USE_TZ`.",
-      "example": "The default :file:`settings.py` file created by :djadmin:`django-admin\nstartproject <startproject>` includes ``USE_I18N = True`` for convenience.",
+      "description": "A boolean that specifies whether Django's translation system should be enabled.\nThis provides a way to turn it off, for performance. If this is set to\n`False`, Django will make some optimizations so as not to load the\ntranslation machinery.\n\nSee also `LANGUAGE_CODE` and `USE_TZ`.\n\n**NOTE:** The default :file:`settings.py` file created by :djadmin:`django-admin\nstartproject <startproject>` includes `USE_I18N = True` for convenience.",
+      "example": "",
       "default": "True",
       "category": "i18n",
       "name": "USE_I18N",
@@ -1824,7 +1824,7 @@
     },
     {
       "label": "USE_X_FORWARDED_HOST",
-      "description": "A boolean that specifies whether to use the `X-Forwarded-Host` header in\npreference to the `Host` header. This should only be enabled if a proxy\nwhich sets this header is in use.\n\nThis setting takes priority over `USE_X_FORWARDED_PORT`. Per\n:rfc:`7239#section-5.3`, the `X-Forwarded-Host` header can include the port\nnumber, in which case you shouldn't use `USE_X_FORWARDED_PORT`.",
+      "description": "A boolean that specifies whether to use the `X-Forwarded-Host` header in\npreference to the `Host` header. This should only be enabled if a proxy\nwhich sets this header is in use.\n\nThis setting takes priority over `USE_X_FORWARDED_PORT`. Per\n[RFC 7239](https://tools.ietf.org/html/rfc7239.html#section-5.3), the `X-Forwarded-Host` header can include the port\nnumber, in which case you shouldn't use `USE_X_FORWARDED_PORT`.",
       "example": "",
       "default": "False",
       "category": "Core",
@@ -1851,7 +1851,7 @@
     },
     {
       "label": "X_FRAME_OPTIONS",
-      "description": "The default value for the X-Frame-Options header used by\n`django.middleware.clickjacking.XFrameOptionsMiddleware`. See the\n/ref/clickjacking/ documentation.\n\nAuth\n====\n\nSettings for `django.contrib.auth`.",
+      "description": "The default value for the X-Frame-Options header used by\n`XFrameOptionsMiddleware`. See the\n[clickjacking protection](/ref/clickjacking/) documentation.",
       "example": "",
       "default": "'DENY'",
       "category": "Security",
@@ -1860,7 +1860,7 @@
     },
     {
       "label": "YEAR_MONTH_FORMAT",
-      "description": "The default formatting to use for date fields on Django admin change-list\npages -- and, possibly, by other parts of the system -- in cases when only the\nyear and month are displayed.\n\nFor example, when a Django admin change-list page is being filtered by a date\ndrilldown, the header for a given month displays the month and the year.\nDifferent locales have different formats. For example, U.S. English would say\n\"January 2006,\" whereas another locale might say \"2006/January.\"\n\nNote that the corresponding locale-dictated format has higher precedence and\nwill be applied instead.\n\nSee date. See also\n`DATE_FORMAT`, `DATETIME_FORMAT`, `TIME_FORMAT`\nand `MONTH_DAY_FORMAT`.",
+      "description": "The default formatting to use for date fields on Django admin change-list\npages -- and, possibly, by other parts of the system -- in cases when only the\nyear and month are displayed.\n\nFor example, when a Django admin change-list page is being filtered by a date\ndrilldown, the header for a given month displays the month and the year.\nDifferent locales have different formats. For example, U.S. English would say\n\"January 2006,\" whereas another locale might say \"2006/January.\"\n\nNote that the corresponding locale-dictated format has higher precedence and\nwill be applied instead.\n\nSee [allowed date format strings](date). See also\n`DATE_FORMAT`, `DATETIME_FORMAT`, `TIME_FORMAT`\nand `MONTH_DAY_FORMAT`.",
       "example": "",
       "default": "'F Y'",
       "category": "Core",

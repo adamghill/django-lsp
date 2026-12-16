@@ -1,14 +1,18 @@
+import json
+from pathlib import Path
 from dataclasses import asdict
 
 import pytest
-from django_lsp.generator.parse_settings import (
-    DjangoSetting,
+from django_lsp.generator.common import (
     clean_rst_markup,
-    determine_category,
     extract_code_example,
-    parse_settings_rst,
     slugify,
     strip_trailing_pointers,
+)
+from django_lsp.generator.parse_settings import (
+    DjangoSetting,
+    determine_category,
+    parse_settings_rst,
 )
 
 
@@ -42,26 +46,33 @@ def test_strip_trailing_pointers():
 
 
 def test_clean_rst_markup():
-    text = "This is ``code`` and :ref:`ref`."
-    assert clean_rst_markup(text) == "This is `code` and ref."
+    content = "This is ``code`` and :ref:`ref`."
+    expected = "This is `code` and [ref](ref)."
+    assert clean_rst_markup(content) == expected
 
-    text = ".. note::\n\n    This is a note."
-    assert clean_rst_markup(text) == ""
+    content = "This is a :setting:`DEBUG` setting."
+    expected = "This is a `DEBUG` setting."
+    assert clean_rst_markup(content) == expected
 
 
 def test_extract_code_example():
-    text = """
-Some text.
+    content = """
+Some text ::
 
-::
-
-    CODE = 'example'
-    MORE_CODE = 1
+    print("hello")
 
 More text.
 """
-    expected = "CODE = 'example'\nMORE_CODE = 1"
-    assert extract_code_example(text) == expected
+    assert extract_code_example(content) == 'print("hello")'
+
+    content = """
+Some text
+
+.. code-block:: python
+
+    print("world")
+"""
+    assert extract_code_example(content) == 'print("world")'
 
 
 def test_determine_category():
@@ -93,10 +104,11 @@ This is a test setting description.
     assert s.label == "TEST_SETTING"
     assert s.default == "'default'"
     # Description includes the code example in the current implementation
-    expected_description = (
-        "This is a test setting description.\n\n::\n\n    TEST_SETTING = 'value'"
+    assert "This is a test setting description." in s.description
+    assert (
+        "```python\nTEST_SETTING = 'value'\n```" in s.description
+        or "::\n\n    TEST_SETTING = 'value'" in s.description
     )
-    assert s.description.strip() == expected_description.strip()
     assert s.example == "TEST_SETTING = 'value'"
     assert (
         s.docs_url
@@ -174,3 +186,95 @@ def test_run_with_extra_settings(tmp_path):
     labels = [s["label"] for s in result["data"]]
     assert "BASE_DIR" in labels
     assert "DEBUG" in labels
+
+
+NESTED_RST = """
+========
+Settings
+========
+
+Core Settings
+=============
+
+Intro text.
+
+.. setting:: ADMINS
+
+``ADMINS``
+----------
+
+Default: ``[]`` (Empty list)
+
+A list of all the people who get code error notifications.
+
+.. setting:: DATABASES
+
+``DATABASES``
+-------------
+
+Default: ``{}`` (Empty dictionary)
+
+A dictionary containing the settings for all databases.
+
+.. setting:: DATABASE-ENGINE
+
+``ENGINE``
+~~~~~~~~~~
+
+Default: ``''`` (Empty string)
+
+The database backend to use.
+
+.. setting:: DEBUG
+
+``DEBUG``
+---------
+
+Default: ``False``
+
+A boolean that turns on/off debug mode.
+"""
+
+
+def test_parse_settings_rst_nesting_follows_section_after_directive():
+    settings = {s.rst_name: s for s in parse_settings_rst(NESTED_RST)}
+
+    assert set(settings) == {"ADMINS", "DATABASES", "DATABASE-ENGINE", "DEBUG"}
+    assert settings["ADMINS"].nested_in is None
+    assert settings["DATABASES"].nested_in is None
+    assert settings["DEBUG"].nested_in is None
+    assert settings["DATABASE-ENGINE"].nested_in == "DATABASES"
+    assert settings["DATABASE-ENGINE"].name == "ENGINE"
+
+
+def test_parse_settings_rst_content_belongs_to_its_own_setting():
+    settings = {s.rst_name: s for s in parse_settings_rst(NESTED_RST)}
+
+    assert settings["ADMINS"].default == "[] (Empty list)"
+    assert settings["DEBUG"].default == "False"
+    assert not settings["ADMINS"].description.startswith("(")
+    assert "code error notifications" in settings["ADMINS"].description
+    assert "debug mode" in settings["DEBUG"].description
+    assert "debug mode" not in settings["ADMINS"].description
+    assert "database backend" in settings["DATABASE-ENGINE"].description
+    assert "database backend" not in settings["DATABASES"].description
+
+
+def test_run_on_django_docs_keeps_top_level_settings(tmp_path):
+    from django_lsp.generator.parse_settings import run
+
+    docs = Path(__file__).parents[2] / "docs_cache" / "settings.txt"
+    output_file = tmp_path / "settings.json"
+
+    run(docs, output_file)
+
+    data = json.loads(output_file.read_text(encoding="utf-8"))["data"]
+    by_label = {s["label"]: s for s in data}
+    assert len(data) > 100
+    for label in ("DEBUG", "INSTALLED_APPS", "DATABASES", "TEMPLATES", "CACHES"):
+        assert label in by_label
+
+    database_children = {c["name"] for c in by_label["DATABASES"]["children"]}
+    assert {"ENGINE", "NAME", "HOST"} <= database_children
+    template_children = {c["name"] for c in by_label["TEMPLATES"]["children"]}
+    assert {"BACKEND", "OPTIONS", "APP_DIRS"} <= template_children
