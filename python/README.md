@@ -33,17 +33,11 @@ npm run package
 This creates a `.vsix` file that can be installed in VS Code via:
 - **Extensions** → **...** → **Install from VSIX...**
 
-## Generate Catalog
+## Generate Catalogs
 
-The catalog is generated from the [Django documentation](https://github.com/django/django/blob/main/docs/ref/settings.txt):
-
-```bash
-# Download latest settings.txt documentation and generate JSON catalog
-python catalog/parse_settings.py --download
-
-# Or parse existing settings.txt
-python catalog/parse_settings.py
-```
+The catalogs are generated from the cached [Django documentation](https://github.com/django/django/tree/main/docs/ref)
+in `docs_cache`. From the repository root, `just catalog` regenerates them and `just catalog-download`
+downloads the docs again first.
 
 ## Using with Other Editors
 
@@ -71,7 +65,7 @@ require('lspconfig').django_settings.setup {}
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `djangoVersion` | `"5.0"` | Target Django version for docs links |
+| `djangoVersion` | `"stable"` | Target Django version for docs links |
 | `includeDeprecated` | `false` | Show deprecated settings |
 
 ## License

@@ -89,9 +89,7 @@ def test_isnull_boolean_completions():
     feature = ORMCompletionFeature(model_loader, document_cache)
 
     # Trigger completion after name__isnull
-    completions = feature.get_completions(
-        "test.py", 0, 0, "MyModel.objects.filter(name__isnull)"
-    )
+    completions = feature.get_completions("test.py", 0, 0, "MyModel.objects.filter(name__isnull)")
 
     # Manual check for typed_content if needed, but here we assume OperationProvider handles based on document_source
     # Since our internal mock and logic depend on OperationProvider.get_operation_data

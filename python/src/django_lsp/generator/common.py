@@ -1,9 +1,12 @@
 import re
-from typing import List, Optional, Union
 
 from docutils import nodes
 from docutils.core import publish_doctree
 from docutils.parsers.rst import Directive, directives, roles
+from docutils.utils import SystemMessage
+
+# Django's docs use Sphinx roles and directives docutils doesn't know; don't report them.
+DOCUTILS_SETTINGS = {"report_level": 5}
 
 
 class RSTDoc:
@@ -11,20 +14,18 @@ class RSTDoc:
 
     def __init__(self, content: str):
         self.content = content
-        self.doctree = publish_doctree(content)
+        self.doctree = publish_doctree(content, settings_overrides=DOCUTILS_SETTINGS)
 
-    def find_directives(self, name: str) -> List[nodes.container]:
+    def find_directives(self, name: str) -> list[nodes.container]:
         """Find all nodes created by a specific directive."""
-        found = []
-        for node in self.doctree.findall(nodes.container):
-            if node.get("directive") == name:
-                found.append(node)
-        return found
+        return [
+            node for node in self.doctree.findall(nodes.container) if node.get("directive") == name
+        ]
 
     def get_section_content(
         self,
-        node: nodes.Node,
-        stop_on_directive: Optional[str] = None,
+        node: nodes.Element,
+        stop_on_directive: str | None = None,
         skip_titles: bool = True,
     ) -> str:
         """Markdown for a directive's own content and the siblings after it.
@@ -35,7 +36,7 @@ class RSTDoc:
             self.directive_body(node, stop_on_directive), skip_titles=skip_titles
         )
 
-    def get_labelled_content(self, node: nodes.Element) -> tuple[Optional[nodes.section], str]:
+    def get_labelled_content(self, node: nodes.Element) -> tuple[nodes.section | None, str]:
         """Return the section a label directive points at, and that section's own Markdown.
 
         Label directives (``.. setting::``, ``.. fieldlookup::``) sit before their
@@ -47,7 +48,7 @@ class RSTDoc:
 
         return section, self.nodes_to_markdown(section_body(section))
 
-    def nodes_to_markdown(self, body: List[nodes.Node], skip_titles: bool = True) -> str:
+    def nodes_to_markdown(self, body: list[nodes.Node], skip_titles: bool = True) -> str:
         """Convert a list of nodes to Markdown."""
         visitor = self.get_markdown_visitor()
         visitor.skip_titles = skip_titles
@@ -57,8 +58,8 @@ class RSTDoc:
         return "".join(visitor.output).strip()
 
     def directive_body(
-        self, node: nodes.Element, stop_on_directive: Optional[str] = None
-    ) -> List[nodes.Node]:
+        self, node: nodes.Element, stop_on_directive: str | None = None
+    ) -> list[nodes.Node]:
         """A directive's own children, then the siblings after it up to the next
         directive of type ``stop_on_directive`` or the next section."""
         body = list(node.children)
@@ -80,7 +81,7 @@ class RSTDoc:
         """Get a visitor for converting nodes to Markdown."""
         return RSTToMarkdownVisitor(self.doctree)
 
-    def get_markdown(self, node: Optional[nodes.Node] = None) -> str:
+    def get_markdown(self, node: nodes.Node | None = None) -> str:
         """Convert a node (or the whole document) to Markdown."""
         target = node or self.doctree
         visitor = self.get_markdown_visitor()
@@ -91,20 +92,19 @@ class RSTDoc:
 LABEL_DIRECTIVES = ("setting", "fieldlookup", "lookup")
 
 
-def labelled_section(node: nodes.Element) -> Optional[nodes.section]:
+def labelled_section(node: nodes.Element) -> nodes.section | None:
     """The section that follows a label directive in document order."""
-    return node.next_node(nodes.section, descend=False, siblings=True, ascend=True)
+    section = node.next_node(nodes.section, descend=False, siblings=True, ascend=True)
+    return section if isinstance(section, nodes.section) else None
 
 
-def section_body(section: nodes.section) -> List[nodes.Node]:
+def section_body(section: nodes.section) -> list[nodes.Node]:
     """A section's own content, without its title, subsections or label directives."""
     return [
         child
         for child in section.children
         if not isinstance(child, (nodes.title, nodes.section))
-        and not (
-            isinstance(child, nodes.container) and child.get("directive") in LABEL_DIRECTIVES
-        )
+        and not (isinstance(child, nodes.container) and child.get("directive") in LABEL_DIRECTIVES)
     ]
 
 
@@ -134,9 +134,13 @@ class GenericDirective(Directive):
         return [node]
 
 
-def generic_role(name, rawtext, text, lineno, inliner, options={}, content=[]):
+def generic_role(name, rawtext, text, lineno, inliner, options=None, content=None):
     """A generic role that captures its text."""
     # Split out display text from target if needed (e.g. :role:`Text <Target>`)
+    if content is None:
+        content = []
+    if options is None:
+        options = {}
     match = re.match(r"(.+?)\s*<(.+?)>", text)
     if match:
         display_text = match.group(1).strip()
@@ -380,12 +384,11 @@ def rst_to_markdown(rst_content: str) -> str:
     if not rst_content.strip():
         return ""
     try:
-        doctree = publish_doctree(rst_content)
+        doctree = publish_doctree(rst_content, settings_overrides=DOCUTILS_SETTINGS)
         visitor = RSTToMarkdownVisitor(doctree)
         doctree.walkabout(visitor)
         return "".join(visitor.output).strip()
-    except Exception:
-        # Fallback to a very basic cleanup if docutils fails (unlikely)
+    except SystemMessage:
         return rst_content.strip()
 
 
@@ -394,7 +397,7 @@ def clean_rst_markup(text: str) -> str:
     return rst_to_markdown(text)
 
 
-def extract_code_example(text: Union[str, nodes.Node, List[nodes.Node]]) -> str:
+def extract_code_example(text: str | nodes.Node | list[nodes.Node]) -> str:
     """Return the first non-trivial code block in RST text, a node, or a list of nodes."""
     if isinstance(text, list):
         return next((code for node in text if (code := extract_code_example(node))), "")
@@ -403,8 +406,8 @@ def extract_code_example(text: Union[str, nodes.Node, List[nodes.Node]]) -> str:
         if not text.strip():
             return ""
         try:
-            text = publish_doctree(text)
-        except Exception:
+            text = publish_doctree(text, settings_overrides=DOCUTILS_SETTINGS)
+        except SystemMessage:
             return ""
 
     for node in text.findall(nodes.literal_block):

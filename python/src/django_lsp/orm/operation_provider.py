@@ -7,7 +7,7 @@ using pre-analyzed data from the ModelLoader.
 
 import logging
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -19,10 +19,10 @@ class FieldCompletionData:
     name: str
     field_type: str
     is_related: bool = False
-    related_model: Optional[str] = None
-    documentation: Optional[str] = None
-    verbose_name: Optional[str] = None
-    insert_text: Optional[str] = None
+    related_model: str | None = None
+    documentation: str | None = None
+    verbose_name: str | None = None
+    insert_text: str | None = None
 
 
 @dataclass
@@ -33,7 +33,7 @@ class LookupCompletionData:
     lookup_type: str = ""
     field_name: str = ""
     field_type: str = "Unknown"
-    documentation: Optional[str] = None
+    documentation: str | None = None
 
 
 class OperationProvider:
@@ -51,8 +51,8 @@ class OperationProvider:
         manager_name: str,
         operation_name: str,
         typed_content: str = "",
-        available_models: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
+        available_models: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """Get completion data for a specific operation."""
         try:
             model_info = self.model_loader.get_model_info(model_name)
@@ -72,13 +72,9 @@ class OperationProvider:
             data = {"fields": [], "lookups": []}
 
             if operation_name in {"select_related", "prefetch_related"}:
-                data = self.get_model_fields(
-                    model_name, normalized_typed, available_models
-                )
+                data = self.get_model_fields(model_name, normalized_typed, available_models)
             elif operation_name in {"annotate", "aggregate"}:
-                data = self.get_model_fields(
-                    model_name, normalized_typed, available_models
-                )
+                data = self.get_model_fields(model_name, normalized_typed, available_models)
                 # Add some common functions/aggregates if appropriate
                 # This is a bit of a placeholder, we could get the full list from a catalog
                 data["functions"] = [
@@ -102,9 +98,7 @@ class OperationProvider:
                     "Length",
                 ]
             else:
-                data = self.get_model_fields(
-                    model_name, normalized_typed, available_models
-                )
+                data = self.get_model_fields(model_name, normalized_typed, available_models)
 
             return data
 
@@ -112,13 +106,11 @@ class OperationProvider:
             logger.error("Error getting operation data: %s", e)
             return {"fields": [], "lookups": [], "functions": []}
 
-    def _analyze_manager_capabilities(self, manager_info: Any) -> Dict[str, Any]:
+    def _analyze_manager_capabilities(self, manager_info: Any) -> dict[str, Any]:
         """Analyze manager capabilities."""
         try:
             if hasattr(manager_info, "instance") and manager_info.instance:
-                return self.manager_analyzer.analyze_manager_capabilities(
-                    manager_info.instance
-                )
+                return self.manager_analyzer.analyze_manager_capabilities(manager_info.instance)
             return {"operations": set(), "manager_type": "Unknown"}
         except Exception as e:
             logger.error("Error analyzing manager: %s", e)
@@ -128,8 +120,8 @@ class OperationProvider:
         self,
         model_name: str,
         field_path: str = "",
-        available_models: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
+        available_models: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """Get model fields for completion."""
         try:
             base_model = self.model_loader.get_model_info(model_name)
@@ -144,12 +136,8 @@ class OperationProvider:
             if field_path.endswith("__isnull"):
                 return {
                     "fields": [
-                        FieldCompletionData(
-                            name="True", field_type="bool", insert_text="True"
-                        ),
-                        FieldCompletionData(
-                            name="False", field_type="bool", insert_text="False"
-                        ),
+                        FieldCompletionData(name="True", field_type="bool", insert_text="True"),
+                        FieldCompletionData(name="False", field_type="bool", insert_text="False"),
                     ],
                     "lookups": [],
                 }
@@ -166,9 +154,7 @@ class OperationProvider:
                     else:
                         return {
                             "fields": [],
-                            "lookups": self._get_field_lookups(
-                                field_analysis, base_field_name
-                            ),
+                            "lookups": self._get_field_lookups(field_analysis, base_field_name),
                         }
 
             # Case 4: Exact field match
@@ -202,24 +188,17 @@ class OperationProvider:
 
                         field_analysis = current_model.fields[field_name]
 
-                        if (
-                            i == len(path_parts) - 1
-                            and not field_analysis.related_model
-                        ):
+                        if i == len(path_parts) - 1 and not field_analysis.related_model:
                             return {
                                 "fields": [],
-                                "lookups": self._get_field_lookups(
-                                    field_analysis, field_path
-                                ),
+                                "lookups": self._get_field_lookups(field_analysis, field_path),
                             }
 
                         if not field_analysis.related_model:
                             return {"fields": [], "lookups": []}
 
                         if available_models:
-                            related_model = available_models.get(
-                                field_analysis.related_model
-                            )
+                            related_model = available_models.get(field_analysis.related_model)
                             if related_model:
                                 current_model = related_model
                             else:
@@ -250,7 +229,7 @@ class OperationProvider:
 
     def _get_field_lookups(
         self, field_analysis: Any, field_path: str = ""
-    ) -> List[LookupCompletionData]:
+    ) -> list[LookupCompletionData]:
         """Get lookups for a field."""
         lookups = []
         try:
@@ -258,9 +237,7 @@ class OperationProvider:
 
             for lookup in field_analysis.lookups:
                 full_lookup_name = (
-                    f"{clean_field_path}__{lookup.name}"
-                    if clean_field_path
-                    else lookup.name
+                    f"{clean_field_path}__{lookup.name}" if clean_field_path else lookup.name
                 )
                 lookups.append(
                     LookupCompletionData(
@@ -279,8 +256,8 @@ class OperationProvider:
     def _get_base_model_fields(
         self,
         model_info: Any,
-        available_models: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
+        available_models: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """Get base model fields and lookups."""
         fields = []
         lookups = []
@@ -322,8 +299,8 @@ class OperationProvider:
         self,
         base_model: Any,
         field_path: str,
-        available_models: Optional[Dict[str, Any]],
-    ) -> Dict[str, Any]:
+        available_models: dict[str, Any] | None,
+    ) -> dict[str, Any]:
         """Get fields from a related model."""
         if not field_path.endswith("__"):
             return {"fields": [], "lookups": []}

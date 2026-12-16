@@ -9,7 +9,7 @@ import logging
 import threading
 import time
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Set
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -26,8 +26,8 @@ class ORMOperation:
     manager_name: str
     operation_name: str
     context_type: str
-    field_name: Optional[str] = None
-    lookup_name: Optional[str] = None
+    field_name: str | None = None
+    lookup_name: str | None = None
     is_self: bool = False
 
 
@@ -46,26 +46,26 @@ class DocumentCache:
         self.model_loader = model_loader
 
         # Cache for Django models
-        self._model_cache: Dict[str, Dict[str, Any]] = {}
-        self._model_cache_timestamps: Dict[str, float] = {}
+        self._model_cache: dict[str, dict[str, Any]] = {}
+        self._model_cache_timestamps: dict[str, float] = {}
         self._model_cache_lock = threading.RLock()
 
         # Cache for document information
-        self._document_cache: Dict[str, Dict[str, Any]] = {}
-        self._document_cache_timestamps: Dict[str, float] = {}
+        self._document_cache: dict[str, dict[str, Any]] = {}
+        self._document_cache_timestamps: dict[str, float] = {}
         self._document_cache_lock = threading.RLock()
 
         # Cache for document source
-        self._document_source_cache: Dict[str, str] = {}
+        self._document_source_cache: dict[str, str] = {}
         self._document_source_lock = threading.RLock()
 
         # Cache for ORM operations
-        self._orm_operations_cache: Dict[str, List[ORMOperation]] = {}
-        self._orm_operations_timestamps: Dict[str, float] = {}
+        self._orm_operations_cache: dict[str, list[ORMOperation]] = {}
+        self._orm_operations_timestamps: dict[str, float] = {}
         self._orm_operations_lock = threading.RLock()
 
         # Track loaded workspaces
-        self._loaded_workspaces: Set[str] = set()
+        self._loaded_workspaces: set[str] = set()
         self._workspace_lock = threading.RLock()
 
         # Cache TTL settings
@@ -73,7 +73,7 @@ class DocumentCache:
         self._document_cache_ttl = 60  # 1 minute
         self._orm_operations_ttl = 30  # 30 seconds
 
-    def get_models_for_workspace(self, workspace_root: str) -> Dict[str, Any]:
+    def get_models_for_workspace(self, workspace_root: str) -> dict[str, Any]:
         """Get Django models for a workspace with caching."""
         with self._model_cache_lock:
             current_time = time.time()
@@ -99,7 +99,7 @@ class DocumentCache:
 
                 return models
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - loading models runs Django and the user's app code
                 logger.error("Failed to load models for %s: %s", workspace_root, e)
                 return {}
 
@@ -117,14 +117,12 @@ class DocumentCache:
         with self._document_source_lock:
             self._document_source_cache[document_uri] = source
 
-    def get_document_source(self, document_uri: str) -> Optional[str]:
+    def get_document_source(self, document_uri: str) -> str | None:
         """Get cached document source code."""
         with self._document_source_lock:
             return self._document_source_cache.get(document_uri)
 
-    def cache_orm_operations(
-        self, document_uri: str, orm_operations: List[ORMOperation]
-    ) -> None:
+    def cache_orm_operations(self, document_uri: str, orm_operations: list[ORMOperation]) -> None:
         """Cache ORM operations with position ranges."""
         with self._orm_operations_lock:
             self._orm_operations_cache[document_uri] = orm_operations
@@ -132,7 +130,7 @@ class DocumentCache:
 
     def get_orm_context_at_position(
         self, document_uri: str, line: int, character: int
-    ) -> Optional[ORMOperation]:
+    ) -> ORMOperation | None:
         """Get ORM context at a specific position."""
         with self._orm_operations_lock:
             current_time = time.time()
@@ -161,7 +159,7 @@ class DocumentCache:
 
             return None
 
-    def get_all_orm_operations(self, document_uri: str) -> List[ORMOperation]:
+    def get_all_orm_operations(self, document_uri: str) -> list[ORMOperation]:
         """Get all cached ORM operations for a document."""
         with self._orm_operations_lock:
             current_time = time.time()

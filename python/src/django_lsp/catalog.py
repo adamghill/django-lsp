@@ -2,7 +2,6 @@ import json
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
-from typing import Optional
 
 
 @dataclass
@@ -15,7 +14,7 @@ class DjangoSetting:
     example: str
     default: str
     docs_url: str
-    nested_in: Optional[str] = None
+    nested_in: str | None = None
     deprecated: bool = False
     children: list["DjangoSetting"] = field(default_factory=list)
     name: str = ""
@@ -58,7 +57,7 @@ class DjangoSetting:
 class SettingsCatalog:
     """Manages the Django settings catalog."""
 
-    def __init__(self, catalog_path: Optional[Path] = None):
+    def __init__(self, catalog_path: Path | None = None):
         if catalog_path is None:
             # Try to find settings.json in common locations
             current_dir = Path(__file__).parent
@@ -85,18 +84,13 @@ class SettingsCatalog:
         if not path.exists():
             return
 
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             data = json.load(f)
 
         # Handle new format with metadata
-        if isinstance(data, dict) and "data" in data:
-            settings_list = data["data"]
-        else:
-            settings_list = data
+        settings_list = data["data"] if isinstance(data, dict) and "data" in data else data
 
-        def process_setting(
-            data: dict, parent: Optional[DjangoSetting] = None
-        ) -> DjangoSetting:
+        def process_setting(data: dict, parent: DjangoSetting | None = None) -> DjangoSetting:
             children_data = data.pop("children", [])
 
             setting = DjangoSetting(
@@ -124,7 +118,7 @@ class SettingsCatalog:
         for item in settings_list:
             process_setting(item)
 
-    def get(self, name: str) -> Optional[DjangoSetting]:
+    def get(self, name: str) -> DjangoSetting | None:
         """Get a setting by name."""
         return self.settings.get(name)
 

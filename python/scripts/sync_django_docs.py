@@ -7,13 +7,14 @@ This avoids needing a full Git submodule while keeping doc versions consistent.
 """
 
 import argparse
+import json
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # Files to sync from Django's GitHub
-# Format: {local_rel_path: remote_rel_path_from_docs_ref}
+# Maps local path to remote path, both relative to docs/ref.
 DOCS_MAP = {
     "settings.txt": "settings.txt",
     "models/querysets.txt": "models/querysets.txt",
@@ -24,6 +25,9 @@ DOCS_MAP = {
     "templates/builtins.txt": "templates/builtins.txt",
 }
 
+# Records which Django commit the cached docs came from, and when they were downloaded.
+SOURCE_FILE = "source.json"
+
 DEFAULT_VERSION = "7c54fee7760b1c61fd7f9cb7cc6a2965f4236137"
 
 
@@ -32,7 +36,7 @@ def download_file(url: str, dest: Path):
     print(f"Downloading {url} -> {dest}")
     dest.parent.mkdir(parents=True, exist_ok=True)
 
-    with urllib.request.urlopen(url) as response:
+    with urllib.request.urlopen(url) as response:  # noqa: S310 - url is built from the https GitHub base
         content = response.read().decode("utf-8")
         dest.write_text(content, encoding="utf-8")
 
@@ -65,10 +69,15 @@ def main():
     args = parser.parse_args()
     cache_dir = Path(args.cache_dir)
 
-    base_url = (
-        f"https://raw.githubusercontent.com/django/django/{args.version}/docs/ref/"
-    )
-    retrieved_at = datetime.now(timezone.utc).isoformat()
+    source_path = cache_dir / SOURCE_FILE
+
+    if args.no_download:
+        source = json.loads(source_path.read_text(encoding="utf-8"))
+        print(f"Skipping download (using files in {cache_dir} from {source['sha']})")
+    else:
+        source = {"sha": args.version, "date": datetime.now(UTC).isoformat()}
+
+    base_url = f"https://raw.githubusercontent.com/django/django/{source['sha']}/docs/ref/"
 
     count = 0
     if not args.no_download:
@@ -78,12 +87,11 @@ def main():
             try:
                 download_file(url, dest)
                 count += 1
-            except Exception as e:
+            except (OSError, UnicodeDecodeError) as e:
                 print(f"Error downloading {url}: {e}", file=sys.stderr)
 
         print(f"\nSynced {count} documentation files to {cache_dir}")
-    else:
-        print(f"Skipping download (using files in {cache_dir})")
+        source_path.write_text(json.dumps(source, indent=2) + "\n", encoding="utf-8")
 
     if args.no_gen:
         print("Skipping JSON generation.")
@@ -104,8 +112,8 @@ def main():
 
         def create_metadata(remote_path: str) -> dict:
             return {
-                "sha": args.version,
-                "date": retrieved_at,
+                "sha": source["sha"],
+                "date": source["date"],
                 "url": base_url + remote_path,
             }
 

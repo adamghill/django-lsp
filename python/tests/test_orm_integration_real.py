@@ -26,6 +26,7 @@ def test_orm_completion_with_real_django():
         pytest.skip("Django not available")
 
     import django
+
     from django_lsp.orm import (
         create_document_cache,
         get_model_loader,

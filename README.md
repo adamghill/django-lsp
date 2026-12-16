@@ -45,16 +45,28 @@ npm run package
 This creates a `.vsix` file that can be installed in VS Code via:
 - **Extensions** → **...** → **Install from VSIX...**
 
-## Generate Settings Catalog
+## Development
 
-Settings information is derived from the [Django RST documentation](https://github.com/django/django/blob/main/docs/ref/settings.txt):
+Commands run from the repository root with [just](https://github.com/casey/just):
 
 ```bash
-# Download latest settings.txt documentation and generate JSON catalog
-python catalog/parse_settings.py --download
+just sync       # Python venv, the extension's node modules, and the git hooks
+just check      # lint, type-check and test: run before you commit
+just test       # tests only; pass pytest arguments, e.g. `just test -k hover`
+just fmt        # format and fix lint
+just vsix       # build the VS Code extension
+```
 
-# Or parse existing settings.txt
-python catalog/parse_settings.py
+## Generate Catalogs
+
+Settings, lookups, fields, functions and Meta options are parsed from the
+[Django RST documentation](https://github.com/django/django/tree/main/docs/ref), cached in
+`python/docs_cache`:
+
+```bash
+just catalog                                  # regenerate the JSON catalogs from the cache
+just catalog-download                         # download the docs again, then regenerate
+just catalog-download --version <commit-sha>  # docs from a specific Django commit
 ```
 
 ## Using with Other Editors
@@ -63,7 +75,7 @@ The Python LSP server can be used directly:
 
 ```bash
 # Start the LSP server (communicates via stdio)
-cd lsp/src && python -m django_lsp
+cd python/src && python -m django_lsp
 ```
 
 ### Neovim (nvim-lspconfig)
@@ -83,7 +95,7 @@ require('lspconfig').django_settings.setup {}
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `djangoVersion` | `"5.0"` | Target Django version for docs links |
+| `djangoVersion` | `"stable"` | Target Django version for docs links |
 | `ignoreUnknownSettings` | `true` | Ignore unknown settings |
 | `includeDeprecated` | `false` | Show deprecated settings |
 

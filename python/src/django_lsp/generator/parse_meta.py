@@ -11,7 +11,6 @@ import json
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import List, Optional
 
 from django_lsp.generator.common import (
     RSTDoc,
@@ -28,7 +27,7 @@ class DjangoMetaOption:
     docs_url: str = ""
 
 
-def parse_meta_rst(content: str) -> List[DjangoMetaOption]:
+def parse_meta_rst(content: str) -> list[DjangoMetaOption]:
     """Parse the RST content and extract Meta options."""
     doc = RSTDoc(content)
     options = []
@@ -37,7 +36,7 @@ def parse_meta_rst(content: str) -> List[DjangoMetaOption]:
     attr_nodes = doc.find_directives("attribute")
 
     for node in attr_nodes:
-        # Signature: Options.abstract
+        # The signature is the option prefixed with Options, as in Options.abstract.
         sig = node["args"][0]
         if not sig.startswith("Options."):
             continue
@@ -67,15 +66,15 @@ def parse_meta_rst(content: str) -> List[DjangoMetaOption]:
 
 def run(
     input_path: Path,
-    output_path: Optional[Path] = None,
-    metadata: Optional[dict] = None,
+    output_path: Path | None = None,
+    metadata: dict | None = None,
 ):
     """Run the Meta options parser with given input and output paths."""
     if not input_path.exists():
         print(f"Error: {input_path} not found.", file=sys.stderr)
         return
 
-    with open(input_path, "r", encoding="utf-8") as f:
+    with open(input_path, encoding="utf-8") as f:
         content = f.read()
 
     options = parse_meta_rst(content)
@@ -93,16 +92,14 @@ def run(
 
     if output_path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json_str, encoding="utf-8")
+        output_path.write_text(json_str + "\n", encoding="utf-8")
         print(f"Wrote {len(options)} Meta options to {output_path}", file=sys.stderr)
     else:
         print(json_str)
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Parse Django model Meta options to JSON"
-    )
+    parser = argparse.ArgumentParser(description="Parse Django model Meta options to JSON")
     parser.add_argument(
         "input",
         nargs="?",

@@ -60,15 +60,11 @@ def test_lookup_completion_has_documentation():
     assert "Exact match" in exact_completion.documentation.value
     assert "Entry.objects.get(id__exact=14)" in exact_completion.documentation.value
 
-    icontains_completion = next(
-        (c for c in completions if c.label == "name__icontains"), None
-    )
+    icontains_completion = next((c for c in completions if c.label == "name__icontains"), None)
     assert icontains_completion is not None
     assert icontains_completion.documentation is not None
     assert "## 🔍 name__icontains" in icontains_completion.documentation.value
-    assert (
-        "Case-insensitive containment test" in icontains_completion.documentation.value
-    )
+    assert "Case-insensitive containment test" in icontains_completion.documentation.value
     assert (
         'Entry.objects.get(headline__icontains="Lennon")'
         in icontains_completion.documentation.value

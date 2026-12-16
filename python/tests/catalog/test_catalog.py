@@ -1,7 +1,5 @@
 import json
-from pathlib import Path
 
-import pytest
 from django_lsp.catalog import SettingsCatalog
 
 

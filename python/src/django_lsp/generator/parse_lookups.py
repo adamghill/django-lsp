@@ -14,7 +14,6 @@ import json
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import List, Optional
 
 from django_lsp.generator.common import (
     RSTDoc,
@@ -31,7 +30,7 @@ class DjangoLookup:
     docs_url: str = ""
 
 
-def parse_querysets_rst(content: str) -> List[DjangoLookup]:
+def parse_querysets_rst(content: str) -> list[DjangoLookup]:
     """Parse the RST content and extract field lookups."""
     doc = RSTDoc(content)
     lookups = []
@@ -67,15 +66,15 @@ def parse_querysets_rst(content: str) -> List[DjangoLookup]:
 
 def run(
     input_path: Path,
-    output_path: Optional[Path] = None,
-    metadata: Optional[dict] = None,
+    output_path: Path | None = None,
+    metadata: dict | None = None,
 ):
     """Run the lookups parser with given input and output paths."""
     if not input_path.exists():
         print(f"Error: {input_path} not found.", file=sys.stderr)
         return
 
-    with open(input_path, "r", encoding="utf-8") as f:
+    with open(input_path, encoding="utf-8") as f:
         content = f.read()
 
     lookups = parse_querysets_rst(content)
@@ -93,7 +92,7 @@ def run(
 
     if output_path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json_str, encoding="utf-8")
+        output_path.write_text(json_str + "\n", encoding="utf-8")
         print(f"Wrote {len(lookups)} lookups to {output_path}", file=sys.stderr)
     else:
         print(json_str)

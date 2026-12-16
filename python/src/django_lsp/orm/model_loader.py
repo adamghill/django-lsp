@@ -10,7 +10,7 @@ cases where Django is not installed.
 
 import logging
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Type
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from django_lsp.orm.field_analyzer import FieldAnalysis
@@ -34,6 +34,7 @@ except ImportError:
     django = None
     logger.debug("Django not available - model loading disabled")
 
+
 def _ensure_django_ready() -> bool:
     """Ensure Django is set up before accessing app configs."""
     if not DJANGO_AVAILABLE or django is None or _apps is None:
@@ -45,7 +46,7 @@ def _ensure_django_ready() -> bool:
     try:
         django.setup()
         return _apps.ready
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - Django setup and model introspection run the user's app code
         logger.error("Failed to setup Django before loading models: %s", e)
         return False
 
@@ -76,7 +77,7 @@ class ManagerInfo:
     description: str
     instance: Any = None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary format."""
         return {
             "name": self.name,
@@ -95,23 +96,20 @@ class ModelInfo:
     app_label: str
     model_name: str
     verbose_name: str
-    verbose_name_plural: Optional[str]
-    fields: Dict[str, "FieldAnalysis"] = field(default_factory=dict)
-    managers: Dict[str, ManagerInfo] = field(default_factory=dict)
-    docstring: Optional[str] = None
+    verbose_name_plural: str | None
+    fields: dict[str, "FieldAnalysis"] = field(default_factory=dict)
+    managers: dict[str, ManagerInfo] = field(default_factory=dict)
+    docstring: str | None = None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary format."""
         result = {
             "app_label": self.app_label,
             "model_name": self.model_name,
             "verbose_name": self.verbose_name,
-            "fields": {
-                name: field_info.to_dict() for name, field_info in self.fields.items()
-            },
+            "fields": {name: field_info.to_dict() for name, field_info in self.fields.items()},
             "managers": {
-                name: manager_info.to_dict()
-                for name, manager_info in self.managers.items()
+                name: manager_info.to_dict() for name, manager_info in self.managers.items()
             },
         }
         if self.verbose_name_plural:
@@ -125,13 +123,13 @@ class ModelLoader:
     """Loads and caches Django models for LSP features."""
 
     def __init__(self) -> None:
-        self.workspace_models_cache: Dict[str, Dict[str, ModelInfo]] = {}
-        self.workspace_loaded: Dict[str, bool] = {}
-        self.models_cache: Dict[str, ModelInfo] = {}
+        self.workspace_models_cache: dict[str, dict[str, ModelInfo]] = {}
+        self.workspace_loaded: dict[str, bool] = {}
+        self.models_cache: dict[str, ModelInfo] = {}
         self.is_loaded: bool = False
         logger.debug("ModelLoader initialized")
 
-    def load_models(self, workspace_root: Optional[str] = None) -> Dict[str, ModelInfo]:
+    def load_models(self, workspace_root: str | None = None) -> dict[str, ModelInfo]:
         """
         Load all Django models from the project.
 
@@ -153,7 +151,7 @@ class ModelLoader:
             logger.debug("Returning cached models for: %s", workspace_root or "global")
             return self._get_cache(workspace_root)
 
-        models_info: Dict[str, ModelInfo] = {}
+        models_info: dict[str, ModelInfo] = {}
 
         try:
             logger.info("Loading Django models for: %s", workspace_root or "global")
@@ -161,7 +159,7 @@ class ModelLoader:
             for app_config in _apps.get_app_configs():
                 try:
                     app_models_list = list(app_config.get_models())
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - Django setup and model introspection run the user's app code
                     logger.debug("Failed to get models for %s: %s", app_config.label, e)
                     continue
 
@@ -170,7 +168,7 @@ class ModelLoader:
                     try:
                         model_info = self._analyze_model(model, app_config.label)
                         models_info[model_name] = model_info
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - Django setup and model introspection run the user's app code
                         logger.debug("Failed to analyze model %s: %s", model_name, e)
                         continue
 
@@ -179,11 +177,11 @@ class ModelLoader:
 
             return models_info
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - Django setup and model introspection run the user's app code
             logger.error("Error loading Django models: %s", e)
             return {}
 
-    def _is_cache_valid(self, workspace_root: Optional[str] = None) -> bool:
+    def _is_cache_valid(self, workspace_root: str | None = None) -> bool:
         """Check if cache is valid."""
         if workspace_root is None:
             return self.is_loaded and bool(self.models_cache)
@@ -192,14 +190,14 @@ class ModelLoader:
             and workspace_root in self.workspace_models_cache
         )
 
-    def _get_cache(self, workspace_root: Optional[str] = None) -> Dict[str, ModelInfo]:
+    def _get_cache(self, workspace_root: str | None = None) -> dict[str, ModelInfo]:
         """Get the cache for workspace."""
         if workspace_root is None:
             return self.models_cache
         return self.workspace_models_cache.get(workspace_root, {})
 
     def _update_cache(
-        self, models_info: Dict[str, ModelInfo], workspace_root: Optional[str] = None
+        self, models_info: dict[str, ModelInfo], workspace_root: str | None = None
     ) -> None:
         """Update cache with new model information."""
         if workspace_root:
@@ -209,7 +207,7 @@ class ModelLoader:
             self.models_cache = models_info
             self.is_loaded = True
 
-    def _analyze_model(self, model: Type[Any], app_label: str) -> ModelInfo:
+    def _analyze_model(self, model: type[Any], app_label: str) -> ModelInfo:
         """Analyze a Django model."""
         opts = model._meta
         model_info = ModelInfo(
@@ -233,7 +231,7 @@ class ModelLoader:
                     FieldAnalyzer = _get_field_analyzer()
                     field_analysis = FieldAnalyzer.analyze_field(django_field)
                     model_info.fields[field_name] = field_analysis
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - Django setup and model introspection run the user's app code
                 logger.debug("Error analyzing field %s: %s", field_name, e)
                 FieldAnalysisCls = _get_field_analysis()
                 model_info.fields[field_name] = FieldAnalysisCls(
@@ -252,7 +250,7 @@ class ModelLoader:
 
         return model_info
 
-    def _add_reverse_relations(self, model: Type[Any], model_info: ModelInfo) -> None:
+    def _add_reverse_relations(self, model: type[Any], model_info: ModelInfo) -> None:
         """Add reverse relations to model info."""
         for related_object in model._meta.related_objects:
             if hasattr(related_object, "get_accessor_name"):
@@ -273,7 +271,7 @@ class ModelLoader:
                     )
                     model_info.fields[accessor_name] = field_analysis
 
-    def _analyze_managers(self, model: Type[Any], model_info: ModelInfo) -> None:
+    def _analyze_managers(self, model: type[Any], model_info: ModelInfo) -> None:
         """Analyze managers on a model."""
         default_manager_name = getattr(model._meta, "default_manager_name", "objects")
 
@@ -296,26 +294,24 @@ class ModelLoader:
             model_info.managers[manager_name] = manager_info
 
     def get_model_info(
-        self, model_name: str, workspace_root: Optional[str] = None
-    ) -> Optional[ModelInfo]:
+        self, model_name: str, workspace_root: str | None = None
+    ) -> ModelInfo | None:
         """Get model info from cache."""
         cache = self._ensure_cache_loaded(workspace_root)
         return cache.get(model_name)
 
-    def _ensure_cache_loaded(
-        self, workspace_root: Optional[str] = None
-    ) -> Dict[str, ModelInfo]:
+    def _ensure_cache_loaded(self, workspace_root: str | None = None) -> dict[str, ModelInfo]:
         """Ensure cache is loaded."""
         if not self._is_cache_valid(workspace_root):
             self.load_models(workspace_root)
         return self._get_cache(workspace_root)
 
-    def get_all_models(self, workspace_root: Optional[str] = None) -> List[str]:
+    def get_all_models(self, workspace_root: str | None = None) -> list[str]:
         """Get list of all model names."""
         cache = self._ensure_cache_loaded(workspace_root)
         return list(cache.keys())
 
-    def clear_cache(self, workspace_root: Optional[str] = None) -> None:
+    def clear_cache(self, workspace_root: str | None = None) -> None:
         """Clear the model cache."""
         if workspace_root:
             self.workspace_models_cache.pop(workspace_root, None)
@@ -325,28 +321,24 @@ class ModelLoader:
             self.is_loaded = False
         logger.debug("Model cache cleared")
 
-    def reload_models(
-        self, workspace_root: Optional[str] = None
-    ) -> Dict[str, ModelInfo]:
+    def reload_models(self, workspace_root: str | None = None) -> dict[str, ModelInfo]:
         """Force reload models."""
         self.clear_cache(workspace_root)
         return self.load_models(workspace_root)
 
-    def get_model_by_name(
-        self, model_name: str, workspace_root: Optional[str] = None
-    ) -> Optional[Any]:
+    def get_model_by_name(self, model_name: str, workspace_root: str | None = None) -> Any | None:
         """Get actual Django model class by name."""
         model_info = self.get_model_info(model_name, workspace_root)
         if model_info and DJANGO_AVAILABLE:
             try:
                 return _apps.get_model(model_info.app_label, model_info.model_name)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - Django setup and model introspection run the user's app code
                 logger.debug("Could not get model class for %s: %s", model_name, e)
         return None
 
 
 # Module-level singleton
-_model_loader_instance: Optional[ModelLoader] = None
+_model_loader_instance: ModelLoader | None = None
 
 
 def get_model_loader() -> ModelLoader:

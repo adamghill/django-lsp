@@ -11,7 +11,7 @@ cases where Django is not installed.
 import logging
 from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -36,9 +36,9 @@ class FieldLookup:
     """Represents a Django field lookup with documentation."""
 
     name: str
-    doc: Optional[str] = None
+    doc: str | None = None
 
-    def to_dict(self) -> Dict[str, Optional[str]]:
+    def to_dict(self) -> dict[str, str | None]:
         """Convert to dictionary format."""
         return {"name": self.name, "doc": self.doc}
 
@@ -53,15 +53,15 @@ class FieldAnalysis:
     help_text: str
     null: bool
     blank: bool
-    default: Optional[Any]
-    lookups: List[FieldLookup] = field(default_factory=list)
-    max_length: Optional[int] = None
-    choices: Optional[Any] = None
-    related_model: Optional[str] = None
-    related_app: Optional[str] = None
-    docstring: Optional[str] = None
+    default: Any | None
+    lookups: list[FieldLookup] = field(default_factory=list)
+    max_length: int | None = None
+    choices: Any | None = None
+    related_model: str | None = None
+    related_app: str | None = None
+    docstring: str | None = None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary format."""
         result = {
             "type": self.type,
@@ -92,7 +92,7 @@ class FieldAnalyzer:
 
     @staticmethod
     @lru_cache(maxsize=128)
-    def get_field_lookups(field_obj: Any) -> List[FieldLookup]:
+    def get_field_lookups(field_obj: Any) -> list[FieldLookup]:
         """
         Get available lookups for a Django field.
 
@@ -102,7 +102,7 @@ class FieldAnalyzer:
         Returns:
             List of FieldLookup objects
         """
-        lookups: List[FieldLookup] = []
+        lookups: list[FieldLookup] = []
 
         if not DJANGO_AVAILABLE:
             return lookups
@@ -122,10 +122,8 @@ class FieldAnalyzer:
 
                     lookups.append(FieldLookup(name=lookup_name, doc=doc))
 
-            except Exception as e:
-                logger.warning(
-                    "Error getting lookups for %s: %s", type(field_obj).__name__, e
-                )
+            except Exception as e:  # noqa: BLE001 - custom fields' get_lookups() is user code
+                logger.warning("Error getting lookups for %s: %s", type(field_obj).__name__, e)
 
         return lookups
 
@@ -144,7 +142,7 @@ class FieldAnalyzer:
             raise RuntimeError("Django not available")
 
         if not isinstance(field_obj, _Field):
-            raise ValueError("Expected Django Field, got %s" % type(field_obj).__name__)
+            raise ValueError(f"Expected Django Field, got {type(field_obj).__name__}")
 
         lookups = FieldAnalyzer.get_field_lookups(field_obj)
 
@@ -167,10 +165,9 @@ class FieldAnalyzer:
             field_analysis.choices = field_obj.choices
 
         # Handle related fields
-        if isinstance(field_obj, _RelatedField):
-            if hasattr(field_obj, "related_model") and field_obj.related_model:
-                field_analysis.related_model = field_obj.related_model.__name__
-                field_analysis.related_app = field_obj.related_model._meta.app_label
+        if isinstance(field_obj, _RelatedField) and getattr(field_obj, "related_model", None):
+            field_analysis.related_model = field_obj.related_model.__name__
+            field_analysis.related_app = field_obj.related_model._meta.app_label
 
         return field_analysis
 
@@ -181,11 +178,9 @@ class FieldAnalyzer:
         logger.debug("Field lookup cache cleared")
 
 
-def _get_field_docstring(field_obj: Any) -> Optional[str]:
+def _get_field_docstring(field_obj: Any) -> str | None:
     """Extract a meaningful docstring for the field."""
-    doc = getattr(field_obj, "__doc__", None) or getattr(
-        field_obj.__class__, "__doc__", None
-    )
+    doc = getattr(field_obj, "__doc__", None) or getattr(field_obj.__class__, "__doc__", None)
     if not doc:
         return None
     doc = doc.strip()

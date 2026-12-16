@@ -1,17 +1,20 @@
 # Django Language Server
 
 ## 🎯 Project Overview
-This is a Language Server Protocol (LSP) implementation specifically designed for Django `settings.py` files. It provides context-aware completions, hover documentation, and diagnostics by parsing the official Django documentation into a searchable catalog.
+A Language Server Protocol (LSP) server for Django: completions, hover documentation and diagnostics for `settings.py` files and for ORM querysets. Documentation comes from catalogs parsed out of the official Django docs.
+
+It follows the tooling conventions in dj-presto's `docs/conventions.md` (`../dj-presto`): uv, just, the shared ruff rule set, ty, Python 3.11+ and Django 5.2+. It is not a dj-presto library: the identity contract and settings rules there don't apply.
 
 ## 🏗️ Architecture
 
-### 1. The Catalog (`/catalog`)
-The project depends on a `settings.json` metadata file generated from the Django RST documentation.
-- `parse_settings.py`: Scrapes/processes Django's `settings.txt`. Use `--download` to refresh.
-- `settings.json`: The source of truth for all setting names, defaults, and documentation.
-- Hierarchical Structure: The catalog understands nesting (e.g., `NAME` is nested inside `DATABASES.{}.NAME`).
+### 1. The Catalogs (`python/src/django_lsp/generator`, `python/src/django_lsp/data`)
+JSON catalogs (`settings.json`, `lookups.json`, `fields.json`, `functions.json`, `meta_options.json`) are generated from the Django RST docs cached in `python/docs_cache`.
+- `scripts/sync_django_docs.py` downloads the docs and runs every `generator/parse_*.py`. `docs_cache/source.json` records the Django commit and download date.
+- `generator/common.py` parses RST with docutils. Label directives (`.. setting::`, `.. fieldlookup::`) sit *before* their heading, so docutils puts them at the end of the previous section: read the section that follows them (`get_labelled_content`). Other directives (`.. class::`, `.. attribute::`) carry their own indented content (`get_section_content`).
+- Hierarchical Structure: The settings catalog understands nesting (e.g., `NAME` is nested inside `DATABASES.{}.NAME`).
+- After changing a parser, run `just catalog` and compare the counts of entries, descriptions and examples against the committed JSON. `tests/catalog/test_parse_settings.py` runs the parser over the real `settings.txt`.
 
-### 2. The LSP Server (`/lsp`)
+### 2. The LSP Server (`python/src/django_lsp`)
 Built with `pygls` and `lsprotocol`.
 - `server.py`: The entry point and main logic.
 - `catalog.py`: Loads the JSON catalog and provides query methods (e.g., `get_nested`, `find_similar`).
@@ -31,19 +34,21 @@ Built with `pygls` and `lsprotocol`.
 
 ### 3. VS Code Extension (`/vscode`)
 A TypeScript wrapper that bundles the Python LSP server.
-- The extension packages the Python source and the JSON catalog into a VSIX.
+- The extension packages the Python source and the JSON catalog into a VSIX (`just vsix`).
+- In development (F5 in `vscode/`), `extension.ts` puts `python/src` first on `PYTHONPATH`, so the extension runs the live source; `npm run sync-code` is only for packaging.
 
 ## 🛠️ Key Workflows
 
-### Testing
-Always run tests before committing.
-- **LSP Tests**: `cd lsp && uv run pytest`
-- **Catalog Tests**: `cd catalog && uv run pytest`
+Commands run from the repository root. Python recipes run inside `python/`; running `uv` from the root, where there is no `pyproject.toml`, hangs.
 
-### Catalog Updates
-If Django releases a new version or settings change:
-1. `python catalog/parse_settings.py --download`
-2. This updates `catalog/settings.json`.
+```bash
+just sync              # uv sync, npm install in vscode/, prek hooks
+just check             # lint + type + test: the "am I done?" command, run before you commit
+just test [ARGS]       # pytest, e.g. `just test tests/lsp -k hover`
+just fmt               # ruff format + fix
+just catalog           # regenerate the JSON catalogs from docs_cache
+just catalog-download  # download the Django docs again, then regenerate
+```
 
 ## 🔍 Dependency & Vendoring Clarity
 This repo has two distinct Python contexts that often confuse agents:
@@ -71,10 +76,10 @@ The server uses `difflib.SequenceMatcher` to find settings similar to unknown ke
 
 ## 📏 Standards & Rules
 1. **Imports**: Always at the top of the file. No local imports unless strictly necessary to avoid circularity.
-2. **Linting**: Use `ruff check . --fix` and `ruff format .`.
+2. **Linting**: `just fmt`, then `just check`. The `[tool.ruff.lint]` block is dj-presto's shared rule set: change it there and here together. An intended hit gets `# noqa: CODE - <why>`. `except Exception` is only for calls into Django or the user's project (`django.setup()`, model and manager introspection); the per-file BLE001 ignores in `pyproject.toml` are debt to remove, not a pattern to copy.
 3. **No AI "Thinking"**: Remove comments like "New case:", "Step 1:", or any conversational meta-commentary before finishing a task.
 4. **Documentation**: Keep the catalog and the hover text in sync. If you change setting metadata, you must rebuild the catalog.
 
 ## 🚀 Proactive Actions
-- If you change `server.py` logic, pro-actively run `uv run pytest` in the `lsp/` directory.
+- If you change `server.py` logic, pro-actively run `just check`.
 - If you notice `settings.json` is missing or outdated, pro-actively suggest/run the parser.

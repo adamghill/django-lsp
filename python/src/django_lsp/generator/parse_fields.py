@@ -12,7 +12,6 @@ import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import List, Optional
 
 from django_lsp.generator.common import (
     RSTDoc,
@@ -35,10 +34,10 @@ class DjangoField:
     description: str = ""
     example: str = ""
     docs_url: str = ""
-    arguments: List[DjangoFieldArgument] = field(default_factory=list)
+    arguments: list[DjangoFieldArgument] = field(default_factory=list)
 
 
-def parse_fields_rst(content: str) -> List[DjangoField]:
+def parse_fields_rst(content: str) -> list[DjangoField]:
     """Parse the RST content and extract model fields."""
     doc = RSTDoc(content)
     fields = []
@@ -47,7 +46,7 @@ def parse_fields_rst(content: str) -> List[DjangoField]:
     class_nodes = doc.find_directives("class")
 
     for node in class_nodes:
-        # Signature: FieldName(args)
+        # The signature is the field name and its arguments, as in CharField(max_length=None).
         raw_signature = node["args"][0]
         match = re.match(r"(\w+)(?:\((.*)\))?", raw_signature)
         if not match:
@@ -64,7 +63,9 @@ def parse_fields_rst(content: str) -> List[DjangoField]:
         # Example
         example = extract_code_example(doc.directive_body(node, stop_on_directive="class"))
 
-        docs_url = f"https://docs.djangoproject.com/en/stable/ref/models/fields/#{slugify(field_name)}"
+        docs_url = (
+            f"https://docs.djangoproject.com/en/stable/ref/models/fields/#{slugify(field_name)}"
+        )
 
         dj_field = DjangoField(
             name=field_name,
@@ -76,14 +77,13 @@ def parse_fields_rst(content: str) -> List[DjangoField]:
         # Parse specific arguments/attributes for this field
         # In Django docs, these are often .. attribute:: FieldName.arg_name
         # These will be container nodes with directive='attribute'
+        assert node.parent is not None, "a directive always has a parent"
         for child in node.parent.findall(nodes.container):
             if child.get("directive") == "attribute":
                 arg_sig = child["args"][0]
                 if arg_sig.startswith(f"{field_name}."):
                     arg_name = arg_sig.replace(f"{field_name}.", "")
-                    arg_desc = doc.get_section_content(
-                        child, stop_on_directive="attribute"
-                    )
+                    arg_desc = doc.get_section_content(child, stop_on_directive="attribute")
                     # Take first paragraph or clean it up
                     if "\n\n" in arg_desc:
                         arg_desc = arg_desc.split("\n\n")[0]
@@ -97,7 +97,7 @@ def parse_fields_rst(content: str) -> List[DjangoField]:
     return fields
 
 
-def parse_common_options(content: str) -> List[DjangoFieldArgument]:
+def parse_common_options(content: str) -> list[DjangoFieldArgument]:
     """Parse common field options (null, blank, etc.)"""
     doc = RSTDoc(content)
     options = []
@@ -121,15 +121,15 @@ def parse_common_options(content: str) -> List[DjangoFieldArgument]:
 
 def run(
     input_path: Path,
-    output_path: Optional[Path] = None,
-    metadata: Optional[dict] = None,
+    output_path: Path | None = None,
+    metadata: dict | None = None,
 ):
     """Run the fields parser with given input and output paths."""
     if not input_path.exists():
         print(f"Error: {input_path} not found.", file=sys.stderr)
         return
 
-    with open(input_path, "r", encoding="utf-8") as f:
+    with open(input_path, encoding="utf-8") as f:
         content = f.read()
 
     fields = parse_fields_rst(content)
@@ -152,7 +152,7 @@ def run(
 
     if output_path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json_str, encoding="utf-8")
+        output_path.write_text(json_str + "\n", encoding="utf-8")
         print(
             f"Wrote {len(fields)} fields and {len(common_options)} common options to {output_path}",
             file=sys.stderr,

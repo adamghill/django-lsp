@@ -1,8 +1,9 @@
 import json
-from pathlib import Path
 from dataclasses import asdict
+from pathlib import Path
 
 import pytest
+
 from django_lsp.generator.common import (
     clean_rst_markup,
     extract_code_example,
@@ -110,10 +111,7 @@ This is a test setting description.
         or "::\n\n    TEST_SETTING = 'value'" in s.description
     )
     assert s.example == "TEST_SETTING = 'value'"
-    assert (
-        s.docs_url
-        == "https://docs.djangoproject.com/en/stable/ref/settings/#test-setting"
-    )
+    assert s.docs_url == "https://docs.djangoproject.com/en/stable/ref/settings/#test-setting"
     assert s.nested_in is None
 
 

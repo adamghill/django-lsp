@@ -1,5 +1,7 @@
 from unittest.mock import MagicMock
 
+from lsprotocol import types
+
 from django_lsp.server import (
     _fetch_configuration,
     _validate_document,
@@ -9,7 +11,6 @@ from django_lsp.server import (
     server,
     server_settings,
 )
-from lsprotocol import types
 
 
 class MockDocument:

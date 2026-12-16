@@ -1,7 +1,8 @@
 from unittest.mock import MagicMock, patch
 
-from django_lsp.server import _analyze_orm, completions
 from lsprotocol import types
+
+from django_lsp.server import _analyze_orm, completions
 
 
 # Mock ORMOperation since it might need to receive dicts
@@ -90,9 +91,7 @@ def test_analyze_orm_updates_cache():
         _analyze_orm("file:///views.py")
 
         # Verify
-        mock_parser.extract_orm_operations_with_ranges.assert_called_once_with(
-            "content"
-        )
+        mock_parser.extract_orm_operations_with_ranges.assert_called_once_with("content")
         mock_cache.cache_orm_operations.assert_called_once()
 
         # Verify dict was converted

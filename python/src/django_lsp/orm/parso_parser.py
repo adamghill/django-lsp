@@ -10,11 +10,11 @@ making it ideal for IDE/LSP use cases.
 
 import logging
 import re
-from typing import Any, Dict, List, Optional, Set
-
-logger = logging.getLogger(__name__)
+from typing import Any
 
 import parso as _parso
+
+logger = logging.getLogger(__name__)
 
 _PARSER_AVAILABLE = True
 
@@ -63,7 +63,7 @@ class ParsoParser:
         """Check if the parser is available and functional."""
         return _PARSER_AVAILABLE
 
-    def parse(self, source: str) -> Optional[Any]:
+    def parse(self, source: str) -> Any | None:
         """Parse source code and return the module node."""
         if not _PARSER_AVAILABLE:
             return None
@@ -76,7 +76,7 @@ class ParsoParser:
 
     def get_completion_context(
         self, source: str, cursor_line: int, cursor_col: int
-    ) -> Optional[Dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """
         Get completion context at the given position.
 
@@ -123,9 +123,7 @@ class ParsoParser:
             logger.error("Error in get_completion_context: %s", e)
             return None
 
-    def extract_current_argument(
-        self, source: str, cursor_line: int, cursor_col: int
-    ) -> str:
+    def extract_current_argument(self, source: str, cursor_line: int, cursor_col: int) -> str:
         """
         Extract the text of the argument at the cursor position.
 
@@ -159,9 +157,7 @@ class ParsoParser:
             logger.error("Error extracting current argument: %s", e)
             return ""
 
-    def extract_field_name_at_position(
-        self, source: str, cursor_line: int, cursor_col: int
-    ) -> str:
+    def extract_field_name_at_position(self, source: str, cursor_line: int, cursor_col: int) -> str:
         """
         Extract field name part when cursor is after a field path ending with __.
 
@@ -187,7 +183,7 @@ class ParsoParser:
             logger.error("Error extracting field name at position: %s", e)
             return ""
 
-    def extract_orm_operations_with_ranges(self, source: str) -> List[Dict[str, Any]]:
+    def extract_orm_operations_with_ranges(self, source: str) -> list[dict[str, Any]]:
         """
         Extract all ORM operations from source with position ranges.
 
@@ -205,7 +201,7 @@ class ParsoParser:
             if not module:
                 return []
 
-            orm_operations: List[Dict[str, Any]] = []
+            orm_operations: list[dict[str, Any]] = []
             self._find_orm_calls(module, orm_operations)
             return orm_operations
 
@@ -213,11 +209,11 @@ class ParsoParser:
             logger.error("Error extracting ORM operations: %s", e)
             return []
 
-    def _find_orm_calls(self, node: Any, results: List[Dict[str, Any]]) -> None:
+    def _find_orm_calls(self, node: Any, results: list[dict[str, Any]]) -> None:
         """Recursively find ORM call patterns in the AST."""
         try:
             # Check if this is an atom_expr or power node (call chain)
-            # Pattern: Model.objects.filter(...)
+            # A call chain such as Model.objects.filter(...) parses as one of these.
             if hasattr(node, "type") and node.type in (
                 "atom_expr",
                 "power",
@@ -235,14 +231,13 @@ class ParsoParser:
         except Exception as e:
             logger.debug("Error in _find_orm_calls: %s", e)
 
-    def _extract_orm_call_info(self, node: Any) -> Optional[Dict[str, Any]]:
+    def _extract_orm_call_info(self, node: Any) -> dict[str, Any] | None:
         """Extract ORM call information from an expression node."""
         try:
             # Get the string representation of the node
             code = node.get_code().strip()
 
-            # Pattern: Model.manager.operation(args)
-            # Use regex to match ORM patterns
+            # Match Model.manager.operation( with a regex.
             pattern = r"(\w+)\.(\w+)\.(\w+)\s*\("
             match = re.match(pattern, code)
 
@@ -257,10 +252,9 @@ class ParsoParser:
             if (
                 manager_name not in MANAGER_NAMES
                 and operation_name not in ORM_FIELD_OPERATIONS
+                and not self._looks_like_model(model_name)
             ):
-                # If neither manager nor operation matches known patterns, skip
-                if not self._looks_like_model(model_name):
-                    return None
+                return None
 
             # Find the trailer with the arguments
             args_range = self._find_argument_range(node, operation_name)
@@ -278,7 +272,7 @@ class ParsoParser:
             logger.debug("Error extracting ORM call info: %s", e)
             return None
 
-    def _find_argument_range(self, node: Any, operation_name: str) -> Dict[str, int]:
+    def _find_argument_range(self, node: Any, operation_name: str) -> dict[str, int]:
         """Find the position range of the arguments for the given operation."""
         default_range = {
             "range_start_line": 0,
@@ -290,7 +284,7 @@ class ParsoParser:
         try:
             # Walk through trailers to find the argument list
             if hasattr(node, "children"):
-                for i, child in enumerate(node.children):
+                for child in node.children:
                     if hasattr(child, "type") and child.type == "trailer":
                         # Check if this trailer is a call with our operation
                         child_code = child.get_code().strip()
@@ -327,7 +321,7 @@ class ParsoParser:
         # Models are typically PascalCase
         return name[0].isupper() and not name.isupper()
 
-    def analyze_imports(self, source: str) -> Dict[str, str]:
+    def analyze_imports(self, source: str) -> dict[str, str]:
         """
         Analyze Python source to detect available Django models.
 
@@ -345,7 +339,7 @@ class ParsoParser:
             if not module:
                 return {}
 
-            imports: Dict[str, str] = {}
+            imports: dict[str, str] = {}
             self._collect_imports(module, imports)
             self._collect_class_definitions(module, imports)
             return imports
@@ -354,26 +348,25 @@ class ParsoParser:
             logger.error("Error analyzing imports: %s", e)
             return {}
 
-    def _collect_imports(self, node: Any, imports: Dict[str, str]) -> None:
+    def _collect_imports(self, node: Any, imports: dict[str, str]) -> None:
         """Collect import statements from the AST."""
         try:
             if hasattr(node, "type"):
-                # from x import y
+                # A from-import statement.
                 if node.type == "import_from":
                     module_name = ""
-                    imported_names: List[str] = []
+                    imported_names: list[str] = []
 
                     for child in node.children:
                         if hasattr(child, "type"):
                             if child.type == "dotted_name":
                                 module_name = child.get_code().strip()
                             elif child.type == "import_as_names":
-                                for name_child in child.children:
-                                    if (
-                                        hasattr(name_child, "type")
-                                        and name_child.type == "name"
-                                    ):
-                                        imported_names.append(name_child.value)
+                                imported_names.extend(
+                                    name_child.value
+                                    for name_child in child.children
+                                    if getattr(name_child, "type", None) == "name"
+                                )
                             elif child.type == "name":
                                 imported_names.append(child.value)
 
@@ -383,15 +376,12 @@ class ParsoParser:
                         else:
                             imports[name] = name
 
-                # import x
+                # A plain import statement.
                 elif node.type == "import_name":
                     for child in node.children:
                         if hasattr(child, "type") and child.type == "dotted_as_names":
                             for name_child in child.children:
-                                if (
-                                    hasattr(name_child, "type")
-                                    and name_child.type == "dotted_name"
-                                ):
+                                if hasattr(name_child, "type") and name_child.type == "dotted_name":
                                     module = name_child.get_code().strip()
                                     imports[module.split(".")[-1]] = module
 
@@ -406,14 +396,12 @@ class ParsoParser:
     def _collect_class_definitions(self, node: Any, result: Any) -> None:
         """Collect class definitions from the AST."""
         try:
-            if hasattr(node, "type") and node.type == "classdef":
-                # Get the class name
-                if hasattr(node, "name") and node.name:
-                    class_name = node.name.value
-                    if isinstance(result, dict):
-                        result[class_name] = class_name
-                    elif isinstance(result, set):
-                        result.add(class_name)
+            if getattr(node, "type", None) == "classdef" and getattr(node, "name", None):
+                class_name = node.name.value
+                if isinstance(result, dict):
+                    result[class_name] = class_name
+                elif isinstance(result, set):
+                    result.add(class_name)
 
             # Recurse
             if hasattr(node, "children") and node.children:
@@ -423,9 +411,9 @@ class ParsoParser:
         except Exception as e:
             logger.debug("Error collecting class definitions: %s", e)
 
-    def get_defined_classes(self, source: str) -> Set[str]:
+    def get_defined_classes(self, source: str) -> set[str]:
         """Return names of classes defined in the source."""
-        result: Set[str] = set()
+        result: set[str] = set()
 
         if not _PARSER_AVAILABLE:
             return result
@@ -439,9 +427,7 @@ class ParsoParser:
 
         return result
 
-    def resolve_self_to_class_name(
-        self, document_source: str, line_number: int
-    ) -> Optional[str]:
+    def resolve_self_to_class_name(self, document_source: str, line_number: int) -> str | None:
         """
         Resolve 'self' to the enclosing class name.
 
@@ -469,9 +455,7 @@ class ParsoParser:
             logger.debug("Error resolving self: %s", e)
             return None
 
-    def _find_enclosing_class_at_line(
-        self, node: Any, target_line: int
-    ) -> Optional[str]:
+    def _find_enclosing_class_at_line(self, node: Any, target_line: int) -> str | None:
         """Find the enclosing class for a given line."""
         try:
             # Check if this is a class definition containing the target line
@@ -484,9 +468,7 @@ class ParsoParser:
                     # Check if any nested class also contains it
                     if hasattr(node, "children") and node.children:
                         for child in node.children:
-                            nested_class = self._find_enclosing_class_at_line(
-                                child, target_line
-                            )
+                            nested_class = self._find_enclosing_class_at_line(child, target_line)
                             if nested_class and nested_class not in ("Meta", "Options"):
                                 return nested_class
 
@@ -524,12 +506,12 @@ class ParsoParser:
         """
         if model_name == "self":
             resolved = self.resolve_self_to_class_name(document_source, line_number)
-            return resolved if resolved else model_name
+            return resolved or model_name
         return model_name
 
 
 # Module-level singleton for reuse
-_parser_instance: Optional[ParsoParser] = None
+_parser_instance: ParsoParser | None = None
 
 
 def get_parser() -> ParsoParser:

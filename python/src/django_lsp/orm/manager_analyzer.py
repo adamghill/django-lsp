@@ -8,7 +8,7 @@ Django is an optional dependency.
 """
 
 import logging
-from typing import Any, Dict, List, Set
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ except ImportError:
 class ManagerCapabilityAnalyzer:
     """Analyzes Django model managers to determine their capabilities."""
 
-    def analyze_manager_capabilities(self, manager: Any) -> Dict[str, Any]:
+    def analyze_manager_capabilities(self, manager: Any) -> dict[str, Any]:
         """
         Analyze what operations a manager supports.
 
@@ -59,7 +59,7 @@ class ManagerCapabilityAnalyzer:
 
             return capabilities
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - introspecting a manager runs the user's manager and queryset code
             logger.warning("Error analyzing manager: %s", e)
             return {
                 "operations": {"filter", "exclude", "get", "all"},
@@ -71,7 +71,7 @@ class ManagerCapabilityAnalyzer:
                 "supports_related_loading": False,
             }
 
-    def _discover_operations(self, manager: Any) -> Set[str]:
+    def _discover_operations(self, manager: Any) -> set[str]:
         """Discover what ORM operations this manager supports."""
         operations = set()
 
@@ -103,13 +103,13 @@ class ManagerCapabilityAnalyzer:
             custom_operations = self._discover_custom_methods(manager)
             operations.update(custom_operations)
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - introspecting a manager runs the user's manager and queryset code
             logger.warning("Error discovering operations: %s", e)
             operations.update({"filter", "exclude", "get", "all"})
 
         return operations
 
-    def _discover_custom_methods(self, manager: Any) -> List[str]:
+    def _discover_custom_methods(self, manager: Any) -> list[str]:
         """Discover custom methods defined on the manager."""
         custom_methods = []
 
@@ -128,12 +128,12 @@ class ManagerCapabilityAnalyzer:
                 if callable(method) and not method_name.startswith("_"):
                     custom_methods.append(method_name)
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - introspecting a manager runs the user's manager and queryset code
             logger.warning("Error discovering custom methods: %s", e)
 
         return custom_methods
 
-    def _discover_queryset_methods(self, manager: Any) -> Set[str]:
+    def _discover_queryset_methods(self, manager: Any) -> set[str]:
         """Discover available QuerySet methods."""
         queryset_methods = set()
 
@@ -141,12 +141,10 @@ class ManagerCapabilityAnalyzer:
             if hasattr(manager, "get_queryset"):
                 queryset = manager.get_queryset()
                 for attr_name in dir(queryset):
-                    if not attr_name.startswith("_") and callable(
-                        getattr(queryset, attr_name)
-                    ):
+                    if not attr_name.startswith("_") and callable(getattr(queryset, attr_name)):
                         queryset_methods.add(attr_name)
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - introspecting a manager runs the user's manager and queryset code
             logger.warning("Error discovering queryset methods: %s", e)
 
         return queryset_methods
@@ -165,14 +163,14 @@ class ManagerCapabilityAnalyzer:
                 return "CustomManager"
             else:
                 return "BaseManager"
-        except Exception:
+        except Exception:  # noqa: BLE001 - introspecting a manager runs the user's manager and queryset code
             return "Unknown"
 
     def _supports_filtering(self, manager: Any) -> bool:
         """Check if the manager supports filtering operations."""
         try:
             return hasattr(manager, "filter") and callable(manager.filter)
-        except Exception:
+        except Exception:  # noqa: BLE001 - introspecting a manager runs the user's manager and queryset code
             return False
 
     def _supports_annotation(self, manager: Any) -> bool:
@@ -182,7 +180,7 @@ class ManagerCapabilityAnalyzer:
                 queryset = manager.get_queryset()
                 return hasattr(queryset, "annotate") and callable(queryset.annotate)
             return False
-        except Exception:
+        except Exception:  # noqa: BLE001 - introspecting a manager runs the user's manager and queryset code
             return False
 
     def _supports_related_loading(self, manager: Any) -> bool:
@@ -190,9 +188,7 @@ class ManagerCapabilityAnalyzer:
         try:
             if hasattr(manager, "get_queryset"):
                 queryset = manager.get_queryset()
-                return hasattr(queryset, "select_related") and hasattr(
-                    queryset, "prefetch_related"
-                )
+                return hasattr(queryset, "select_related") and hasattr(queryset, "prefetch_related")
             return False
-        except Exception:
+        except Exception:  # noqa: BLE001 - introspecting a manager runs the user's manager and queryset code
             return False

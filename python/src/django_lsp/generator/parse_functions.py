@@ -12,7 +12,6 @@ import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import List, Optional
 
 from django_lsp.generator.common import (
     RSTDoc,
@@ -30,9 +29,7 @@ class DjangoFunction:
     type: str = "function"  # or "aggregate"
 
 
-def parse_functions_rst(
-    content: str, func_type: str = "function"
-) -> List[DjangoFunction]:
+def parse_functions_rst(content: str, func_type: str = "function") -> list[DjangoFunction]:
     """Parse the RST content and extract functions/aggregates."""
     doc = RSTDoc(content)
     functions = []
@@ -41,7 +38,7 @@ def parse_functions_rst(
     class_nodes = doc.find_directives("class")
 
     for node in class_nodes:
-        # Signature: Name(*args)
+        # The signature is the function name and its arguments, as in Lower(expression).
         raw_signature = node["args"][0]
         match = re.match(r"(\w+)(?:\(.*\))?", raw_signature)
         if not match:
@@ -60,7 +57,9 @@ def parse_functions_rst(
 
         # Generate docs URL
         category = "functions" if func_type == "function" else "aggregation"
-        docs_url = f"https://docs.djangoproject.com/en/stable/ref/models/{category}/#{slugify(name)}"
+        docs_url = (
+            f"https://docs.djangoproject.com/en/stable/ref/models/{category}/#{slugify(name)}"
+        )
 
         functions.append(
             DjangoFunction(
@@ -75,22 +74,20 @@ def parse_functions_rst(
     return functions
 
 
-def run(
-    docs_dir: Path, output_path: Optional[Path] = None, metadata: Optional[dict] = None
-):
+def run(docs_dir: Path, output_path: Path | None = None, metadata: dict | None = None):
     """Run the functions parser with given docs directory and output path."""
     functions = []
 
     # Process database functions
     func_file = docs_dir / "database-functions.txt"
     if func_file.exists():
-        with open(func_file, "r", encoding="utf-8") as f:
+        with open(func_file, encoding="utf-8") as f:
             functions.extend(parse_functions_rst(f.read(), "function"))
 
     # Process aggregates from querysets.txt
     qs_file = docs_dir / "querysets.txt"
     if qs_file.exists():
-        with open(qs_file, "r", encoding="utf-8") as f:
+        with open(qs_file, encoding="utf-8") as f:
             qs_content = f.read()
             # Find the aggregation section
             agg_match = re.search(r"Aggregation functions\n-+\n", qs_content)
@@ -112,7 +109,7 @@ def run(
 
     if output_path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json_str, encoding="utf-8")
+        output_path.write_text(json_str + "\n", encoding="utf-8")
         print(
             f"Wrote {len(functions)} functions/aggregates to {output_path}",
             file=sys.stderr,
@@ -122,9 +119,7 @@ def run(
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Parse Django database functions to JSON"
-    )
+    parser = argparse.ArgumentParser(description="Parse Django database functions to JSON")
     parser.add_argument(
         "--docs-dir",
         default="docs_cache/models",

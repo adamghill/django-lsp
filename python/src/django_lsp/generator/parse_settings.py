@@ -17,7 +17,6 @@ import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import List, Optional
 
 from django_lsp.generator.common import (
     RSTDoc,
@@ -37,15 +36,15 @@ class DjangoSetting:
     example: str = ""
     default: str = ""
     docs_url: str = ""
-    nested_in: Optional[str] = None
+    nested_in: str | None = None
     parent_labels: list[str] = field(default_factory=list)
     deprecated: bool = False
     category: str = "Core"
-    children: Optional[list["DjangoSetting"]] = None
+    children: list["DjangoSetting"] | None = None
     name: str = ""
 
 
-def determine_category(label: str, nested_in: Optional[str]) -> str:
+def determine_category(label: str, nested_in: str | None) -> str:
     """Determine the category for a setting."""
     label_upper = label.upper()
 
@@ -118,13 +117,12 @@ def _short_name(setting_name: str, parent_rst: str, parent_label: str) -> str:
 
     name = setting_name.upper().replace("-", "_")
     for prefix in parent_prefixes:
-        if name.startswith(prefix):
-            name = name[len(prefix) :]
+        name = name.removeprefix(prefix)
 
     return name.strip("_ -")
 
 
-def parse_settings_rst(content: str) -> List[DjangoSetting]:
+def parse_settings_rst(content: str) -> list[DjangoSetting]:
     """Parse the RST content and extract settings."""
     doc = RSTDoc(content)
     settings = []
@@ -175,7 +173,9 @@ def parse_settings_rst(content: str) -> List[DjangoSetting]:
             nested_in=nested_in,
             parent_labels=ancestor_labels,
             deprecated=False,
-            category=determine_category(setting_name, ancestor_labels[0] if ancestor_labels else None),
+            category=determine_category(
+                setting_name, ancestor_labels[0] if ancestor_labels else None
+            ),
             name=name,
         )
         setting_by_section[id(section)] = setting
@@ -186,16 +186,16 @@ def parse_settings_rst(content: str) -> List[DjangoSetting]:
 
 def run(
     input_path: Path,
-    output_path: Optional[Path] = None,
+    output_path: Path | None = None,
     pretty: bool = True,
-    metadata: Optional[dict] = None,
+    metadata: dict | None = None,
 ):
     """Run the settings parser with given input and output paths."""
     if not input_path.exists():
         print(f"Error: {input_path} not found.", file=sys.stderr)
         return
 
-    with open(input_path, "r", encoding="utf-8") as f:
+    with open(input_path, encoding="utf-8") as f:
         content = f.read()
 
     settings = parse_settings_rst(content)
@@ -246,7 +246,7 @@ def run(
         d = asdict(s)
         del d["nested_in"], d["rst_name"], d["parent_labels"]
         d["docsUrl"] = d.pop("docs_url")
-        if d["children"] is None:
+        if s.children is None:
             del d["children"]
         else:
             d["children"] = [to_dict(c) for c in s.children]
@@ -281,7 +281,7 @@ def run(
     json_str = json.dumps(output, indent=2 if pretty else None, ensure_ascii=False)
     if output_path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json_str, encoding="utf-8")
+        output_path.write_text(json_str + "\n", encoding="utf-8")
         print(f"Wrote {len(settings)} settings to {output_path}", file=sys.stderr)
     else:
         print(json_str)

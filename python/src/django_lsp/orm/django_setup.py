@@ -13,7 +13,7 @@ import logging
 import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -33,9 +33,9 @@ class DjangoSetup:
     """Handles Django environment setup for multiple workspaces."""
 
     def __init__(self) -> None:
-        self.workspace_setups: Dict[str, bool] = {}
-        self.settings_modules: Dict[str, str] = {}
-        self.project_roots: Dict[str, Path] = {}
+        self.workspace_setups: dict[str, bool] = {}
+        self.settings_modules: dict[str, str] = {}
+        self.project_roots: dict[str, Path] = {}
         self._global_setup: bool = False
         logger.debug("DjangoSetup initialized")
 
@@ -69,9 +69,7 @@ class DjangoSetup:
         # Find manage.py and project root
         project_root = self._find_project_root(workspace_path)
         if not project_root:
-            logger.error(
-                "Could not find Django project root in workspace: %s", workspace_root
-            )
+            logger.error("Could not find Django project root in workspace: %s", workspace_root)
             return False
 
         self.project_roots[workspace_root] = project_root
@@ -111,11 +109,11 @@ class DjangoSetup:
         """Check if Django is set up for any workspace."""
         return self._global_setup
 
-    def get_project_root(self, workspace_root: str) -> Optional[Path]:
+    def get_project_root(self, workspace_root: str) -> Path | None:
         """Get the project root for a specific workspace."""
         return self.project_roots.get(workspace_root)
 
-    def get_settings_module(self, workspace_root: str) -> Optional[str]:
+    def get_settings_module(self, workspace_root: str) -> str | None:
         """Get the settings module for a specific workspace."""
         return self.settings_modules.get(workspace_root)
 
@@ -144,20 +142,18 @@ class DjangoSetup:
 
     def __exit__(
         self,
-        exc_type: Optional[type],
-        exc_val: Optional[Exception],
-        exc_tb: Optional[Any],
+        exc_type: type | None,
+        exc_val: Exception | None,
+        exc_tb: Any | None,
     ) -> None:
         """Context manager exit - cleanup resources."""
         self.reset()
 
-    def get_workspace_info(self) -> Dict[str, Any]:
+    def get_workspace_info(self) -> dict[str, Any]:
         """Get information about all workspaces."""
         return {
             "workspaces": list(self.workspace_setups.keys()),
-            "setup_workspaces": [
-                ws for ws, setup in self.workspace_setups.items() if setup
-            ],
+            "setup_workspaces": [ws for ws, setup in self.workspace_setups.items() if setup],
             "settings_modules": self.settings_modules,
             "project_roots": {ws: str(path) for ws, path in self.project_roots.items()},
             "global_setup": self._global_setup,
@@ -173,7 +169,7 @@ class DjangoSetup:
         """
         return self._configure_django(settings_module, "standalone")
 
-    def _find_project_root(self, workspace_path: Path) -> Optional[Path]:
+    def _find_project_root(self, workspace_path: Path) -> Path | None:
         """
         Find the Django project root.
 
@@ -190,9 +186,7 @@ class DjangoSetup:
         # Fall back to manage.py discovery
         return self._find_project_root_by_manage_py(workspace_path)
 
-    def _get_project_root_from_settings_module(
-        self, settings_module: str
-    ) -> Optional[Path]:
+    def _get_project_root_from_settings_module(self, settings_module: str) -> Path | None:
         """Get the project root from Django's BASE_DIR."""
         try:
             settings = importlib.import_module(settings_module)
@@ -205,18 +199,14 @@ class DjangoSetup:
                 elif isinstance(base_dir, Path):
                     base_dir_path = base_dir
                 else:
-                    logger.warning(
-                        "BASE_DIR is not a string or Path: %s", type(base_dir)
-                    )
+                    logger.warning("BASE_DIR is not a string or Path: %s", type(base_dir))
                     return None
 
                 # Validate that BASE_DIR contains manage.py
                 if (base_dir_path / "manage.py").exists():
                     return base_dir_path
                 else:
-                    logger.warning(
-                        "BASE_DIR does not contain manage.py: %s", base_dir_path
-                    )
+                    logger.warning("BASE_DIR does not contain manage.py: %s", base_dir_path)
                     return None
             else:
                 logger.warning("Settings module has no BASE_DIR: %s", settings_module)
@@ -225,11 +215,11 @@ class DjangoSetup:
         except ImportError as e:
             logger.debug("Could not import settings module %s: %s", settings_module, e)
             return None
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - importing the user's settings module runs their code
             logger.debug("Error getting BASE_DIR from %s: %s", settings_module, e)
             return None
 
-    def _find_project_root_by_manage_py(self, workspace_path: Path) -> Optional[Path]:
+    def _find_project_root_by_manage_py(self, workspace_path: Path) -> Path | None:
         """Find Django project root by searching for manage.py."""
         # Look for manage.py in workspace root
         manage_py = workspace_path / "manage.py"
@@ -246,7 +236,7 @@ class DjangoSetup:
         logger.error("No manage.py found in workspace: %s", workspace_path)
         return None
 
-    def _get_settings_module(self, project_root: Path) -> Optional[str]:
+    def _get_settings_module(self, project_root: Path) -> str | None:
         """Get Django settings module from environment."""
         settings_module = os.environ.get("DJANGO_SETTINGS_MODULE")
         if settings_module:
@@ -280,13 +270,13 @@ class DjangoSetup:
             logger.error("Settings module '%s' import error: %s", settings_module, e)
             return False
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - importing the user's settings module runs their code
             logger.error("Failed to setup Django: %s", e)
             return False
 
 
 # Module-level singleton
-_django_setup_instance: Optional[DjangoSetup] = None
+_django_setup_instance: DjangoSetup | None = None
 
 
 def get_django_setup() -> DjangoSetup:

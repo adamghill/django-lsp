@@ -6,6 +6,7 @@ import logging
 import os
 import re
 from pathlib import Path
+from typing import Any
 
 from lsprotocol import types
 from pygls.lsp.server import LanguageServer
@@ -45,7 +46,7 @@ parso_parser = None
 SETTING_PATTERN = re.compile(r"^([A-Z][A-Z0-9_]*)\s*=", re.MULTILINE)
 
 # Global settings state
-server_settings = {
+server_settings: dict[str, Any] = {
     "ignoreUnknownSettings": True,
     "djangoVersion": "stable",
 }
@@ -70,9 +71,7 @@ def _fetch_configuration(revalidate: bool = False) -> None:
                 server_settings["ignoreUnknownSettings"] = ls_config.get(
                     "ignoreUnknownSettings", True
                 )
-                server_settings["djangoVersion"] = ls_config.get(
-                    "djangoVersion", "stable"
-                )
+                server_settings["djangoVersion"] = ls_config.get("djangoVersion", "stable")
                 logger.debug(
                     "Configuration updated: ignoreUnknownSettings=%s, djangoVersion=%s",
                     server_settings["ignoreUnknownSettings"],
@@ -107,9 +106,7 @@ def _fetch_configuration(revalidate: bool = False) -> None:
             logger.exception("Error in _on_config: %s", e)
 
     server.workspace_configuration(
-        types.ConfigurationParams(
-            items=[types.ConfigurationItem(section="django-lsp")]
-        ),
+        types.ConfigurationParams(items=[types.ConfigurationItem(section="django-lsp")]),
         callback=_on_config,
     )
     logger.debug("workspace_configuration request sent")
@@ -121,8 +118,7 @@ def initialized(params: types.InitializedParams) -> None:
     logger.debug("INITIALIZED event received")
     _fetch_configuration(revalidate=True)
     logger.info(
-        "ORM dependencies: django_available=%s, parso_available=%s, "
-        "DJANGO_SETTINGS_MODULE=%s",
+        "ORM dependencies: django_available=%s, parso_available=%s, DJANGO_SETTINGS_MODULE=%s",
         DJANGO_AVAILABLE,
         PARSO_AVAILABLE,
         os.environ.get("DJANGO_SETTINGS_MODULE", "NOT SET"),
@@ -150,7 +146,7 @@ def initialized(params: types.InitializedParams) -> None:
                 logger.info("ORM features initialized successfully")
             else:
                 logger.warning("Parso parser not available - ORM features limited")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - ORM setup runs the user's Django project; settings features must still start
             logger.error("Failed to initialize ORM features: %s", e)
 
 
@@ -171,26 +167,7 @@ DICT_CONTEXT_PATTERN = re.compile(
 def is_settings_file(uri: str) -> bool:
     """Check if this file looks like a Django settings file."""
     path = Path(uri.replace("file://", ""))
-    name = path.name
-
-    # Check filename patterns
-    if name == "settings.py":
-        return True
-    if name in (
-        "base.py",
-        "local.py",
-        "production.py",
-        "development.py",
-        "dev.py",
-        "prod.py",
-    ):
-        # Check if in a settings directory
-        if path.parent.name == "settings":
-            return True
-    if "settings" in str(path).lower():
-        return True
-
-    return False
+    return "settings" in str(path).lower()
 
 
 def get_word_at_position(document: TextDocument, position: types.Position) -> str:
@@ -213,9 +190,7 @@ def get_word_at_position(document: TextDocument, position: types.Position) -> st
     return line[start:end]
 
 
-def get_completion_range(
-    document: TextDocument, position: types.Position
-) -> types.Range:
+def get_completion_range(document: TextDocument, position: types.Position) -> types.Range:
     """Get the range that should be replaced by the completion."""
     try:
         line = document.lines[position.line]
@@ -241,16 +216,10 @@ def get_completion_range(
         start -= 1
         end += 1
     # Check if the cursor is immediately between quotes: ""|
-    elif (
-        start >= 2
-        and line[start - 1] in ("'", '"')
-        and line[start - 2] == line[start - 1]
-    ):
+    elif start >= 2 and line[start - 1] in ("'", '"') and line[start - 2] == line[start - 1]:
         start -= 2
     # Check if the cursor is immediately before quotes: |""
-    elif (
-        end <= len(line) - 2 and line[end] in ("'", '"') and line[end + 1] == line[end]
-    ):
+    elif end <= len(line) - 2 and line[end] in ("'", '"') and line[end + 1] == line[end]:
         end += 2
 
     return types.Range(
@@ -259,9 +228,7 @@ def get_completion_range(
     )
 
 
-def get_current_context(
-    document: TextDocument, position: types.Position
-) -> tuple[str | None, int]:
+def get_current_context(document: TextDocument, position: types.Position) -> tuple[str | None, int]:
     """Determine if we're inside a specific dict like DATABASES or CACHES."""
     text_before = document.source[: document.offset_at_position(position)]
 
@@ -326,11 +293,9 @@ def get_current_context(
                     is_closed = True
                     break
 
-        if not is_closed:
-            # Skip common alias levels like "default", "django", "jinja2", "OPTIONS"
-            # because they aren't part of the qualified label in the catalog
-            if name not in ("default", "django", "jinja2", "OPTIONS"):
-                context_stack.append(name)
+        # Alias levels like "default" aren't part of the qualified label in the catalog.
+        if not is_closed and name not in ("default", "django", "jinja2", "OPTIONS"):
+            context_stack.append(name)
 
     if not context_stack:
         return None, depth
@@ -411,10 +376,7 @@ def is_value_context(document: TextDocument, position: types.Position) -> bool:
         text_before = text_before[:-1].strip()
 
     # Check for colon or equals on the SAME line
-    if text_before.endswith(":") or text_before.endswith("="):
-        return True
-
-    return False
+    return bool(text_before.endswith((":", "=")))
 
 
 # ─────────────────────────────────────────────────────────────
@@ -434,10 +396,7 @@ def completions(params: types.CompletionParams) -> types.CompletionList:
     # 1. ORM Completions (for non-settings files)
     if not is_settings_file(uri):
         if document_cache:
-            try:
-                document_cache.cache_document_source(uri, document.source)
-            except Exception as e:
-                logger.debug("Failed to cache document source for %s: %s", uri, e)
+            document_cache.cache_document_source(uri, document.source)
         _analyze_orm(uri)
         if ORM_FEATURES_AVAILABLE and orm_completion:
             return types.CompletionList(
@@ -517,18 +476,16 @@ def completions(params: types.CompletionParams) -> types.CompletionList:
                 )
     else:
         # Top-level completions
-        for setting in catalog.get_all(include_nested=False):
-            items.append(
-                _create_completion_item(
-                    setting, is_nested=False, completion_range=completion_range
-                )
-            )
+        items.extend(
+            _create_completion_item(setting, is_nested=False, completion_range=completion_range)
+            for setting in catalog.get_all(include_nested=False)
+        )
 
     return types.CompletionList(is_incomplete=False, items=items)
 
 
 def _create_alias_snippet(
-    name: str, content: str, completion_range: types.Range = None
+    name: str, content: str, completion_range: types.Range | None = None
 ) -> types.CompletionItem:
     """Create a snippet for a database/cache alias."""
     insert_text = f'"{name}": {{\n    {content}\n}}$0'
@@ -552,8 +509,8 @@ def _create_alias_snippet(
 def _create_completion_item(
     setting: DjangoSetting,
     is_nested: bool,
-    label_override: str = None,
-    completion_range: types.Range = None,
+    label_override: str | None = None,
+    completion_range: types.Range | None = None,
     include_colon: bool = True,
 ) -> types.CompletionItem:
     """Create a completion item for a setting."""
@@ -561,10 +518,7 @@ def _create_completion_item(
 
     if is_nested:
         # For nested settings like 'ENGINE' inside DATABASES
-        if include_colon:
-            insert_text = f'"{label}": ${{1}}'
-        else:
-            insert_text = f'"{label}"'
+        insert_text = f'"{label}": ${{1}}' if include_colon else f'"{label}"'
     else:
         # For top-level settings
         insert_text = f"{label} = ${{1}}"
@@ -575,9 +529,7 @@ def _create_completion_item(
         detail=f"Setting: {setting.category}",
         documentation=types.MarkupContent(
             kind=types.MarkupKind.Markdown,
-            value=setting.get_markdown_docs(
-                server_settings.get("djangoVersion", "stable")
-            ),
+            value=setting.get_markdown_docs(server_settings.get("djangoVersion", "stable")),
         ),
         text_edit=types.TextEdit(range=completion_range, new_text=insert_text)
         if completion_range
@@ -598,17 +550,8 @@ def hover(params: types.HoverParams) -> types.Hover | None:
     """Provide hover documentation for Django settings."""
     if not is_settings_file(params.text_document.uri):
         if document_cache:
-            try:
-                document = server.workspace.get_text_document(params.text_document.uri)
-                document_cache.cache_document_source(
-                    params.text_document.uri, document.source
-                )
-            except Exception as e:
-                logger.debug(
-                    "Failed to cache document source for %s: %s",
-                    params.text_document.uri,
-                    e,
-                )
+            document = server.workspace.get_text_document(params.text_document.uri)
+            document_cache.cache_document_source(params.text_document.uri, document.source)
         _analyze_orm(params.text_document.uri)
         if ORM_FEATURES_AVAILABLE and orm_hover:
             return orm_hover.get_hover(
@@ -644,9 +587,7 @@ def hover(params: types.HoverParams) -> types.Hover | None:
     return types.Hover(
         contents=types.MarkupContent(
             kind=types.MarkupKind.Markdown,
-            value=setting.get_markdown_docs(
-                server_settings.get("djangoVersion", "stable")
-            ),
+            value=setting.get_markdown_docs(server_settings.get("djangoVersion", "stable")),
         ),
     )
 
@@ -680,11 +621,8 @@ def _validate_document(uri: str) -> None:
 
     if not is_settings_file(uri):
         if document_cache:
-            try:
-                document = server.workspace.get_text_document(uri)
-                document_cache.cache_document_source(uri, document.source)
-            except Exception as e:
-                logger.debug("Failed to cache document source for %s: %s", uri, e)
+            document = server.workspace.get_text_document(uri)
+            document_cache.cache_document_source(uri, document.source)
         # If not settings file, try ORM analysis
         _analyze_orm(uri)
         return
@@ -773,15 +711,12 @@ def _analyze_orm(uri: str) -> None:
         document = server.workspace.get_text_document(uri)
         ops_data = parso_parser.extract_orm_operations_with_ranges(document.source)
 
-        # Convert dicts to ORMOperation objects
-        orm_operations = []
-        for op in ops_data:
-            orm_operations.append(ORMOperation(**op))
+        orm_operations = [ORMOperation(**op) for op in ops_data]
 
         document_cache.cache_orm_operations(uri, orm_operations)
         logger.debug("Cached %d ORM operations for %s", len(orm_operations), uri)
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - ORM analysis loads the user's models; a failure must not break editing
         logger.error("Error analyzing ORM for %s: %s", uri, e)
 
 

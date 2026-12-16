@@ -1,8 +1,11 @@
 import json
+import logging
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 from lsprotocol.types import MarkupContent, MarkupKind
+
+logger = logging.getLogger(__name__)
 
 
 class DocumentationGenerator:
@@ -16,12 +19,12 @@ class DocumentationGenerator:
         self._functions = self._load_catalog("functions.json")
         self._meta_options = self._load_catalog("meta_options.json")
 
-    def _load_catalog(self, filename: str) -> Dict[str, Any]:
+    def _load_catalog(self, filename: str) -> dict[str, Any]:
         """Load a JSON catalog from the data directory."""
         try:
             path = self._data_dir / filename
             if path.exists():
-                with open(path, "r", encoding="utf-8") as f:
+                with open(path, encoding="utf-8") as f:
                     content = json.load(f)
 
                     # Extract the data array/dict from the new metadata-enriched structure
@@ -42,11 +45,11 @@ class DocumentationGenerator:
                                     combined[opt["name"]] = opt
                             return combined
                         return data
-        except Exception:
-            pass
+        except (OSError, json.JSONDecodeError, KeyError, TypeError) as e:
+            logger.warning("Could not load catalog %s: %s", filename, e)
         return {}
 
-    def generate_model_documentation(self, model_info: Dict[str, Any]) -> MarkupContent:
+    def generate_model_documentation(self, model_info: dict[str, Any]) -> MarkupContent:
         """
         Generate documentation for a Django model.
 
@@ -89,7 +92,7 @@ class DocumentationGenerator:
         return MarkupContent(kind=MarkupKind.Markdown, value="\n\n".join(doc_parts))
 
     def generate_field_documentation(
-        self, field_info: Dict[str, Any], field_name: str
+        self, field_info: dict[str, Any], field_name: str
     ) -> MarkupContent:
         """
         Generate documentation for a Django field.
@@ -139,7 +142,7 @@ class DocumentationGenerator:
 
     def generate_field_lookup_documentation(
         self,
-        field_info: Dict[str, Any],
+        field_info: dict[str, Any],
         field_name: str,
         lookup_name: str,
         model_name: str,
@@ -170,9 +173,7 @@ class DocumentationGenerator:
         doc_parts.append("\n".join(details))
 
         # Lookup description
-        lookup_description = self._get_lookup_description(
-            lookup_name, field_type, field_info
-        )
+        lookup_description = self._get_lookup_description(lookup_name, field_type, field_info)
         doc_parts.append(lookup_description)
 
         # Add documentation link
@@ -186,7 +187,7 @@ class DocumentationGenerator:
         self,
         lookup_name: str,
         field_type: str,
-        field_info: Optional[Dict[str, Any]] = None,
+        field_info: dict[str, Any] | None = None,
     ) -> str:
         """Get description for a lookup."""
         # 1. Check field_info (pre-analyzed data from ModelLoader)

@@ -7,7 +7,7 @@ including filter(), exclude(), get(), annotate(), etc.
 
 import logging
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from lsprotocol.types import (
     CompletionItem,
@@ -27,10 +27,10 @@ class FieldCompletionData:
     name: str
     field_type: str
     is_related: bool = False
-    related_model: Optional[str] = None
-    documentation: Optional[str] = None
-    verbose_name: Optional[str] = None
-    insert_text: Optional[str] = None
+    related_model: str | None = None
+    documentation: str | None = None
+    verbose_name: str | None = None
+    insert_text: str | None = None
 
 
 class ORMCompletionFeature:
@@ -56,8 +56,8 @@ class ORMCompletionFeature:
         document_uri: str,
         line: int,
         character: int,
-        document_source: Optional[str] = None,
-    ) -> List[CompletionItem]:
+        document_source: str | None = None,
+    ) -> list[CompletionItem]:
         """
         Get ORM completions at the specified position.
 
@@ -85,9 +85,7 @@ class ORMCompletionFeature:
                 return []
 
             # Extract current argument
-            typed_content = self._extract_current_argument(
-                document_source or "", line, character
-            )
+            typed_content = self._extract_current_argument(document_source or "", line, character)
 
             # Get completion data
             completion_data = self.operation_provider.get_operation_data(
@@ -104,24 +102,18 @@ class ORMCompletionFeature:
             logger.error("Error getting ORM completions: %s", e)
             return []
 
-    def _get_orm_context(
-        self, document_uri: str, line: int, character: int
-    ) -> Optional[Any]:
+    def _get_orm_context(self, document_uri: str, line: int, character: int) -> Any | None:
         """Get ORM context from document cache."""
         if not self.document_cache:
             return None
 
         try:
-            return self.document_cache.get_orm_context_at_position(
-                document_uri, line, character
-            )
+            return self.document_cache.get_orm_context_at_position(document_uri, line, character)
         except Exception as e:
             logger.error("Error getting ORM context: %s", e)
             return None
 
-    def _extract_current_argument(
-        self, document_source: str, line: int, character: int
-    ) -> str:
+    def _extract_current_argument(self, document_source: str, line: int, character: int) -> str:
         """Extract the current argument at cursor position."""
         try:
             lines = document_source.split("\n")
@@ -134,8 +126,7 @@ class ORMCompletionFeature:
             # Look backwards to find the start of the current argument
             start_pos = cursor_col
             while start_pos > 0 and (
-                current_line[start_pos - 1].isalnum()
-                or current_line[start_pos - 1] == "_"
+                current_line[start_pos - 1].isalnum() or current_line[start_pos - 1] == "_"
             ):
                 start_pos -= 1
 
@@ -145,11 +136,9 @@ class ORMCompletionFeature:
             logger.error("Error extracting current argument: %s", e)
             return ""
 
-    def _create_completion_items(
-        self, completion_data: Dict[str, Any]
-    ) -> List[CompletionItem]:
+    def _create_completion_items(self, completion_data: dict[str, Any]) -> list[CompletionItem]:
         """Create LSP CompletionItem objects from completion data."""
-        items: List[CompletionItem] = []
+        items: list[CompletionItem] = []
 
         # Add field completions
         for field in completion_data.get("fields", []):
@@ -169,9 +158,7 @@ class ORMCompletionFeature:
                     detail=f"Field: {field.field_type}",
                     documentation=documentation,
                     sort_text=f"0_{field.name}",
-                    insert_text=field.insert_text
-                    if field.insert_text
-                    else f"{field.name}=",
+                    insert_text=field.insert_text or f"{field.name}=",
                     insert_text_format=InsertTextFormat.PlainText,
                 )
             )
@@ -204,9 +191,7 @@ class ORMCompletionFeature:
 
         # Add function completions
         for func_name in completion_data.get("functions", []):
-            documentation = self.doc_generator.generate_function_documentation(
-                func_name
-            )
+            documentation = self.doc_generator.generate_function_documentation(func_name)
 
             items.append(
                 CompletionItem(

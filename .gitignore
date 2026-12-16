@@ -16,6 +16,9 @@ vscode/out/
 vscode/*.vsix
 vscode/node_modules/
 
+# Reference copy of django-qs-lsp, which the ORM support was forked from
+django_qs_lsp-*/
+
 # IDE
 .idea/
 *.swp

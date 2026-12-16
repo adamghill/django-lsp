@@ -6,7 +6,7 @@ including field documentation and lookup information.
 """
 
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from lsprotocol import types
 
@@ -33,7 +33,7 @@ class ORMHoverFeature:
         document_uri: str,
         line: int,
         character: int,
-    ) -> Optional[types.Hover]:
+    ) -> types.Hover | None:
         """
         Get ORM hover information at the specified position.
 
@@ -79,9 +79,7 @@ class ORMHoverFeature:
             # If no field name, show model documentation
             if not field_name:
                 documentation = self.doc_generator.generate_model_documentation(
-                    model_info.to_dict()
-                    if hasattr(model_info, "to_dict")
-                    else vars(model_info)
+                    model_info.to_dict() if hasattr(model_info, "to_dict") else vars(model_info)
                 )
                 return types.Hover(
                     contents=documentation,
@@ -112,13 +110,11 @@ class ORMHoverFeature:
                 )
 
                 if lookup_name:
-                    documentation = (
-                        self.doc_generator.generate_field_lookup_documentation(
-                            field_dict,
-                            base_field_name,
-                            lookup_name,
-                            orm_context.model_name,
-                        )
+                    documentation = self.doc_generator.generate_field_lookup_documentation(
+                        field_dict,
+                        base_field_name,
+                        lookup_name,
+                        orm_context.model_name,
                     )
                 else:
                     documentation = self.doc_generator.generate_field_documentation(
@@ -129,18 +125,14 @@ class ORMHoverFeature:
 
             # 3. Check if it is a function or aggregate
             if field_name in self.doc_generator._functions:
-                documentation = self.doc_generator.generate_function_documentation(
-                    field_name
-                )
+                documentation = self.doc_generator.generate_function_documentation(field_name)
                 return types.Hover(contents=documentation, range=word_range)
 
             # 4. Check if it is a Meta option
             # Note: This is a bit optimistic as we don't have full Meta context yet,
             # but we can try if it's in the catalog
             if field_name in self.doc_generator._meta_options:
-                documentation = self.doc_generator.generate_meta_option_documentation(
-                    field_name
-                )
+                documentation = self.doc_generator.generate_meta_option_documentation(field_name)
                 return types.Hover(contents=documentation, range=word_range)
 
             return None
@@ -151,7 +143,7 @@ class ORMHoverFeature:
 
     def _get_word_at_position(
         self, document_uri: str, line: int, character: int
-    ) -> Optional[tuple[str, types.Range]]:
+    ) -> tuple[str, types.Range] | None:
         """Get the word and range at the given position."""
         if not self.document_cache:
             return None
@@ -171,14 +163,10 @@ class ORMHoverFeature:
         start = min(character, len(current_line))
         end = start
 
-        while start > 0 and (
-            current_line[start - 1].isalnum() or current_line[start - 1] == "_"
-        ):
+        while start > 0 and (current_line[start - 1].isalnum() or current_line[start - 1] == "_"):
             start -= 1
 
-        while end < len(current_line) and (
-            current_line[end].isalnum() or current_line[end] == "_"
-        ):
+        while end < len(current_line) and (current_line[end].isalnum() or current_line[end] == "_"):
             end += 1
 
         if start == end:

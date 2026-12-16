@@ -1,0 +1,34 @@
+# prek (or pre-commit) hooks. Install them once per clone: `uvx prek install` (`just sync` does it).
+# The Python checks call the justfile, so the hooks, the recipes and CI run the same thing.
+# vscode/vendor is third-party packaging output: leave it as vendored.
+exclude: ^vscode/vendor/
+repos:
+  - repo: builtin
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-toml
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        exclude: ^python/src/django_lsp/data/
+  - repo: local
+    hooks:
+      - id: lint
+        name: ruff (just lint)
+        entry: just lint
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: type
+        name: ty (just type)
+        entry: just type
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: uv-lock
+        name: uv.lock matches pyproject.toml
+        entry: bash -c "cd python && uv lock --check"
+        language: system
+        pass_filenames: false
+        files: ^python/(pyproject\.toml|uv\.lock)$
