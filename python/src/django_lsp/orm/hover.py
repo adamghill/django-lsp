@@ -48,98 +48,91 @@ class ORMHoverFeature:
         if not self.model_loader or not self.document_cache:
             return None
 
-        try:
-            # Get ORM context from cache
-            orm_context = self.document_cache.get_orm_context_at_position(
-                document_uri, line, character
+        # Get ORM context from cache
+        orm_context = self.document_cache.get_orm_context_at_position(document_uri, line, character)
+        if not orm_context:
+            return None
+
+        # Get model info
+        model_info = self.model_loader.get_model_info(orm_context.model_name)
+        if not model_info:
+            return None
+
+        # Get field info
+        field_name = orm_context.field_name
+        word_range = None
+        if not field_name:
+            word_info = self._get_word_at_position(document_uri, line, character)
+            if word_info:
+                field_name, word_range = word_info
+                if field_name in {
+                    orm_context.model_name,
+                    orm_context.manager_name,
+                    orm_context.operation_name,
+                }:
+                    field_name = None
+                    word_range = None
+
+        # If no field name, show model documentation
+        if not field_name:
+            documentation = self.doc_generator.generate_model_documentation(
+                model_info.to_dict() if hasattr(model_info, "to_dict") else vars(model_info)
             )
-            if not orm_context:
-                return None
-
-            # Get model info
-            model_info = self.model_loader.get_model_info(orm_context.model_name)
-            if not model_info:
-                return None
-
-            # Get field info
-            field_name = orm_context.field_name
-            word_range = None
-            if not field_name:
-                word_info = self._get_word_at_position(document_uri, line, character)
-                if word_info:
-                    field_name, word_range = word_info
-                    if field_name in {
-                        orm_context.model_name,
-                        orm_context.manager_name,
-                        orm_context.operation_name,
-                    }:
-                        field_name = None
-                        word_range = None
-
-            # If no field name, show model documentation
-            if not field_name:
-                documentation = self.doc_generator.generate_model_documentation(
-                    model_info.to_dict() if hasattr(model_info, "to_dict") else vars(model_info)
-                )
-                return types.Hover(
-                    contents=documentation,
-                    range=types.Range(
-                        start=types.Position(
-                            line=orm_context.range_start_line,
-                            character=orm_context.range_start_character,
-                        ),
-                        end=types.Position(
-                            line=orm_context.range_end_line,
-                            character=orm_context.range_end_character,
-                        ),
+            return types.Hover(
+                contents=documentation,
+                range=types.Range(
+                    start=types.Position(
+                        line=orm_context.range_start_line,
+                        character=orm_context.range_start_character,
                     ),
+                    end=types.Position(
+                        line=orm_context.range_end_line,
+                        character=orm_context.range_end_character,
+                    ),
+                ),
+            )
+
+        # 2. Check if it's a field
+        base_field_name = field_name
+        lookup_name = None
+        if "__" in field_name:
+            base_field_name, lookup_name = field_name.split("__", 1)
+
+        if base_field_name in model_info.fields:
+            field_analysis = model_info.fields[base_field_name]
+            field_dict = (
+                field_analysis.to_dict()
+                if hasattr(field_analysis, "to_dict")
+                else vars(field_analysis)
+            )
+
+            if lookup_name:
+                documentation = self.doc_generator.generate_field_lookup_documentation(
+                    field_dict,
+                    base_field_name,
+                    lookup_name,
+                    orm_context.model_name,
+                )
+            else:
+                documentation = self.doc_generator.generate_field_documentation(
+                    field_dict, base_field_name
                 )
 
-            # 2. Check if it's a field
-            base_field_name = field_name
-            lookup_name = None
-            if "__" in field_name:
-                base_field_name, lookup_name = field_name.split("__", 1)
+            return types.Hover(contents=documentation, range=word_range)
 
-            if base_field_name in model_info.fields:
-                field_analysis = model_info.fields[base_field_name]
-                field_dict = (
-                    field_analysis.to_dict()
-                    if hasattr(field_analysis, "to_dict")
-                    else vars(field_analysis)
-                )
+        # 3. Check if it is a function or aggregate
+        if field_name in self.doc_generator._functions:
+            documentation = self.doc_generator.generate_function_documentation(field_name)
+            return types.Hover(contents=documentation, range=word_range)
 
-                if lookup_name:
-                    documentation = self.doc_generator.generate_field_lookup_documentation(
-                        field_dict,
-                        base_field_name,
-                        lookup_name,
-                        orm_context.model_name,
-                    )
-                else:
-                    documentation = self.doc_generator.generate_field_documentation(
-                        field_dict, base_field_name
-                    )
+        # 4. Check if it is a Meta option
+        # Note: This is a bit optimistic as we don't have full Meta context yet,
+        # but we can try if it's in the catalog
+        if field_name in self.doc_generator._meta_options:
+            documentation = self.doc_generator.generate_meta_option_documentation(field_name)
+            return types.Hover(contents=documentation, range=word_range)
 
-                return types.Hover(contents=documentation, range=word_range)
-
-            # 3. Check if it is a function or aggregate
-            if field_name in self.doc_generator._functions:
-                documentation = self.doc_generator.generate_function_documentation(field_name)
-                return types.Hover(contents=documentation, range=word_range)
-
-            # 4. Check if it is a Meta option
-            # Note: This is a bit optimistic as we don't have full Meta context yet,
-            # but we can try if it's in the catalog
-            if field_name in self.doc_generator._meta_options:
-                documentation = self.doc_generator.generate_meta_option_documentation(field_name)
-                return types.Hover(contents=documentation, range=word_range)
-
-            return None
-
-        except Exception as e:
-            logger.exception("Error in ORMHoverFeature.get_hover: %s", e)
-            return None
+        return None
 
     def _get_word_at_position(
         self, document_uri: str, line: int, character: int
