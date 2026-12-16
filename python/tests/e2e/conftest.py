@@ -19,7 +19,7 @@ CLIENT_SETTINGS = {"ignoreUnknownSettings": False, "djangoVersion": "stable"}
 
 @pytest_lsp.fixture(
     config=ClientServerConfig(
-        server_command=[sys.executable, "-m", "django_lsp"],
+        server_command=[sys.executable, "-m", "dj_lsp"],
         server_env={
             **os.environ,
             "PYTHONPATH": os.pathsep.join([str(SRC_DIR), str(MOCK_PROJECT)]),

@@ -1,7 +1,7 @@
 import json
 from unittest.mock import patch
 
-from django_lsp.orm.documentation import DocumentationGenerator
+from dj_lsp.orm.documentation import DocumentationGenerator
 
 
 def test_dg_load_catalog_new_format(tmp_path):

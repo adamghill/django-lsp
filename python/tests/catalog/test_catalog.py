@@ -1,6 +1,6 @@
 import json
 
-from django_lsp.catalog import SettingsCatalog
+from dj_lsp.catalog import SettingsCatalog
 
 
 def test_load_catalog_old_format(tmp_path):

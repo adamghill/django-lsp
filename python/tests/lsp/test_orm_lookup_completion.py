@@ -1,8 +1,8 @@
 from unittest.mock import MagicMock
 
-from django_lsp.orm.completion import ORMCompletionFeature
-from django_lsp.orm.field_analyzer import FieldAnalysis, FieldLookup
-from django_lsp.orm.model_loader import ModelInfo
+from dj_lsp.orm.completion import ORMCompletionFeature
+from dj_lsp.orm.field_analyzer import FieldAnalysis, FieldLookup
+from dj_lsp.orm.model_loader import ModelInfo
 
 
 def test_lookup_completion_has_documentation():

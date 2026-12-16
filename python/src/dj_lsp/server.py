@@ -12,8 +12,8 @@ from lsprotocol import types
 from pygls.lsp.server import LanguageServer
 from pygls.workspace import TextDocument
 
-from django_lsp.catalog import DjangoSetting, SettingsCatalog
-from django_lsp.orm import (
+from dj_lsp.catalog import DjangoSetting, SettingsCatalog
+from dj_lsp.orm import (
     ORM_FEATURES_AVAILABLE,
     PARSO_AVAILABLE,
     create_document_cache,
@@ -22,8 +22,8 @@ from django_lsp.orm import (
     get_orm_hover_feature,
     get_parser,
 )
-from django_lsp.orm.document_cache import ORMOperation
-from django_lsp.orm.feature_detection import DJANGO_AVAILABLE
+from dj_lsp.orm.document_cache import ORMOperation
+from dj_lsp.orm.feature_detection import DJANGO_AVAILABLE
 
 # Set up logging - messages go to stderr which VS Code captures
 logging.basicConfig(level=logging.DEBUG, format="[django-lsp] %(message)s")
@@ -86,7 +86,7 @@ def _fetch_configuration(revalidate: bool = False) -> None:
 
                 # Also update ORM features if they are initialized
                 # Get the shared instances
-                from django_lsp.orm import (
+                from dj_lsp.orm import (
                     get_orm_completion_feature,
                     get_orm_hover_feature,
                 )

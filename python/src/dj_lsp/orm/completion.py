@@ -15,7 +15,7 @@ from lsprotocol.types import (
     InsertTextFormat,
 )
 
-from django_lsp.orm.documentation import DocumentationGenerator
+from dj_lsp.orm.documentation import DocumentationGenerator
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +47,7 @@ class ORMCompletionFeature:
         self.doc_generator = DocumentationGenerator()
 
         if self.model_loader:
-            from django_lsp.orm.operation_provider import OperationProvider
+            from dj_lsp.orm.operation_provider import OperationProvider
 
             self.operation_provider = OperationProvider(self.model_loader)
 

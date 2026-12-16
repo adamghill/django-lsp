@@ -41,7 +41,7 @@ class OperationProvider:
 
     def __init__(self, model_loader: Any) -> None:
         self.model_loader = model_loader
-        from django_lsp.orm.manager_analyzer import ManagerCapabilityAnalyzer
+        from dj_lsp.orm.manager_analyzer import ManagerCapabilityAnalyzer
 
         self.manager_analyzer = ManagerCapabilityAnalyzer()
 

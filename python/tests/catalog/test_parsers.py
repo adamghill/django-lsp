@@ -1,6 +1,6 @@
 import json
 
-from django_lsp.generator import (
+from dj_lsp.generator import (
     parse_fields,
     parse_functions,
     parse_lookups,

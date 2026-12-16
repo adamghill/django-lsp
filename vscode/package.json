@@ -65,7 +65,7 @@
     "bundle": "esbuild ./src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --minify",
     "package": "npm run sync-code && npm run bundle && vsce package",
     "pretest": "npm run compile",
-    "sync-code": "rm -rf ./django_lsp ./catalog && mkdir -p ./django_lsp ./catalog && cp -R ../python/src/django_lsp/* ./django_lsp/ && cp ../python/src/django_lsp/data/settings.json ./catalog/settings.json",
+    "sync-code": "rm -rf ./dj_lsp ./catalog && mkdir -p ./dj_lsp ./catalog && cp -R ../python/src/dj_lsp/* ./dj_lsp/ && cp ../python/src/dj_lsp/data/settings.json ./catalog/settings.json",
     "test": "npm run compile && node ./out/test/runTest.js"
   },
   "dependencies": {

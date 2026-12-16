@@ -100,7 +100,7 @@ def main():
     print("\nGenerating JSON catalogs...")
 
     try:
-        from django_lsp.generator import (
+        from dj_lsp.generator import (
             parse_fields,
             parse_functions,
             parse_lookups,
@@ -108,7 +108,7 @@ def main():
             parse_settings,
         )
 
-        data_dir = Path("src/django_lsp/data")
+        data_dir = Path("src/dj_lsp/data")
 
         def create_metadata(remote_path: str) -> dict:
             return {

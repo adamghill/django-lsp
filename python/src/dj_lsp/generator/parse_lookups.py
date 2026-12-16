@@ -15,7 +15,7 @@ import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from django_lsp.generator.common import (
+from dj_lsp.generator.common import (
     RSTDoc,
     extract_code_example,
     section_body,
@@ -109,7 +109,7 @@ def main():
     parser.add_argument(
         "-o",
         "--output",
-        default="src/django_lsp/data/lookups.json",
+        default="src/dj_lsp/data/lookups.json",
         help="Output JSON file",
     )
     args = parser.parse_args()

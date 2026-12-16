@@ -10,7 +10,7 @@ from typing import Any
 
 from lsprotocol import types
 
-from django_lsp.orm.documentation import DocumentationGenerator
+from dj_lsp.orm.documentation import DocumentationGenerator
 
 logger = logging.getLogger(__name__)
 

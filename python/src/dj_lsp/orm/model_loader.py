@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from django_lsp.orm.field_analyzer import FieldAnalysis
+    from dj_lsp.orm.field_analyzer import FieldAnalysis
 
 logger = logging.getLogger(__name__)
 
@@ -53,14 +53,14 @@ def _ensure_django_ready() -> bool:
 
 def _get_field_analyzer():
     """Lazy import for FieldAnalyzer to avoid circular imports."""
-    from django_lsp.orm.field_analyzer import FieldAnalyzer
+    from dj_lsp.orm.field_analyzer import FieldAnalyzer
 
     return FieldAnalyzer
 
 
 def _get_field_analysis():
     """Lazy import for FieldAnalysis to avoid circular imports."""
-    from django_lsp.orm.field_analyzer import FieldAnalysis
+    from dj_lsp.orm.field_analyzer import FieldAnalysis
 
     return FieldAnalysis
 

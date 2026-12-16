@@ -12,7 +12,7 @@ venv/
 
 # VS Code extension - generated/synced files
 vscode/catalog/
-vscode/django_lsp/
+vscode/dj_lsp/
 vscode/out/
 vscode/*.vsix
 vscode/node_modules/

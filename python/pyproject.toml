@@ -56,10 +56,10 @@ Source = "https://github.com/adamghill/django-lsp"
 Issues = "https://github.com/adamghill/django-lsp/issues"
 
 [project.scripts]
-django-lsp = "django_lsp.server:main"
+django-lsp = "dj_lsp.server:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/django_lsp"]
+packages = ["src/dj_lsp"]
 
 [tool.pytest.ini_options]
 minversion = "6.0"
@@ -107,7 +107,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["E402", "S", "T20", "BLE001", "PLW", "PERF", "RUF001"]
 "scripts/**" = ["T20"]               # command-line scripts report with print()
-"src/django_lsp/generator/**" = ["T20"]  # catalog generators are command-line scripts
+"src/dj_lsp/generator/**" = ["T20"]  # catalog generators are command-line scripts
 
 [tool.ty.src]
 # Package code only: tests lean on Django's dynamic attributes, which ty can't see.

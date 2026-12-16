@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 from lsprotocol import types
 
-from django_lsp.server import (
+from dj_lsp.server import (
     _fetch_configuration,
     _validate_document,
     completions,

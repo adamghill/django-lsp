@@ -2,7 +2,7 @@ from unittest.mock import MagicMock, patch
 
 from lsprotocol import types
 
-from django_lsp.server import _analyze_orm, completions, hover
+from dj_lsp.server import _analyze_orm, completions, hover
 
 
 # Mock ORMOperation since it might need to receive dicts
@@ -16,10 +16,10 @@ def test_completions_delegates_to_orm_feature():
 
     # Setup mocks
     with (
-        patch("django_lsp.server.is_settings_file", return_value=False),
-        patch("django_lsp.server.ORM_FEATURES_AVAILABLE", True),
-        patch("django_lsp.server.orm_completion") as mock_orm_completion,
-        patch("django_lsp.server.server") as mock_server,
+        patch("dj_lsp.server.is_settings_file", return_value=False),
+        patch("dj_lsp.server.ORM_FEATURES_AVAILABLE", True),
+        patch("dj_lsp.server.orm_completion") as mock_orm_completion,
+        patch("dj_lsp.server.server") as mock_server,
     ):
         # Mock document
         mock_doc = MagicMock()
@@ -49,9 +49,9 @@ def test_completions_skips_orm_if_disabled():
     """Test that completions return empty list if ORM features disabled."""
 
     with (
-        patch("django_lsp.server.is_settings_file", return_value=False),
-        patch("django_lsp.server.ORM_FEATURES_AVAILABLE", False),
-        patch("django_lsp.server.server") as mock_server,
+        patch("dj_lsp.server.is_settings_file", return_value=False),
+        patch("dj_lsp.server.ORM_FEATURES_AVAILABLE", False),
+        patch("dj_lsp.server.server") as mock_server,
     ):
         # Mock document
         mock_doc = MagicMock()
@@ -71,11 +71,11 @@ def test_analyze_orm_updates_cache():
     """Test that _analyze_orm extracts operations and updates cache."""
 
     with (
-        patch("django_lsp.server.ORM_FEATURES_AVAILABLE", True),
-        patch("django_lsp.server.parso_parser") as mock_parser,
-        patch("django_lsp.server.document_cache") as mock_cache,
-        patch("django_lsp.server.ORMOperation", MockORMOperation),
-        patch("django_lsp.server.server") as mock_server,
+        patch("dj_lsp.server.ORM_FEATURES_AVAILABLE", True),
+        patch("dj_lsp.server.parso_parser") as mock_parser,
+        patch("dj_lsp.server.document_cache") as mock_cache,
+        patch("dj_lsp.server.ORMOperation", MockORMOperation),
+        patch("dj_lsp.server.server") as mock_server,
     ):
         # Mock document
         mock_doc = MagicMock()
@@ -108,10 +108,10 @@ def test_orm_completion_bug_returns_no_items_and_logs_traceback(caplog):
     doc.source = "MyModel.objects.filter("
 
     with (
-        patch("django_lsp.server.ORM_FEATURES_AVAILABLE", True),
-        patch("django_lsp.server.orm_completion", broken),
-        patch("django_lsp.server.parso_parser", None),
-        patch("django_lsp.server.server") as mock_server,
+        patch("dj_lsp.server.ORM_FEATURES_AVAILABLE", True),
+        patch("dj_lsp.server.orm_completion", broken),
+        patch("dj_lsp.server.parso_parser", None),
+        patch("dj_lsp.server.server") as mock_server,
     ):
         mock_server.workspace.get_text_document.return_value = doc
         result = completions(
@@ -131,10 +131,10 @@ def test_orm_hover_bug_returns_none_and_logs_traceback(caplog):
     broken.get_hover.side_effect = RuntimeError("bug in ORM hover")
 
     with (
-        patch("django_lsp.server.ORM_FEATURES_AVAILABLE", True),
-        patch("django_lsp.server.orm_hover", broken),
-        patch("django_lsp.server.parso_parser", None),
-        patch("django_lsp.server.server"),
+        patch("dj_lsp.server.ORM_FEATURES_AVAILABLE", True),
+        patch("dj_lsp.server.orm_hover", broken),
+        patch("dj_lsp.server.parso_parser", None),
+        patch("dj_lsp.server.server"),
     ):
         result = hover(
             types.HoverParams(

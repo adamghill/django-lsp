@@ -70,7 +70,7 @@ jobs:
         run: |
           uv venv /tmp/wheel-check
           uv pip install --python /tmp/wheel-check dist/*.whl
-          /tmp/wheel-check/bin/python -c "import django_lsp.server, django_lsp.catalog; assert django_lsp.server.catalog.get('DEBUG')"
+          /tmp/wheel-check/bin/python -c "import dj_lsp.server, dj_lsp.catalog; assert dj_lsp.server.catalog.get('DEBUG')"
       - uses: actions/setup-node@v4
         with:
           node-version: 20

@@ -7,14 +7,14 @@ It follows the tooling conventions in dj-presto's `docs/conventions.md` (`../dj-
 
 ## 🏗️ Architecture
 
-### 1. The Catalogs (`python/src/django_lsp/generator`, `python/src/django_lsp/data`)
+### 1. The Catalogs (`python/src/dj_lsp/generator`, `python/src/dj_lsp/data`)
 JSON catalogs (`settings.json`, `lookups.json`, `fields.json`, `functions.json`, `meta_options.json`) are generated from the Django RST docs cached in `python/docs_cache`.
 - `scripts/sync_django_docs.py` downloads the docs and runs every `generator/parse_*.py`. `docs_cache/source.json` records the Django commit and download date.
 - `generator/common.py` parses RST with docutils. Label directives (`.. setting::`, `.. fieldlookup::`) sit *before* their heading, so docutils puts them at the end of the previous section: read the section that follows them (`get_labelled_content`). Other directives (`.. class::`, `.. attribute::`) carry their own indented content (`get_section_content`).
 - Hierarchical Structure: The settings catalog understands nesting (e.g., `NAME` is nested inside `DATABASES.{}.NAME`).
 - After changing a parser, run `just catalog` and compare the counts of entries, descriptions and examples against the committed JSON. `tests/catalog/test_parse_settings.py` runs the parser over the real `settings.txt`.
 
-### 2. The LSP Server (`python/src/django_lsp`)
+### 2. The LSP Server (`python/src/dj_lsp`)
 Built with `pygls` and `lsprotocol`.
 - `server.py`: The entry point and main logic.
 - `catalog.py`: Loads the JSON catalog and provides query methods (e.g., `get_nested`, `find_similar`).
@@ -52,7 +52,7 @@ just catalog-download  # download the Django docs again, then regenerate
 ```
 
 ### Testing a change
-Test through the real server before opening VS Code. `tests/e2e/` starts `python -m django_lsp` over stdio with pytest-lsp, points it at `tests/mock_project` (`DJANGO_SETTINGS_MODULE=mock_project.settings`) and sends the requests an editor sends: completion, hover, and the diagnostics the server publishes. Write a new feature's test there first, with `cursor_at("...<|>...")` marking the cursor. `just test tests/e2e` runs them alone.
+Test through the real server before opening VS Code. `tests/e2e/` starts `python -m dj_lsp` over stdio with pytest-lsp, points it at `tests/mock_project` (`DJANGO_SETTINGS_MODULE=mock_project.settings`) and sends the requests an editor sends: completion, hover, and the diagnostics the server publishes. Write a new feature's test there first, with `cursor_at("...<|>...")` marking the cursor. `just test tests/e2e` runs them alone.
 
 The unit tests in `tests/lsp/` call handlers directly with a mocked workspace; use them for logic that is awkward to reach over the protocol. Reserve the VS Code Extension Development Host (F5 in `vscode/`) for checking the extension itself: interpreter discovery, `DJANGO_SETTINGS_MODULE` detection, packaging.
 

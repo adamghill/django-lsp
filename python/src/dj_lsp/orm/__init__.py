@@ -5,19 +5,19 @@ This module provides Language Server Protocol features for Django ORM operations
 including completions and hover documentation for model fields and lookups.
 """
 
-from django_lsp.orm.completion import ORMCompletionFeature
-from django_lsp.orm.document_cache import DocumentCache
-from django_lsp.orm.feature_detection import (
+from dj_lsp.orm.completion import ORMCompletionFeature
+from dj_lsp.orm.document_cache import DocumentCache
+from dj_lsp.orm.feature_detection import (
     DJANGO_AVAILABLE,
     ORM_FEATURES_AVAILABLE,
     PARSO_AVAILABLE,
 )
-from django_lsp.orm.field_analyzer import FieldAnalysis, FieldAnalyzer
-from django_lsp.orm.hover import ORMHoverFeature
-from django_lsp.orm.manager_analyzer import ManagerCapabilityAnalyzer
-from django_lsp.orm.model_loader import ModelInfo, ModelLoader
-from django_lsp.orm.operation_provider import OperationProvider
-from django_lsp.orm.parso_parser import ParsoParser, get_parser
+from dj_lsp.orm.field_analyzer import FieldAnalysis, FieldAnalyzer
+from dj_lsp.orm.hover import ORMHoverFeature
+from dj_lsp.orm.manager_analyzer import ManagerCapabilityAnalyzer
+from dj_lsp.orm.model_loader import ModelInfo, ModelLoader
+from dj_lsp.orm.operation_provider import OperationProvider
+from dj_lsp.orm.parso_parser import ParsoParser, get_parser
 
 __all__ = [
     "DJANGO_AVAILABLE",

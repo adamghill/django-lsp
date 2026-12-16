@@ -45,7 +45,7 @@ export async function activate(context: vscode.ExtensionContext) {
   }
 
   // Path to the bundled LSP server module (inside extension directory)
-  const lspDir = path.join(context.extensionPath, "django_lsp");
+  const lspDir = path.join(context.extensionPath, "dj_lsp");
   const vendorDir = path.join(context.extensionPath, "vendor");
 
   // For development: resolve path to top-level python/src
@@ -55,7 +55,7 @@ export async function activate(context: vscode.ExtensionContext) {
   const rootDir = path.resolve(context.extensionPath, "..");
   const lspSrcDir = path.join(rootDir, "python", "src");
 
-  const devPackagePath = path.join(lspSrcDir, "django_lsp");
+  const devPackagePath = path.join(lspSrcDir, "dj_lsp");
   const serverCwd = fs.existsSync(devPackagePath) ? lspSrcDir : context.extensionPath;
 
   console.log(`Django Language Server: Server directory: ${lspDir}`);
@@ -63,7 +63,7 @@ export async function activate(context: vscode.ExtensionContext) {
   console.log(`Django Language Server: Python Source directory (Dev): ${lspSrcDir}`);
   console.log(`Django Language Server: Server cwd: ${serverCwd}`);
 
-  // Set PYTHONPATH to include extension dir (for django_lsp), vendor dir,
+  // Set PYTHONPATH to include extension dir (for dj_lsp), vendor dir,
   // top-level source dir for development, and workspace roots.
   const workspaceRoots = (
     vscode.workspace.workspaceFolders?.map((folder) => folder.uri.fsPath) || []
@@ -86,11 +86,11 @@ export async function activate(context: vscode.ExtensionContext) {
     outputChannel.appendLine("DJANGO_SETTINGS_MODULE not detected");
   }
 
-  // Server options: run Python with -m django_lsp
+  // Server options: run Python with -m dj_lsp
   const serverOptions: ServerOptions = {
     run: {
       command: pythonPath,
-      args: ["-m", "django_lsp"],
+      args: ["-m", "dj_lsp"],
       options: {
         cwd: serverCwd,
         env: env,
@@ -98,7 +98,7 @@ export async function activate(context: vscode.ExtensionContext) {
     },
     debug: {
       command: pythonPath,
-      args: ["-m", "django_lsp"],
+      args: ["-m", "dj_lsp"],
       options: {
         cwd: serverCwd,
         env: env,

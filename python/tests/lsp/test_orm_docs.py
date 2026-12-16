@@ -1,8 +1,8 @@
 from unittest.mock import MagicMock
 
-from django_lsp.orm.completion import ORMCompletionFeature
-from django_lsp.orm.field_analyzer import FieldAnalysis
-from django_lsp.orm.model_loader import ModelInfo
+from dj_lsp.orm.completion import ORMCompletionFeature
+from dj_lsp.orm.field_analyzer import FieldAnalysis
+from dj_lsp.orm.model_loader import ModelInfo
 
 
 def test_completion_has_help_text():
@@ -187,7 +187,7 @@ def test_hover_has_model_docstring():
 def test_documentation_generator_loads_new_format(tmp_path):
     import json
 
-    from django_lsp.orm.documentation import DocumentationGenerator
+    from dj_lsp.orm.documentation import DocumentationGenerator
 
     # Create dummy catalogs in the new format
     data_dir = tmp_path / "data"

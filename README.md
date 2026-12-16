@@ -75,7 +75,7 @@ The Python LSP server can be used directly:
 
 ```bash
 # Start the LSP server (communicates via stdio)
-cd python/src && python -m django_lsp
+cd python/src && python -m dj_lsp
 ```
 
 ### Neovim (nvim-lspconfig)
@@ -83,7 +83,7 @@ cd python/src && python -m django_lsp
 ```lua
 require('lspconfig').configs.django_settings = {
   default_config = {
-    cmd = { 'python', '-m', 'django_lsp' },
+    cmd = { 'python', '-m', 'dj_lsp' },
     filetypes = { 'python' },
     root_dir = function() return vim.fn.getcwd() end,
   },

@@ -13,7 +13,7 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from django_lsp.generator.common import (
+from dj_lsp.generator.common import (
     RSTDoc,
     extract_code_example,
     nodes,
@@ -172,7 +172,7 @@ def main():
     parser.add_argument(
         "-o",
         "--output",
-        default="src/django_lsp/data/fields.json",
+        default="src/dj_lsp/data/fields.json",
         help="Output JSON file",
     )
     args = parser.parse_args()

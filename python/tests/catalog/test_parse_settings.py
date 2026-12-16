@@ -4,13 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from django_lsp.generator.common import (
+from dj_lsp.generator.common import (
     clean_rst_markup,
     extract_code_example,
     slugify,
     strip_trailing_pointers,
 )
-from django_lsp.generator.parse_settings import (
+from dj_lsp.generator.parse_settings import (
     DjangoSetting,
     determine_category,
     parse_settings_rst,
@@ -139,7 +139,7 @@ def test_to_dict_serialization(mock_setting):
 
 
 def test_run_with_metadata(tmp_path):
-    from django_lsp.generator.parse_settings import run
+    from dj_lsp.generator.parse_settings import run
 
     rst_file = tmp_path / "settings.txt"
     rst_file.write_text(
@@ -161,7 +161,7 @@ def test_run_with_metadata(tmp_path):
 
 
 def test_run_with_extra_settings(tmp_path):
-    from django_lsp.generator.parse_settings import run
+    from dj_lsp.generator.parse_settings import run
 
     rst_file = tmp_path / "settings.txt"
     rst_file.write_text(
@@ -259,7 +259,7 @@ def test_parse_settings_rst_content_belongs_to_its_own_setting():
 
 
 def test_run_on_django_docs_keeps_top_level_settings(tmp_path):
-    from django_lsp.generator.parse_settings import run
+    from dj_lsp.generator.parse_settings import run
 
     docs = Path(__file__).parents[2] / "docs_cache" / "settings.txt"
     output_file = tmp_path / "settings.json"

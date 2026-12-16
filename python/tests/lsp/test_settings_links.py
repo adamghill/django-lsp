@@ -1,4 +1,4 @@
-from django_lsp.catalog import DjangoSetting
+from dj_lsp.catalog import DjangoSetting
 
 
 def test_setting_docs_link_version_replacement():
