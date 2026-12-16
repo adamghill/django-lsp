@@ -395,20 +395,9 @@ def completions(params: types.CompletionParams) -> types.CompletionList:
 
     # 1. ORM Completions (for non-settings files)
     if not is_settings_file(uri):
-        if document_cache:
-            document_cache.cache_document_source(uri, document.source)
-        _analyze_orm(uri)
-        if ORM_FEATURES_AVAILABLE and orm_completion:
-            return types.CompletionList(
-                is_incomplete=False,
-                items=orm_completion.get_completions(
-                    uri,
-                    params.position.line,
-                    params.position.character,
-                    document.source,
-                ),
-            )
-        return types.CompletionList(is_incomplete=False, items=[])
+        return types.CompletionList(
+            is_incomplete=False, items=_orm_completions(uri, document, params.position)
+        )
 
     # 2. Settings Completions
     if is_value_context(document, params.position):
@@ -549,17 +538,7 @@ def _create_completion_item(
 def hover(params: types.HoverParams) -> types.Hover | None:
     """Provide hover documentation for Django settings."""
     if not is_settings_file(params.text_document.uri):
-        if document_cache:
-            document = server.workspace.get_text_document(params.text_document.uri)
-            document_cache.cache_document_source(params.text_document.uri, document.source)
-        _analyze_orm(params.text_document.uri)
-        if ORM_FEATURES_AVAILABLE and orm_hover:
-            return orm_hover.get_hover(
-                params.text_document.uri,
-                params.position.line,
-                params.position.character,
-            )
-        return None
+        return _orm_hover(params.text_document.uri, params.position)
 
     document = server.workspace.get_text_document(params.text_document.uri)
     word = get_word_at_position(document, params.position)
@@ -620,11 +599,7 @@ def _validate_document(uri: str) -> None:
     logger.debug("_validate_document called: %s", uri)
 
     if not is_settings_file(uri):
-        if document_cache:
-            document = server.workspace.get_text_document(uri)
-            document_cache.cache_document_source(uri, document.source)
-        # If not settings file, try ORM analysis
-        _analyze_orm(uri)
+        _refresh_orm_analysis(uri)
         return
 
     # Skip diagnostics if disabled
@@ -702,22 +677,60 @@ def _validate_document(uri: str) -> None:
 # ─────────────────────────────────────────────────────────────
 
 
-def _analyze_orm(uri: str) -> None:
-    """Analyze document for ORM operations and update cache."""
+# The ORM features below are this server's exception boundaries: each LSP entry point into
+# them catches everything, logs the traceback and returns an empty result, so a bug or a
+# broken user project can't take down settings features or editing. Code beneath them lets
+# exceptions propagate instead of hiding them as empty results.
+
+
+def _orm_completions(
+    uri: str, document: TextDocument, position: types.Position
+) -> list[types.CompletionItem]:
+    """ORM completions for a non-settings document."""
+    if not ORM_FEATURES_AVAILABLE or not orm_completion:
+        return []
+
+    try:
+        _analyze_orm(uri, document)
+        return orm_completion.get_completions(
+            uri, position.line, position.character, document.source
+        )
+    except Exception:
+        logger.exception("ORM completion failed for %s", uri)
+        return []
+
+
+def _orm_hover(uri: str, position: types.Position) -> types.Hover | None:
+    """ORM hover for a non-settings document."""
+    if not ORM_FEATURES_AVAILABLE or not orm_hover:
+        return None
+
+    try:
+        _analyze_orm(uri, server.workspace.get_text_document(uri))
+        return orm_hover.get_hover(uri, position.line, position.character)
+    except Exception:
+        logger.exception("ORM hover failed for %s", uri)
+        return None
+
+
+def _refresh_orm_analysis(uri: str) -> None:
+    """Re-analyze a non-settings document after it opens, changes or is saved."""
+    try:
+        _analyze_orm(uri, server.workspace.get_text_document(uri))
+    except Exception:
+        logger.exception("ORM analysis failed for %s", uri)
+
+
+def _analyze_orm(uri: str, document: TextDocument) -> None:
+    """Cache the document's source and the ORM operations found in it."""
     if not ORM_FEATURES_AVAILABLE or not parso_parser or not document_cache:
         return
 
-    try:
-        document = server.workspace.get_text_document(uri)
-        ops_data = parso_parser.extract_orm_operations_with_ranges(document.source)
-
-        orm_operations = [ORMOperation(**op) for op in ops_data]
-
-        document_cache.cache_orm_operations(uri, orm_operations)
-        logger.debug("Cached %d ORM operations for %s", len(orm_operations), uri)
-
-    except Exception as e:  # noqa: BLE001 - ORM analysis loads the user's models; a failure must not break editing
-        logger.error("Error analyzing ORM for %s: %s", uri, e)
+    document_cache.cache_document_source(uri, document.source)
+    ops_data = parso_parser.extract_orm_operations_with_ranges(document.source)
+    orm_operations = [ORMOperation(**op) for op in ops_data]
+    document_cache.cache_orm_operations(uri, orm_operations)
+    logger.debug("Cached %d ORM operations for %s", len(orm_operations), uri)
 
 
 def main():

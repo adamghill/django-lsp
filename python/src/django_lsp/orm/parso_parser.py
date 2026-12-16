@@ -68,11 +68,7 @@ class ParsoParser:
         if not _PARSER_AVAILABLE:
             return None
 
-        try:
-            return _parso.parse(source)
-        except Exception as e:
-            logger.error("Error parsing source: %s", e)
-            return None
+        return _parso.parse(source)
 
     def get_completion_context(
         self, source: str, cursor_line: int, cursor_col: int
@@ -88,40 +84,35 @@ class ParsoParser:
         Returns:
             Dictionary with ORM context or None
         """
-        try:
-            orm_operations = self.extract_orm_operations_with_ranges(source)
+        orm_operations = self.extract_orm_operations_with_ranges(source)
 
-            for orm_op in orm_operations:
-                start_line = orm_op.get("range_start_line", 0)
-                start_col = orm_op.get("range_start_character", 0)
-                end_line = orm_op.get("range_end_line", 0)
-                end_col = orm_op.get("range_end_character", 0)
+        for orm_op in orm_operations:
+            start_line = orm_op.get("range_start_line", 0)
+            start_col = orm_op.get("range_start_character", 0)
+            end_line = orm_op.get("range_end_line", 0)
+            end_col = orm_op.get("range_end_character", 0)
 
-                # Convert to 0-based for comparison
-                check_line = cursor_line - 1
+            # Convert to 0-based for comparison
+            check_line = cursor_line - 1
 
-                # Check if cursor is within this ORM call's argument range
-                if start_line <= check_line <= end_line:
-                    if check_line == start_line and cursor_col < start_col:
-                        continue
-                    if check_line == end_line and cursor_col > end_col:
-                        continue
+            # Check if cursor is within this ORM call's argument range
+            if start_line <= check_line <= end_line:
+                if check_line == start_line and cursor_col < start_col:
+                    continue
+                if check_line == end_line and cursor_col > end_col:
+                    continue
 
-                    return {
-                        "model_name": orm_op["model_name"],
-                        "manager_name": orm_op["manager_name"],
-                        "operation_name": orm_op["operation_name"],
-                        "is_self": orm_op.get("is_self", False),
-                        "context_type": "orm_call",
-                        "cursor_line": cursor_line,
-                        "cursor_col": cursor_col,
-                    }
+                return {
+                    "model_name": orm_op["model_name"],
+                    "manager_name": orm_op["manager_name"],
+                    "operation_name": orm_op["operation_name"],
+                    "is_self": orm_op.get("is_self", False),
+                    "context_type": "orm_call",
+                    "cursor_line": cursor_line,
+                    "cursor_col": cursor_col,
+                }
 
-            return None
-
-        except Exception as e:
-            logger.error("Error in get_completion_context: %s", e)
-            return None
+        return None
 
     def extract_current_argument(self, source: str, cursor_line: int, cursor_col: int) -> str:
         """
@@ -135,27 +126,22 @@ class ParsoParser:
         Returns:
             The text of the current argument, or empty string
         """
-        try:
-            # Get the line content up to cursor
-            lines = source.split("\n")
-            if cursor_line < 1 or cursor_line > len(lines):
-                return ""
-
-            line = lines[cursor_line - 1]
-            prefix = line[:cursor_col]
-
-            # Look for the start of the current argument
-            # Find the last comma or opening paren
-            arg_start = max(prefix.rfind(","), prefix.rfind("("))
-            if arg_start == -1:
-                return ""
-
-            current_arg = prefix[arg_start + 1 :].strip()
-            return current_arg
-
-        except Exception as e:
-            logger.error("Error extracting current argument: %s", e)
+        # Get the line content up to cursor
+        lines = source.split("\n")
+        if cursor_line < 1 or cursor_line > len(lines):
             return ""
+
+        line = lines[cursor_line - 1]
+        prefix = line[:cursor_col]
+
+        # Look for the start of the current argument
+        # Find the last comma or opening paren
+        arg_start = max(prefix.rfind(","), prefix.rfind("("))
+        if arg_start == -1:
+            return ""
+
+        current_arg = prefix[arg_start + 1 :].strip()
+        return current_arg
 
     def extract_field_name_at_position(self, source: str, cursor_line: int, cursor_col: int) -> str:
         """
@@ -169,19 +155,14 @@ class ParsoParser:
         Returns:
             Field name ending with __, or empty string
         """
-        try:
-            current_arg = self.extract_current_argument(source, cursor_line, cursor_col)
+        current_arg = self.extract_current_argument(source, cursor_line, cursor_col)
 
-            if "__" in current_arg:
-                # Find the base field name (everything before the last __)
-                last_underscore = current_arg.rfind("__")
-                return current_arg[: last_underscore + 2]
+        if "__" in current_arg:
+            # Find the base field name (everything before the last __)
+            last_underscore = current_arg.rfind("__")
+            return current_arg[: last_underscore + 2]
 
-            return ""
-
-        except Exception as e:
-            logger.error("Error extracting field name at position: %s", e)
-            return ""
+        return ""
 
     def extract_orm_operations_with_ranges(self, source: str) -> list[dict[str, Any]]:
         """
@@ -196,81 +177,67 @@ class ParsoParser:
         if not _PARSER_AVAILABLE:
             return []
 
-        try:
-            module = self.parse(source)
-            if not module:
-                return []
-
-            orm_operations: list[dict[str, Any]] = []
-            self._find_orm_calls(module, orm_operations)
-            return orm_operations
-
-        except Exception as e:
-            logger.error("Error extracting ORM operations: %s", e)
+        module = self.parse(source)
+        if not module:
             return []
+
+        orm_operations: list[dict[str, Any]] = []
+        self._find_orm_calls(module, orm_operations)
+        return orm_operations
 
     def _find_orm_calls(self, node: Any, results: list[dict[str, Any]]) -> None:
         """Recursively find ORM call patterns in the AST."""
-        try:
-            # Check if this is an atom_expr or power node (call chain)
-            # A call chain such as Model.objects.filter(...) parses as one of these.
-            if hasattr(node, "type") and node.type in (
-                "atom_expr",
-                "power",
-                "error_node",
-            ):
-                orm_info = self._extract_orm_call_info(node)
-                if orm_info:
-                    results.append(orm_info)
+        # Check if this is an atom_expr or power node (call chain)
+        # A call chain such as Model.objects.filter(...) parses as one of these.
+        if hasattr(node, "type") and node.type in (
+            "atom_expr",
+            "power",
+            "error_node",
+        ):
+            orm_info = self._extract_orm_call_info(node)
+            if orm_info:
+                results.append(orm_info)
 
-            # Recurse into children
-            if hasattr(node, "children") and node.children:
-                for child in node.children:
-                    self._find_orm_calls(child, results)
-
-        except Exception as e:
-            logger.debug("Error in _find_orm_calls: %s", e)
+        # Recurse into children
+        if hasattr(node, "children") and node.children:
+            for child in node.children:
+                self._find_orm_calls(child, results)
 
     def _extract_orm_call_info(self, node: Any) -> dict[str, Any] | None:
         """Extract ORM call information from an expression node."""
-        try:
-            # Get the string representation of the node
-            code = node.get_code().strip()
+        # Get the string representation of the node
+        code = node.get_code().strip()
 
-            # Match Model.manager.operation( with a regex.
-            pattern = r"(\w+)\.(\w+)\.(\w+)\s*\("
-            match = re.match(pattern, code)
+        # Match Model.manager.operation( with a regex.
+        pattern = r"(\w+)\.(\w+)\.(\w+)\s*\("
+        match = re.match(pattern, code)
 
-            if not match:
-                return None
-
-            model_name = match.group(1)
-            manager_name = match.group(2)
-            operation_name = match.group(3)
-
-            # Validate this looks like an ORM call
-            if (
-                manager_name not in MANAGER_NAMES
-                and operation_name not in ORM_FIELD_OPERATIONS
-                and not self._looks_like_model(model_name)
-            ):
-                return None
-
-            # Find the trailer with the arguments
-            args_range = self._find_argument_range(node, operation_name)
-
-            return {
-                "model_name": model_name,
-                "manager_name": manager_name,
-                "operation_name": operation_name,
-                "is_self": model_name == "self",
-                "context_type": "orm_call",
-                **args_range,
-            }
-
-        except Exception as e:
-            logger.debug("Error extracting ORM call info: %s", e)
+        if not match:
             return None
+
+        model_name = match.group(1)
+        manager_name = match.group(2)
+        operation_name = match.group(3)
+
+        # Validate this looks like an ORM call
+        if (
+            manager_name not in MANAGER_NAMES
+            and operation_name not in ORM_FIELD_OPERATIONS
+            and not self._looks_like_model(model_name)
+        ):
+            return None
+
+        # Find the trailer with the arguments
+        args_range = self._find_argument_range(node, operation_name)
+
+        return {
+            "model_name": model_name,
+            "manager_name": manager_name,
+            "operation_name": operation_name,
+            "is_self": model_name == "self",
+            "context_type": "orm_call",
+            **args_range,
+        }
 
     def _find_argument_range(self, node: Any, operation_name: str) -> dict[str, int]:
         """Find the position range of the arguments for the given operation."""
@@ -281,36 +248,32 @@ class ParsoParser:
             "range_end_character": 0,
         }
 
-        try:
-            # Walk through trailers to find the argument list
-            if hasattr(node, "children"):
-                for child in node.children:
-                    if hasattr(child, "type") and child.type == "trailer":
-                        # Check if this trailer is a call with our operation
-                        child_code = child.get_code().strip()
-                        if child_code.startswith("("):
-                            # This is an argument list trailer
-                            start_pos = child.start_pos
-                            end_pos = child.end_pos
+        # Walk through trailers to find the argument list
+        if hasattr(node, "children"):
+            for child in node.children:
+                if hasattr(child, "type") and child.type == "trailer":
+                    # Check if this trailer is a call with our operation
+                    child_code = child.get_code().strip()
+                    if child_code.startswith("("):
+                        # This is an argument list trailer
+                        start_pos = child.start_pos
+                        end_pos = child.end_pos
 
-                            return {
-                                "range_start_line": start_pos[0] - 1,  # 0-based
-                                "range_start_character": start_pos[1],
-                                "range_end_line": end_pos[0] - 1,
-                                "range_end_character": end_pos[1],
-                            }
+                        return {
+                            "range_start_line": start_pos[0] - 1,  # 0-based
+                            "range_start_character": start_pos[1],
+                            "range_end_line": end_pos[0] - 1,
+                            "range_end_character": end_pos[1],
+                        }
 
-            # Fallback: use the whole node range
-            if hasattr(node, "start_pos") and hasattr(node, "end_pos"):
-                return {
-                    "range_start_line": node.start_pos[0] - 1,
-                    "range_start_character": node.start_pos[1],
-                    "range_end_line": node.end_pos[0] - 1,
-                    "range_end_character": node.end_pos[1],
-                }
-
-        except Exception as e:
-            logger.debug("Error finding argument range: %s", e)
+        # Fallback: use the whole node range
+        if hasattr(node, "start_pos") and hasattr(node, "end_pos"):
+            return {
+                "range_start_line": node.start_pos[0] - 1,
+                "range_start_character": node.start_pos[1],
+                "range_end_line": node.end_pos[0] - 1,
+                "range_end_character": node.end_pos[1],
+            }
 
         return default_range
 
@@ -334,82 +297,69 @@ class ParsoParser:
         if not _PARSER_AVAILABLE:
             return {}
 
-        try:
-            module = self.parse(source)
-            if not module:
-                return {}
-
-            imports: dict[str, str] = {}
-            self._collect_imports(module, imports)
-            self._collect_class_definitions(module, imports)
-            return imports
-
-        except Exception as e:
-            logger.error("Error analyzing imports: %s", e)
+        module = self.parse(source)
+        if not module:
             return {}
+
+        imports: dict[str, str] = {}
+        self._collect_imports(module, imports)
+        self._collect_class_definitions(module, imports)
+        return imports
 
     def _collect_imports(self, node: Any, imports: dict[str, str]) -> None:
         """Collect import statements from the AST."""
-        try:
-            if hasattr(node, "type"):
-                # A from-import statement.
-                if node.type == "import_from":
-                    module_name = ""
-                    imported_names: list[str] = []
+        if hasattr(node, "type"):
+            # A from-import statement.
+            if node.type == "import_from":
+                module_name = ""
+                imported_names: list[str] = []
 
-                    for child in node.children:
-                        if hasattr(child, "type"):
-                            if child.type == "dotted_name":
-                                module_name = child.get_code().strip()
-                            elif child.type == "import_as_names":
-                                imported_names.extend(
-                                    name_child.value
-                                    for name_child in child.children
-                                    if getattr(name_child, "type", None) == "name"
-                                )
-                            elif child.type == "name":
-                                imported_names.append(child.value)
-
-                    for name in imported_names:
-                        if module_name:
-                            imports[name] = f"{module_name}.{name}"
-                        else:
-                            imports[name] = name
-
-                # A plain import statement.
-                elif node.type == "import_name":
-                    for child in node.children:
-                        if hasattr(child, "type") and child.type == "dotted_as_names":
-                            for name_child in child.children:
-                                if hasattr(name_child, "type") and name_child.type == "dotted_name":
-                                    module = name_child.get_code().strip()
-                                    imports[module.split(".")[-1]] = module
-
-            # Recurse
-            if hasattr(node, "children") and node.children:
                 for child in node.children:
-                    self._collect_imports(child, imports)
+                    if hasattr(child, "type"):
+                        if child.type == "dotted_name":
+                            module_name = child.get_code().strip()
+                        elif child.type == "import_as_names":
+                            imported_names.extend(
+                                name_child.value
+                                for name_child in child.children
+                                if getattr(name_child, "type", None) == "name"
+                            )
+                        elif child.type == "name":
+                            imported_names.append(child.value)
 
-        except Exception as e:
-            logger.debug("Error collecting imports: %s", e)
+                for name in imported_names:
+                    if module_name:
+                        imports[name] = f"{module_name}.{name}"
+                    else:
+                        imports[name] = name
+
+            # A plain import statement.
+            elif node.type == "import_name":
+                for child in node.children:
+                    if hasattr(child, "type") and child.type == "dotted_as_names":
+                        for name_child in child.children:
+                            if hasattr(name_child, "type") and name_child.type == "dotted_name":
+                                module = name_child.get_code().strip()
+                                imports[module.split(".")[-1]] = module
+
+        # Recurse
+        if hasattr(node, "children") and node.children:
+            for child in node.children:
+                self._collect_imports(child, imports)
 
     def _collect_class_definitions(self, node: Any, result: Any) -> None:
         """Collect class definitions from the AST."""
-        try:
-            if getattr(node, "type", None) == "classdef" and getattr(node, "name", None):
-                class_name = node.name.value
-                if isinstance(result, dict):
-                    result[class_name] = class_name
-                elif isinstance(result, set):
-                    result.add(class_name)
+        if getattr(node, "type", None) == "classdef" and getattr(node, "name", None):
+            class_name = node.name.value
+            if isinstance(result, dict):
+                result[class_name] = class_name
+            elif isinstance(result, set):
+                result.add(class_name)
 
-            # Recurse
-            if hasattr(node, "children") and node.children:
-                for child in node.children:
-                    self._collect_class_definitions(child, result)
-
-        except Exception as e:
-            logger.debug("Error collecting class definitions: %s", e)
+        # Recurse
+        if hasattr(node, "children") and node.children:
+            for child in node.children:
+                self._collect_class_definitions(child, result)
 
     def get_defined_classes(self, source: str) -> set[str]:
         """Return names of classes defined in the source."""
@@ -418,12 +368,9 @@ class ParsoParser:
         if not _PARSER_AVAILABLE:
             return result
 
-        try:
-            module = self.parse(source)
-            if module:
-                self._collect_class_definitions(module, result)
-        except Exception as e:
-            logger.debug("Error getting defined classes: %s", e)
+        module = self.parse(source)
+        if module:
+            self._collect_class_definitions(module, result)
 
         return result
 
@@ -441,52 +388,43 @@ class ParsoParser:
         if not _PARSER_AVAILABLE:
             return None
 
-        try:
-            module = self.parse(document_source)
-            if not module:
-                return None
-
-            # Find the node at the given line
-            target_line = line_number + 1  # parso uses 1-based lines
-
-            return self._find_enclosing_class_at_line(module, target_line)
-
-        except Exception as e:
-            logger.debug("Error resolving self: %s", e)
+        module = self.parse(document_source)
+        if not module:
             return None
+
+        # Find the node at the given line
+        target_line = line_number + 1  # parso uses 1-based lines
+
+        return self._find_enclosing_class_at_line(module, target_line)
 
     def _find_enclosing_class_at_line(self, node: Any, target_line: int) -> str | None:
         """Find the enclosing class for a given line."""
-        try:
-            # Check if this is a class definition containing the target line
-            if hasattr(node, "type") and node.type == "classdef":
-                start_line = node.start_pos[0]
-                end_line = node.end_pos[0]
+        # Check if this is a class definition containing the target line
+        if hasattr(node, "type") and node.type == "classdef":
+            start_line = node.start_pos[0]
+            end_line = node.end_pos[0]
 
-                if start_line <= target_line <= end_line:
-                    # This class contains the target line
-                    # Check if any nested class also contains it
-                    if hasattr(node, "children") and node.children:
-                        for child in node.children:
-                            nested_class = self._find_enclosing_class_at_line(child, target_line)
-                            if nested_class and nested_class not in ("Meta", "Options"):
-                                return nested_class
+            if start_line <= target_line <= end_line:
+                # This class contains the target line
+                # Check if any nested class also contains it
+                if hasattr(node, "children") and node.children:
+                    for child in node.children:
+                        nested_class = self._find_enclosing_class_at_line(child, target_line)
+                        if nested_class and nested_class not in ("Meta", "Options"):
+                            return nested_class
 
-                    # Return this class name
-                    if hasattr(node, "name") and node.name:
-                        class_name = node.name.value
-                        if class_name not in ("Meta", "Options"):
-                            return class_name
+                # Return this class name
+                if hasattr(node, "name") and node.name:
+                    class_name = node.name.value
+                    if class_name not in ("Meta", "Options"):
+                        return class_name
 
-            # Recurse into children
-            if hasattr(node, "children") and node.children:
-                for child in node.children:
-                    result = self._find_enclosing_class_at_line(child, target_line)
-                    if result:
-                        return result
-
-        except Exception as e:
-            logger.debug("Error finding enclosing class: %s", e)
+        # Recurse into children
+        if hasattr(node, "children") and node.children:
+            for child in node.children:
+                result = self._find_enclosing_class_at_line(child, target_line)
+                if result:
+                    return result
 
         return None
 

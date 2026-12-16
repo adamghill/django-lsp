@@ -2,7 +2,7 @@ from unittest.mock import MagicMock, patch
 
 from lsprotocol import types
 
-from django_lsp.server import _analyze_orm, completions
+from django_lsp.server import _analyze_orm, completions, hover
 
 
 # Mock ORMOperation since it might need to receive dicts
@@ -88,7 +88,7 @@ def test_analyze_orm_updates_cache():
         ]
 
         # Call function
-        _analyze_orm("file:///views.py")
+        _analyze_orm("file:///views.py", mock_doc)
 
         # Verify
         mock_parser.extract_orm_operations_with_ranges.assert_called_once_with("content")
@@ -99,3 +99,49 @@ def test_analyze_orm_updates_cache():
         assert call_args[0][0] == "file:///views.py"
         assert len(call_args[0][1]) == 1
         assert isinstance(call_args[0][1][0], MockORMOperation)
+
+
+def test_orm_completion_bug_returns_no_items_and_logs_traceback(caplog):
+    broken = MagicMock()
+    broken.get_completions.side_effect = RuntimeError("bug in ORM completions")
+    doc = MagicMock()
+    doc.source = "MyModel.objects.filter("
+
+    with (
+        patch("django_lsp.server.ORM_FEATURES_AVAILABLE", True),
+        patch("django_lsp.server.orm_completion", broken),
+        patch("django_lsp.server.parso_parser", None),
+        patch("django_lsp.server.server") as mock_server,
+    ):
+        mock_server.workspace.get_text_document.return_value = doc
+        result = completions(
+            types.CompletionParams(
+                text_document=types.TextDocumentIdentifier(uri="file:///views.py"),
+                position=types.Position(line=0, character=23),
+            )
+        )
+
+    assert result.items == []
+    assert "ORM completion failed" in caplog.text
+    assert "RuntimeError: bug in ORM completions" in caplog.text
+
+
+def test_orm_hover_bug_returns_none_and_logs_traceback(caplog):
+    broken = MagicMock()
+    broken.get_hover.side_effect = RuntimeError("bug in ORM hover")
+
+    with (
+        patch("django_lsp.server.ORM_FEATURES_AVAILABLE", True),
+        patch("django_lsp.server.orm_hover", broken),
+        patch("django_lsp.server.parso_parser", None),
+        patch("django_lsp.server.server"),
+    ):
+        result = hover(
+            types.HoverParams(
+                text_document=types.TextDocumentIdentifier(uri="file:///views.py"),
+                position=types.Position(line=0, character=0),
+            )
+        )
+
+    assert result is None
+    assert "RuntimeError: bug in ORM hover" in caplog.text

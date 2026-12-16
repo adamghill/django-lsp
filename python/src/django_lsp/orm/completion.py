@@ -73,68 +73,54 @@ class ORMCompletionFeature:
         if not self.model_loader or not self.operation_provider:
             return []
 
-        try:
-            # Get ORM context from cache
-            orm_context = self._get_orm_context(document_uri, line, character)
-            if not orm_context:
-                return []
-
-            # Get available models
-            available_models = self.model_loader.load_models()
-            if not available_models:
-                return []
-
-            # Extract current argument
-            typed_content = self._extract_current_argument(document_source or "", line, character)
-
-            # Get completion data
-            completion_data = self.operation_provider.get_operation_data(
-                model_name=orm_context.model_name,
-                manager_name=orm_context.manager_name,
-                operation_name=orm_context.operation_name,
-                typed_content=typed_content,
-                available_models=available_models,
-            )
-
-            return self._create_completion_items(completion_data)
-
-        except Exception as e:
-            logger.error("Error getting ORM completions: %s", e)
+        # Get ORM context from cache
+        orm_context = self._get_orm_context(document_uri, line, character)
+        if not orm_context:
             return []
+
+        # Get available models
+        available_models = self.model_loader.load_models()
+        if not available_models:
+            return []
+
+        # Extract current argument
+        typed_content = self._extract_current_argument(document_source or "", line, character)
+
+        # Get completion data
+        completion_data = self.operation_provider.get_operation_data(
+            model_name=orm_context.model_name,
+            manager_name=orm_context.manager_name,
+            operation_name=orm_context.operation_name,
+            typed_content=typed_content,
+            available_models=available_models,
+        )
+
+        return self._create_completion_items(completion_data)
 
     def _get_orm_context(self, document_uri: str, line: int, character: int) -> Any | None:
         """Get ORM context from document cache."""
         if not self.document_cache:
             return None
 
-        try:
-            return self.document_cache.get_orm_context_at_position(document_uri, line, character)
-        except Exception as e:
-            logger.error("Error getting ORM context: %s", e)
-            return None
+        return self.document_cache.get_orm_context_at_position(document_uri, line, character)
 
     def _extract_current_argument(self, document_source: str, line: int, character: int) -> str:
         """Extract the current argument at cursor position."""
-        try:
-            lines = document_source.split("\n")
-            if line >= len(lines):
-                return ""
-
-            current_line = lines[line]
-            cursor_col = min(character, len(current_line))
-
-            # Look backwards to find the start of the current argument
-            start_pos = cursor_col
-            while start_pos > 0 and (
-                current_line[start_pos - 1].isalnum() or current_line[start_pos - 1] == "_"
-            ):
-                start_pos -= 1
-
-            return current_line[start_pos:cursor_col]
-
-        except Exception as e:
-            logger.error("Error extracting current argument: %s", e)
+        lines = document_source.split("\n")
+        if line >= len(lines):
             return ""
+
+        current_line = lines[line]
+        cursor_col = min(character, len(current_line))
+
+        # Look backwards to find the start of the current argument
+        start_pos = cursor_col
+        while start_pos > 0 and (
+            current_line[start_pos - 1].isalnum() or current_line[start_pos - 1] == "_"
+        ):
+            start_pos -= 1
+
+        return current_line[start_pos:cursor_col]
 
     def _create_completion_items(self, completion_data: dict[str, Any]) -> list[CompletionItem]:
         """Create LSP CompletionItem objects from completion data."""

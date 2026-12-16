@@ -108,11 +108,6 @@ ignore = [
 "tests/**" = ["E402", "S", "T20", "BLE001", "PLW", "PERF", "RUF001"]
 "scripts/**" = ["T20"]               # command-line scripts report with print()
 "src/django_lsp/generator/**" = ["T20"]  # catalog generators are command-line scripts
-# Debt: catch-alls around this package's own parsing logic hide bugs as empty results.
-# Collapse them into one boundary at the LSP handler, then remove these entries.
-"src/django_lsp/orm/parso_parser.py" = ["BLE001"]
-"src/django_lsp/orm/completion.py" = ["BLE001"]
-"src/django_lsp/orm/operation_provider.py" = ["BLE001"]
 
 [tool.ty.src]
 # Package code only: tests lean on Django's dynamic attributes, which ty can't see.

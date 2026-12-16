@@ -81,7 +81,7 @@ The server uses `difflib.SequenceMatcher` to find settings similar to unknown ke
 
 ## 📏 Standards & Rules
 1. **Imports**: Always at the top of the file. No local imports unless strictly necessary to avoid circularity.
-2. **Linting**: `just fmt`, then `just check`. The `[tool.ruff.lint]` block is dj-presto's shared rule set: change it there and here together. An intended hit gets `# noqa: CODE - <why>`. `except Exception` is only for calls into Django or the user's project (`django.setup()`, model and manager introspection); the per-file BLE001 ignores in `pyproject.toml` are debt to remove, not a pattern to copy.
+2. **Linting**: `just fmt`, then `just check`. The `[tool.ruff.lint]` block is dj-presto's shared rule set: change it there and here together. An intended hit gets `# noqa: CODE - <why>`. `except Exception` is only for calls into Django or the user's project (`django.setup()`, model and manager introspection), and for the ORM entry points in `server.py` (`_orm_completions`, `_orm_hover`, `_refresh_orm_analysis`), which log the traceback with `logger.exception`. Code beneath those boundaries lets exceptions propagate: a catch-all there turns a bug into a silent empty result.
 3. **No AI "Thinking"**: Remove comments like "New case:", "Step 1:", or any conversational meta-commentary before finishing a task.
 4. **Documentation**: Keep the catalog and the hover text in sync. If you change setting metadata, you must rebuild the catalog.
 

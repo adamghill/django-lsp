@@ -62,7 +62,7 @@ def test_orm_completion_with_real_django():
         # Analyze the document first to populate cache
         parser = get_parser()
         with patch("django_lsp.server.parso_parser", parser):
-            _analyze_orm(uri)
+            _analyze_orm(uri, mock_doc)
 
             # Request completions at the end of the filter(
             params = types.CompletionParams(
