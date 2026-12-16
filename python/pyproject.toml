@@ -1,5 +1,5 @@
 [project]
-name = "django-lsp"
+name = "dj-lsp"
 version = "0.1.0"
 description = "Language Server Protocol implementation for Django settings.py files"
 readme = "README.md"

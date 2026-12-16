@@ -12,6 +12,15 @@ Rich, context-aware autocomplete for Django `settings.py` files powered by a **L
 - **ORM support** — Powered by parso for fast, resilient parsing without executing your code.
 - **Editor-agnostic** — compatible with any LSP-ready editor (Neovim, VS Code, etc.).
 
+## Install
+
+```bash
+pip install dj-lsp          # settings features
+pip install "dj-lsp[orm]"   # plus ORM completions and hover (needs Django)
+```
+
+The command and the import name stay `django-lsp` / `django_lsp`.
+
 ## Requirements
 
 - NodeJS
