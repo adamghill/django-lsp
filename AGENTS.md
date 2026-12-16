@@ -56,6 +56,11 @@ Test through the real server before opening VS Code. `tests/e2e/` starts `python
 
 The unit tests in `tests/lsp/` call handlers directly with a mocked workspace; use them for logic that is awkward to reach over the protocol. Reserve the VS Code Extension Development Host (F5 in `vscode/`) for checking the extension itself: interpreter discovery, `DJANGO_SETTINGS_MODULE` detection, packaging.
 
+### Releasing
+1. Set the same version in `python/pyproject.toml` and `vscode/package.json` (the only places it lives).
+2. `just check` and `just matrix`, then commit.
+3. Push a `vX.Y.Z` tag. `.github/workflows/release.yml` checks the tag against both versions, publishes the wheel and sdist to PyPI (trusted publishing, `pypi` environment), publishes the extension to the VS Code Marketplace when the `VSCE_PAT` secret is set, and creates a GitHub release with the wheel, sdist and `.vsix`.
+
 ## 🔍 Dependency & Vendoring Clarity
 This repo has two distinct Python contexts that often confuse agents:
 - `python/` is the source package and uses `uv` with `pyproject.toml` for dependencies.
