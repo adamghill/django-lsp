@@ -14,6 +14,10 @@ sync:
 test *ARGS:
     {{ py }} .venv/bin/python -m pytest {{ ARGS }}
 
+# The CI matrix (python x django) locally, via nox + uv. e.g. `just matrix -s tests-3.13`
+matrix *ARGS="-s tests":
+    {{ py }} uvx nox {{ ARGS }}
+
 # Lint Python
 lint:
     {{ py }} .venv/bin/ruff check src tests scripts

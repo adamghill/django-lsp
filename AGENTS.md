@@ -45,6 +45,7 @@ Commands run from the repository root. Python recipes run inside `python/`; runn
 just sync              # uv sync, npm install in vscode/, prek hooks
 just check             # lint + type + test: the "am I done?" command, run before you commit
 just test [ARGS]       # pytest, e.g. `just test tests/lsp -k hover`
+just matrix            # the CI matrix: Python 3.11-3.14 x Django 5.2/6.0/6.1 (python/noxfile.py)
 just fmt               # ruff format + fix
 just catalog           # regenerate the JSON catalogs from docs_cache
 just catalog-download  # download the Django docs again, then regenerate

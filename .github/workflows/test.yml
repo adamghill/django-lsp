@@ -1,0 +1,91 @@
+name: test
+
+# Draft PRs don't run CI: steps are verified locally while in draft, and the full matrix runs
+# once a PR is marked ready for review (and on every later push), then again on main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+defaults:
+  run:
+    working-directory: python
+
+jobs:
+  test:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same pairs as python/noxfile.py
+        python: ["3.11", "3.12", "3.13", "3.14"]
+        django: ["django>=5.2,<6.0", "django>=6.0,<6.1", "django>=6.1,<7.0"]
+        exclude:
+          - { python: "3.11", django: "django>=6.0,<6.1" }
+          - { python: "3.11", django: "django>=6.1,<7.0" }
+          - { python: "3.12", django: "django>=6.1,<7.0" }
+          - { python: "3.14", django: "django>=5.2,<6.0" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install package + Django
+        run: |
+          uv venv
+          uv pip install -e . --group dev "${{ matrix.django }}"
+      - name: Run tests
+        # A hung test dumps every thread's traceback after 3 minutes instead of a silent timeout
+        run: .venv/bin/python -m pytest -v -o faulthandler_timeout=180
+        env:
+          PYTHONUNBUFFERED: "1"
+
+  lint:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install dev tools
+        run: uv sync --group dev
+      - name: Lint Python
+        run: |
+          .venv/bin/ruff check src tests scripts
+          .venv/bin/ruff format --check src tests scripts
+      - name: Type-check
+        run: .venv/bin/ty check
+
+  build:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Install the wheel and start the server
+        run: |
+          uv venv /tmp/wheel-check
+          uv pip install --python /tmp/wheel-check dist/*.whl
+          /tmp/wheel-check/bin/python -c "import django_lsp.server, django_lsp.catalog; assert django_lsp.server.catalog.get('DEBUG')"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: vscode/package-lock.json
+      - name: Build the VS Code extension
+        working-directory: vscode
+        run: |
+          npm ci
+          npm install -g @vscode/vsce@3
+          npm run compile
+          npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: |
+            python/dist/
+            vscode/*.vsix
