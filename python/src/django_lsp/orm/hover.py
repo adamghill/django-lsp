@@ -92,14 +92,10 @@ class ORMHoverFeature:
                 ),
             )
 
-        # 2. Check if it's a field
-        base_field_name = field_name
-        lookup_name = None
-        if "__" in field_name:
-            base_field_name, lookup_name = field_name.split("__", 1)
-
-        if base_field_name in model_info.fields:
-            field_analysis = model_info.fields[base_field_name]
+        # 2. Check if it's a field path, e.g. name__, author__name or name__icontains
+        resolved = self._resolve_field_path(model_info, field_name)
+        if resolved:
+            field_path, field_analysis, lookup_name = resolved
             field_dict = (
                 field_analysis.to_dict()
                 if hasattr(field_analysis, "to_dict")
@@ -108,14 +104,11 @@ class ORMHoverFeature:
 
             if lookup_name:
                 documentation = self.doc_generator.generate_field_lookup_documentation(
-                    field_dict,
-                    base_field_name,
-                    lookup_name,
-                    orm_context.model_name,
+                    field_dict, field_path, lookup_name, orm_context.model_name
                 )
             else:
                 documentation = self.doc_generator.generate_field_documentation(
-                    field_dict, base_field_name
+                    field_dict, field_path
                 )
 
             return types.Hover(contents=documentation, range=word_range)
@@ -131,6 +124,39 @@ class ORMHoverFeature:
         if field_name in self.doc_generator._meta_options:
             documentation = self.doc_generator.generate_meta_option_documentation(field_name)
             return types.Hover(contents=documentation, range=word_range)
+
+        return None
+
+    def _resolve_field_path(self, model_info: Any, path: str) -> tuple[str, Any, str | None] | None:
+        """Resolve a lookup path the way Django does, following relations.
+
+        Returns the path to the last field (``author__name``), that field's analysis, and the
+        lookup after it (``icontains``) or None. A trailing ``__`` is ignored, so ``name__``
+        resolves to the ``name`` field. Returns None when the path doesn't start with a field.
+        """
+        parts = [part for part in path.split("__") if part]
+        current_model = model_info
+        available_models = None
+
+        for index, part in enumerate(parts):
+            if part not in current_model.fields:
+                return None
+
+            field_analysis = current_model.fields[part]
+            field_path = "__".join(parts[: index + 1])
+            rest = parts[index + 1 :]
+            if not rest:
+                return field_path, field_analysis, None
+
+            if field_analysis.related_model:
+                if available_models is None:
+                    available_models = self.model_loader.load_models() or {}
+                related_model = available_models.get(field_analysis.related_model)
+                if related_model and rest[0] in related_model.fields:
+                    current_model = related_model
+                    continue
+
+            return field_path, field_analysis, "__".join(rest)
 
         return None
 
