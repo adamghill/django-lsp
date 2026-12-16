@@ -1,5 +1,5 @@
 {
-  "name": "django-lsp",
+  "name": "dj-lsp",
   "displayName": "Django ✨",
   "description": "Smart autocomplete for Django applications.",
   "version": "0.1.0",
@@ -31,27 +31,27 @@
     "configuration": {
       "title": "Django ✨",
       "properties": {
-        "django-lsp.pythonPath": {
+        "dj-lsp.pythonPath": {
           "type": "string",
           "default": "",
           "description": "Path to Python interpreter. Leave empty to auto-detect."
         },
-        "django-lsp.djangoSettingsModule": {
+        "dj-lsp.djangoSettingsModule": {
           "type": "string",
           "default": "",
           "description": "Value for DJANGO_SETTINGS_MODULE to enable ORM introspection."
         },
-        "django-lsp.djangoVersion": {
+        "dj-lsp.djangoVersion": {
           "type": "string",
           "default": "stable",
           "description": "Django version for documentation links (e.g. '5.0', '4.2', or 'stable')."
         },
-        "django-lsp.includeDeprecated": {
+        "dj-lsp.includeDeprecated": {
           "type": "boolean",
           "default": false,
           "description": "Show deprecated Django settings in completions."
         },
-        "django-lsp.ignoreUnknownSettings": {
+        "dj-lsp.ignoreUnknownSettings": {
           "type": "boolean",
           "default": true,
           "description": "Ignore unknown Django settings."

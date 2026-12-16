@@ -26,11 +26,11 @@ from dj_lsp.orm.document_cache import ORMOperation
 from dj_lsp.orm.feature_detection import DJANGO_AVAILABLE
 
 # Set up logging - messages go to stderr which VS Code captures
-logging.basicConfig(level=logging.DEBUG, format="[django-lsp] %(message)s")
+logging.basicConfig(level=logging.DEBUG, format="[dj-lsp] %(message)s")
 logger = logging.getLogger(__name__)
 
 # Create the language server
-server = LanguageServer("django-lsp", "v0.1.0")
+server = LanguageServer("dj-lsp", "v0.1.0")
 
 # Load the settings catalog
 catalog = SettingsCatalog()
@@ -106,7 +106,7 @@ def _fetch_configuration(revalidate: bool = False) -> None:
             logger.exception("Error in _on_config: %s", e)
 
     server.workspace_configuration(
-        types.ConfigurationParams(items=[types.ConfigurationItem(section="django-lsp")]),
+        types.ConfigurationParams(items=[types.ConfigurationItem(section="dj-lsp")]),
         callback=_on_config,
     )
     logger.debug("workspace_configuration request sent")
@@ -642,7 +642,7 @@ def _validate_document(uri: str) -> None:
                         ),
                         message=f"'{setting_name}' is deprecated",
                         severity=types.DiagnosticSeverity.Warning,
-                        source="django-lsp",
+                        source="dj-lsp",
                         tags=[types.DiagnosticTag.Deprecated],
                     )
                 )
@@ -662,7 +662,7 @@ def _validate_document(uri: str) -> None:
                     ),
                     message=message,
                     severity=types.DiagnosticSeverity.Warning,
-                    source="django-lsp",
+                    source="dj-lsp",
                 )
             )
 

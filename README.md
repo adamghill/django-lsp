@@ -1,4 +1,4 @@
-# django-lsp
+# dj-lsp
 
 Rich, context-aware autocomplete for Django powered by a **Language Server Protocol (LSP)** server for editor-agnostic support.
 

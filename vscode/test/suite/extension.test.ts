@@ -14,6 +14,6 @@ suite('Extension Test Suite', () => {
     });
 
     test('Django Language Server extension should be present', () => {
-        assert.ok(vscode.extensions.getExtension('adamghill.django-lsp'));
+        assert.ok(vscode.extensions.getExtension('adamghill.dj-lsp'));
     });
 });

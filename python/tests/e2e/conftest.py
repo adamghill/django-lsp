@@ -13,7 +13,7 @@ TESTS_DIR = Path(__file__).parent.parent
 MOCK_PROJECT = TESTS_DIR / "mock_project"
 SRC_DIR = TESTS_DIR.parent / "src"
 
-# What the editor answers when the server asks for the "django-lsp" configuration section.
+# What the editor answers when the server asks for the "dj-lsp" configuration section.
 CLIENT_SETTINGS = {"ignoreUnknownSettings": False, "djangoVersion": "stable"}
 
 
@@ -28,7 +28,7 @@ CLIENT_SETTINGS = {"ignoreUnknownSettings": False, "djangoVersion": "stable"}
     ),
 )
 async def client(lsp_client: LanguageClient):
-    lsp_client.set_configuration(CLIENT_SETTINGS, section="django-lsp")
+    lsp_client.set_configuration(CLIENT_SETTINGS, section="dj-lsp")
 
     await lsp_client.initialize_session(
         types.InitializeParams(

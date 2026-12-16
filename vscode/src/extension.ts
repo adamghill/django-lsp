@@ -2,7 +2,7 @@
  * extension.ts
  *
  * Entry point for the VS Code extension. This extension starts the
- * django-lsp Python server and connects to it via LSP.
+ * dj-lsp Python server and connects to it via LSP.
  *
  * Responsibilities:
  *   - Find Python interpreter
@@ -39,7 +39,7 @@ export async function activate(context: vscode.ExtensionContext) {
   if (!pythonPath) {
     vscode.window.showErrorMessage(
       "Django Language Server: Could not find Python interpreter. " +
-      'Set "django-lsp.pythonPath" in your settings.'
+      'Set "dj-lsp.pythonPath" in your settings.'
     );
     return;
   }
@@ -129,13 +129,13 @@ export async function activate(context: vscode.ExtensionContext) {
       // Watch settings.py files
       fileEvents: vscode.workspace.createFileSystemWatcher("**/settings*.py"),
       // Notify server when configuration changes
-      configurationSection: "django-lsp",
+      configurationSection: "dj-lsp",
     },
   };
 
   // Create and start the language client
   client = new LanguageClient(
-    "django-lsp",
+    "dj-lsp",
     "Django Language Server",
     serverOptions,
     clientOptions
@@ -170,7 +170,7 @@ async function findPythonPath(): Promise<string | undefined> {
   };
 
   // 1. First priority: Check extension-specific setting
-  const extConfig = vscode.workspace.getConfiguration("django-lsp");
+  const extConfig = vscode.workspace.getConfiguration("dj-lsp");
   const configuredPath = extConfig.get<string>("pythonPath");
   if (configuredPath && configuredPath.trim() !== "" && isValidPython(configuredPath)) {
     console.log("Django Language Server: Using configured pythonPath");
@@ -220,7 +220,7 @@ type SettingsModuleInfo = {
 };
 
 function findSettingsModule(): SettingsModuleInfo | undefined {
-  const extConfig = vscode.workspace.getConfiguration("django-lsp");
+  const extConfig = vscode.workspace.getConfiguration("dj-lsp");
   const configured = extConfig.get<string>("djangoSettingsModule")?.trim();
   if (configured) {
     return { value: configured, source: "settings" };

@@ -1,4 +1,4 @@
-# django-lsp
+# dj-lsp
 
 Rich, context-aware autocomplete for Django `settings.py` files powered by a **Language Server Protocol (LSP)** server for editor-agnostic support.
 
@@ -19,7 +19,7 @@ pip install dj-lsp          # settings features
 pip install "dj-lsp[orm]"   # plus ORM completions and hover (needs Django)
 ```
 
-The module is `dj_lsp`; the command is `django-lsp`.
+The module is `dj_lsp` and the command is `dj-lsp`.
 
 ## Requirements
 
