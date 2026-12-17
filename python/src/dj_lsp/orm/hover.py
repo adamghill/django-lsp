@@ -1,5 +1,5 @@
 """
-ORM hover feature for Django LSP.
+ORM hover feature for dj-lsp.
 
 This module provides hover documentation for Django ORM operations,
 including field documentation and lookup information.

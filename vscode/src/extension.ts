@@ -49,9 +49,9 @@ export async function activate(context: vscode.ExtensionContext) {
   const vendorDir = path.join(context.extensionPath, "vendor");
 
   // For development: resolve path to top-level python/src
-  // context.extensionPath is .../django-lsp/vscode
-  // root is .../django-lsp
-  // pythonSrc is .../django-lsp/python/src
+  // context.extensionPath is .../dj-lsp/vscode
+  // root is .../dj-lsp
+  // pythonSrc is .../dj-lsp/python/src
   const rootDir = path.resolve(context.extensionPath, "..");
   const lspSrcDir = path.join(rootDir, "python", "src");
 

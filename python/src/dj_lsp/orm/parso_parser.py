@@ -1,5 +1,5 @@
 """
-Parso-based ORM parser for Django LSP.
+Parso-based ORM parser for dj-lsp.
 
 This module provides Python code parsing using Parso for detecting
 Django ORM operations and extracting context for completions/hover.

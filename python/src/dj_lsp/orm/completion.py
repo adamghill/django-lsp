@@ -1,5 +1,5 @@
 """
-ORM completion feature for Django LSP.
+ORM completion feature for dj-lsp.
 
 This module provides completions for Django ORM operations
 including filter(), exclude(), get(), annotate(), etc.

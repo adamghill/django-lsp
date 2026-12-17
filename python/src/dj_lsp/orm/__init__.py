@@ -1,5 +1,5 @@
 """
-ORM module for Django LSP.
+ORM module for dj-lsp.
 
 This module provides Language Server Protocol features for Django ORM operations,
 including completions and hover documentation for model fields and lookups.

@@ -6,7 +6,7 @@
   "publisher": "adamghill",
   "repository": {
     "type": "git",
-    "url": "https://github.com/adamghill/django-lsp.git"
+    "url": "https://github.com/adamghill/dj-lsp.git"
   },
   "private": true,
   "engines": {
