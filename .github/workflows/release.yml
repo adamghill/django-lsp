@@ -1,0 +1,52 @@
+name: release
+
+# Push a tag vX.Y.Z whose version matches python/pyproject.toml and vscode/package.json.
+# PyPI: trusted publishing; configure the "pypi" environment and this workflow as a trusted
+# publisher on PyPI. VS Code Marketplace: publishes only when the VSCE_PAT secret is set.
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: write
+    env:
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: vscode/package-lock.json
+      - name: Check the tag matches both versions
+        run: |
+          python_version=$(python3 -c "import tomllib; print(tomllib.load(open('python/pyproject.toml', 'rb'))['project']['version'])")
+          extension_version=$(node -p "require('./vscode/package.json').version")
+          test "v$python_version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != python v$python_version"; exit 1; }
+          test "v$extension_version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != extension v$extension_version"; exit 1; }
+      - name: Build sdist and wheel
+        working-directory: python
+        run: uv build
+      - name: Build the VS Code extension
+        working-directory: vscode
+        run: |
+          npm ci
+          npm install -g @vscode/vsce@3
+          npm run package
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist/
+      - name: Publish to the VS Code Marketplace
+        if: env.VSCE_PAT != ''
+        working-directory: vscode
+        run: vsce publish --packagePath *.vsix
+      - name: GitHub release
+        run: gh release create "$GITHUB_REF_NAME" python/dist/* vscode/*.vsix --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

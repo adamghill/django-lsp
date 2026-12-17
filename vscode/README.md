@@ -40,9 +40,10 @@ The extension activates for:
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `django-lsp.pythonPath` | Auto-detect | Path to Python interpreter |
-| `django-lsp.djangoVersion` | `"5.0"` | Target Django version for docs links |
-| `django-lsp.includeDeprecated` | `false` | Show deprecated settings |
+| `dj-lsp.pythonPath` | Auto-detect | Path to Python interpreter |
+| `dj-lsp.djangoSettingsModule` | `""` | Value for `DJANGO_SETTINGS_MODULE` to enable ORM introspection |
+| `dj-lsp.djangoVersion` | `"stable"` | Target Django version for docs links |
+| `dj-lsp.includeDeprecated` | `false` | Show deprecated settings |
 
 ## Credits
 

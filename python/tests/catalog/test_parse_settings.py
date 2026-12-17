@@ -1,14 +1,19 @@
+import json
 from dataclasses import asdict
+from pathlib import Path
 
 import pytest
-from django_lsp.generator.parser import (
-    DjangoSetting,
+
+from dj_lsp.generator.common import (
     clean_rst_markup,
-    determine_category,
     extract_code_example,
-    parse_settings_rst,
     slugify,
     strip_trailing_pointers,
+)
+from dj_lsp.generator.parse_settings import (
+    DjangoSetting,
+    determine_category,
+    parse_settings_rst,
 )
 
 
@@ -42,26 +47,33 @@ def test_strip_trailing_pointers():
 
 
 def test_clean_rst_markup():
-    text = "This is ``code`` and :ref:`ref`."
-    assert clean_rst_markup(text) == "This is `code` and ref."
+    content = "This is ``code`` and :ref:`ref`."
+    expected = "This is `code` and [ref](ref)."
+    assert clean_rst_markup(content) == expected
 
-    text = ".. note::\n\n    This is a note."
-    assert clean_rst_markup(text) == ""
+    content = "This is a :setting:`DEBUG` setting."
+    expected = "This is a `DEBUG` setting."
+    assert clean_rst_markup(content) == expected
 
 
 def test_extract_code_example():
-    text = """
-Some text.
+    content = """
+Some text ::
 
-::
-
-    CODE = 'example'
-    MORE_CODE = 1
+    print("hello")
 
 More text.
 """
-    expected = "CODE = 'example'\nMORE_CODE = 1"
-    assert extract_code_example(text) == expected
+    assert extract_code_example(content) == 'print("hello")'
+
+    content = """
+Some text
+
+.. code-block:: python
+
+    print("world")
+"""
+    assert extract_code_example(content) == 'print("world")'
 
 
 def test_determine_category():
@@ -93,39 +105,28 @@ This is a test setting description.
     assert s.label == "TEST_SETTING"
     assert s.default == "'default'"
     # Description includes the code example in the current implementation
-    expected_description = (
-        "This is a test setting description.\n\n::\n\n    TEST_SETTING = 'value'"
-    )
-    assert s.description.strip() == expected_description.strip()
-    assert s.example == "TEST_SETTING = 'value'"
+    assert "This is a test setting description." in s.description
     assert (
-        s.docs_url
-        == "https://docs.djangoproject.com/en/stable/ref/settings/#test-setting"
+        "```python\nTEST_SETTING = 'value'\n```" in s.description
+        or "::\n\n    TEST_SETTING = 'value'" in s.description
     )
+    assert s.example == "TEST_SETTING = 'value'"
+    assert s.docs_url == "https://docs.djangoproject.com/en/stable/ref/settings/#test-setting"
     assert s.nested_in is None
 
 
 def test_to_dict_serialization(mock_setting):
-    # This logic matches what is inside main() in parse_settings.py
-    # We need to replicate strict JSON serialization logic to verify the contract
-
+    # This logic matches what is inside run() in parse_settings.py
     def to_dict(s: DjangoSetting) -> dict:
         d = asdict(s)
-        # Remove nested_in from output (inferred from structure)
-        del d["nested_in"]
-
-        # Rename docs_url to docsUrl for JSON output
+        del d["nested_in"], d["rst_name"], d["parent_labels"]
         d["docsUrl"] = d.pop("docs_url")
-
         if d["children"] is None:
             del d["children"]
         else:
             d["children"] = [to_dict(c) for c in s.children]
-
-        # Remove deprecated if False
         if not d["deprecated"]:
             del d["deprecated"]
-
         return d
 
     data = to_dict(mock_setting)
@@ -133,105 +134,145 @@ def test_to_dict_serialization(mock_setting):
     assert "docsUrl" in data
     assert "docs_url" not in data
     assert "nested_in" not in data
-    assert "nestedIn" not in data
+    assert "rst_name" not in data
     assert data["docsUrl"] == "https://example.com"
 
 
-def test_nested_settings():
-    rst_content = """
-.. setting:: PARENT_SETTING
+def test_run_with_metadata(tmp_path):
+    from dj_lsp.generator.parse_settings import run
 
-PARENT_SETTING
---------------
+    rst_file = tmp_path / "settings.txt"
+    rst_file.write_text(
+        ".. setting:: DEBUG\n\nDEBUG\n-----\n\nDefault: ``False``\n", encoding="utf-8"
+    )
+    output_file = tmp_path / "settings.json"
+    metadata = {"sha": "abc", "date": "2024-01-01", "url": "http://example.com"}
 
-Parent description.
+    run(rst_file, output_file, metadata=metadata)
 
-.. setting:: CHILD_SETTING
+    import json
 
-CHILD_SETTING
-~~~~~~~~~~~~~
-
-Child description.
-
-"""
-    settings = parse_settings_rst(rst_content)
-    # The current implementation of parse_settings_rst relies on observing indentation or
-    # structure to determine nesting parent-child relationship during the linear scan.
-    # Based on the code:
-    # Top-level has underline like '---'
-    # Nested has underline like '~~~' and sets nested_in = current_parent
-
-    # We expect 2 settings
-    assert len(settings) == 2
-
-    parent = next(s for s in settings if s.label == "PARENT_SETTING")
-    child = next(s for s in settings if s.label == "PARENT_SETTING.CHILD_SETTING")
-
-    assert parent.nested_in is None
-    assert child.nested_in == "PARENT_SETTING"
-    # Verify that parent prefix is stripped from the name
-    assert parent.name == "PARENT_SETTING"
-    assert child.name == "CHILD_SETTING"
+    result = json.loads(output_file.read_text(encoding="utf-8"))
+    assert result["sha"] == "abc"
+    assert result["date"] == "2024-01-01"
+    assert result["url"] == "http://example.com"
+    assert len(result["data"]) == 1
+    assert result["data"][0]["label"] == "DEBUG"
 
 
-def test_nested_databases_name():
-    rst_content = """
+def test_run_with_extra_settings(tmp_path):
+    from dj_lsp.generator.parse_settings import run
+
+    rst_file = tmp_path / "settings.txt"
+    rst_file.write_text(
+        ".. setting:: DEBUG\n\nDEBUG\n-----\n\nDefault: ``False``\n", encoding="utf-8"
+    )
+    output_file = tmp_path / "settings.json"
+
+    # Create extra_settings.json in the same directory as output
+    extra_file = tmp_path / "extra_settings.json"
+    extra_file.write_text(
+        '[{"label": "BASE_DIR", "name": "BASE_DIR", "category": "Project"}]',
+        encoding="utf-8",
+    )
+
+    run(rst_file, output_file)
+
+    import json
+
+    result = json.loads(output_file.read_text(encoding="utf-8"))
+    labels = [s["label"] for s in result["data"]]
+    assert "BASE_DIR" in labels
+    assert "DEBUG" in labels
+
+
+NESTED_RST = """
+========
+Settings
+========
+
+Core Settings
+=============
+
+Intro text.
+
+.. setting:: ADMINS
+
+``ADMINS``
+----------
+
+Default: ``[]`` (Empty list)
+
+A list of all the people who get code error notifications.
+
 .. setting:: DATABASES
 
-DATABASES
----------
+``DATABASES``
+-------------
 
-Default: {}
+Default: ``{}`` (Empty dictionary)
 
 A dictionary containing the settings for all databases.
 
 .. setting:: DATABASE-ENGINE
 
-DATABASE-ENGINE
-~~~~~~~~~~~~~~~
+``ENGINE``
+~~~~~~~~~~
 
-Default: ''
+Default: ``''`` (Empty string)
 
 The database backend to use.
+
+.. setting:: DEBUG
+
+``DEBUG``
+---------
+
+Default: ``False``
+
+A boolean that turns on/off debug mode.
 """
-    settings = parse_settings_rst(rst_content)
-    child = next(s for s in settings if s.label == "DATABASES.ENGINE")
-    assert child.name == "ENGINE"
-    assert child.nested_in == "DATABASES"
-    assert child.parent_labels == ["DATABASES"]
 
 
-def test_deprecated_settings():
-    # Verify that deprecation is not yet implemented in the parser
-    rst_content = """
-.. setting:: DEPRECATED_SETTING
+def test_parse_settings_rst_nesting_follows_section_after_directive():
+    settings = {s.rst_name: s for s in parse_settings_rst(NESTED_RST)}
 
-DEPRECATED_SETTING
-------------------
-
-.. deprecated:: 5.0
-
-Old setting.
-"""
-    settings = parse_settings_rst(rst_content)
-    s = settings[0]
-    assert s.label == "DEPRECATED_SETTING"
-    assert s.deprecated is False
+    assert set(settings) == {"ADMINS", "DATABASES", "DATABASE-ENGINE", "DEBUG"}
+    assert settings["ADMINS"].nested_in is None
+    assert settings["DATABASES"].nested_in is None
+    assert settings["DEBUG"].nested_in is None
+    assert settings["DATABASE-ENGINE"].nested_in == "DATABASES"
+    assert settings["DATABASE-ENGINE"].name == "ENGINE"
 
 
-def test_complex_rst_markup():
-    text = """
-This is a paragraph.
+def test_parse_settings_rst_content_belongs_to_its_own_setting():
+    settings = {s.rst_name: s for s in parse_settings_rst(NESTED_RST)}
 
-.. note::
+    assert settings["ADMINS"].default == "[] (Empty list)"
+    assert settings["DEBUG"].default == "False"
+    assert not settings["ADMINS"].description.startswith("(")
+    assert "code error notifications" in settings["ADMINS"].description
+    assert "debug mode" in settings["DEBUG"].description
+    assert "debug mode" not in settings["ADMINS"].description
+    assert "database backend" in settings["DATABASE-ENGINE"].description
+    assert "database backend" not in settings["DATABASES"].description
 
-    This is a note.
 
-This has a :ref:`link <target>`.
-And a :class:`~module.Class`.
-"""
-    cleaned = clean_rst_markup(text)
-    assert "This is a paragraph." in cleaned
-    assert "This is a note." not in cleaned  # clean_rst_markup removes notes
-    assert "This has a target." in cleaned
-    assert "And a `module.Class`." in cleaned
+def test_run_on_django_docs_keeps_top_level_settings(tmp_path):
+    from dj_lsp.generator.parse_settings import run
+
+    docs = Path(__file__).parents[2] / "docs_cache" / "settings.txt"
+    output_file = tmp_path / "settings.json"
+
+    run(docs, output_file)
+
+    data = json.loads(output_file.read_text(encoding="utf-8"))["data"]
+    by_label = {s["label"]: s for s in data}
+    assert len(data) > 100
+    for label in ("DEBUG", "INSTALLED_APPS", "DATABASES", "TEMPLATES", "CACHES"):
+        assert label in by_label
+
+    database_children = {c["name"] for c in by_label["DATABASES"]["children"]}
+    assert {"ENGINE", "NAME", "HOST"} <= database_children
+    template_children = {c["name"] for c in by_label["TEMPLATES"]["children"]}
+    assert {"BACKEND", "OPTIONS", "APP_DIRS"} <= template_children

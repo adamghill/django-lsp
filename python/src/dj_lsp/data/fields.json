@@ -1,0 +1,640 @@
+{
+  "sha": "7c54fee7760b1c61fd7f9cb7cc6a2965f4236137",
+  "date": "2026-02-09T12:12:16.549941+00:00",
+  "url": "https://raw.githubusercontent.com/django/django/7c54fee7760b1c61fd7f9cb7cc6a2965f4236137/docs/ref/models/fields.txt",
+  "data": {
+    "fields": [
+      {
+        "name": "AutoField",
+        "description": "An `IntegerField` that automatically increments according to available\nIDs. You usually won't need to use this directly; a primary key field will\nautomatically be added to your model if you don't specify otherwise. See\n[automatic-primary-key-fields](automatic-primary-key-fields).",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#autofield",
+        "arguments": []
+      },
+      {
+        "name": "BigAutoField",
+        "description": "A 64-bit integer, much like an `AutoField` except that it is\nguaranteed to fit numbers from `1` to `9223372036854775807`.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#bigautofield",
+        "arguments": []
+      },
+      {
+        "name": "BigIntegerField",
+        "description": "A 64-bit integer, much like an `IntegerField` except that it is\nguaranteed to fit numbers from `-9223372036854775808` to\n`9223372036854775807`. The default form widget for this field is a\n`NumberInput`.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#bigintegerfield",
+        "arguments": []
+      },
+      {
+        "name": "BinaryField",
+        "description": "A field to store raw binary data. It can be assigned `bytes`,\n`bytearray`, or `memoryview`.\n\nBy default, `BinaryField` sets `editable` to `False`, in which\ncase it can't be included in a `ModelForm`.\n\nOptional. The maximum length (in bytes) of the field. The maximum length is\nenforced in Django's validation using\n`MaxLengthValidator`.\n\n**ADMONITION:** Although you might think about storing files in the database, consider that\nit is bad design in 99% of the cases. This field is not a replacement for\nproper [static files](/howto/static-files/index) handling.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#binaryfield",
+        "arguments": [
+          {
+            "name": "max_length",
+            "description": "Optional. The maximum length (in bytes) of the field. The maximum length is\nenforced in Django's validation using\n`MaxLengthValidator`.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "BooleanField",
+        "description": "A true/false field.\n\nThe default form widget for this field is `CheckboxInput`,\nor `NullBooleanSelect` if `null=True`.\n\nThe default value of `BooleanField` is `None` when `Field.default`\nisn't defined.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#booleanfield",
+        "arguments": []
+      },
+      {
+        "name": "CompositePrimaryKey",
+        "description": "A virtual field used for defining a composite primary key.\n\nThis field must be defined as the model's `pk` attribute. If present, Django\nwill create the underlying model table with a composite primary key.\n\nThe `*field_names` argument is a list of positional field names that compose\nthe primary key.\n\nSee [/topics/composite-primary-key](/topics/composite-primary-key) for more details.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#compositeprimarykey",
+        "arguments": []
+      },
+      {
+        "name": "CharField",
+        "description": "A string field, for small- to large-sized strings.\n\nFor large amounts of text, use `TextField`.\n\nThe default form widget for this field is a `TextInput`.\n\n`CharField` has the following extra arguments:\n\nThe maximum length (in characters) of the field. The `max_length`\nis enforced at the database level and in Django's validation using\n`MaxLengthValidator`. It's required for all\ndatabase backends included with Django except PostgreSQL and SQLite, which\nsupports unlimited `VARCHAR` columns.\n\n**NOTE:** If you are writing an application that must be portable to multiple\ndatabase backends, you should be aware that there are restrictions on\n`max_length` for some backends. Refer to the [database backend\nnotes </ref/databases>](database backend\nnotes </ref/databases>) for details.\n\nOptional. The database collation name of the field.\n\n**NOTE:** Collation names are not standardized. As such, this will not be\nportable across multiple database backends.\n\n**ADMONITION:** Oracle supports collations only when the `MAX_STRING_SIZE` database\ninitialization parameter is set to `EXTENDED`.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#charfield",
+        "arguments": [
+          {
+            "name": "max_length",
+            "description": "The maximum length (in characters) of the field. The `max_length`\nis enforced at the database level and in Django's validation using\n`MaxLengthValidator`. It's required for all\ndatabase backends included with Django except PostgreSQL and SQLite, which\nsupports unlimited `VARCHAR` columns.",
+            "default": ""
+          },
+          {
+            "name": "db_collation",
+            "description": "Optional. The database collation name of the field.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "DateField",
+        "description": "A date, represented in Python by a `datetime.date` instance. Has a few extra,\noptional arguments:\n\nAutomatically set the field to now every time the object is saved. Useful\nfor \"last-modified\" timestamps. Note that the current date is always\nused; it's not just a default value that you can override.\n\nThe field is only automatically updated when calling `Model.save()`. The field isn't updated when making updates\nto other fields in other ways such as `QuerySet.update()`, though you can specify a custom\nvalue for the field in an update like that.\n\nAutomatically set the field to now when the object is first created. Useful\nfor creation of timestamps. Note that the current date is always used;\nit's not just a default value that you can override. So even if you\nset a value for this field when creating the object, it will be ignored.\nIf you want to be able to modify this field, set the following instead of\n`auto_now_add=True`:\n\n- For `DateField`: `default=date.today` - from\n`datetime.date.today`\n\n\n- For `DateTimeField`: `default=timezone.now` - from\n`django.utils.timezone.now`\n\n\n\nThe default form widget for this field is a\n`DateInput`. The admin adds a JavaScript calendar,\nand a shortcut for \"Today\". Includes an additional `invalid_date` error\nmessage key.\n\nThe options `auto_now_add`, `auto_now`, and `default` are mutually\nexclusive. Any combination of these options will result in an error.\n\n**NOTE:** **NOTE:** **WARNING:** If you have a `datetime.datetime` instance, it's recommended to convert\nit to a `datetime.date` first. If you don't, `DateField` will\nlocalize the `datetime.datetime` to the [default timezone](default-current-time-zone) and convert it to a `datetime.date`\ninstance, removing its time component. This is true for both storage and\ncomparison.\n\n**WARNING:** On PostgreSQL and MySQL, arithmetic operations on a `DateField` with a\n`timedelta` return a `datetime` instead of a `date`.\nThis occurs because Python's `timedelta` is converted to SQL\n`INTERVAL`, and the SQL operation `date +/- interval` returns a\n`timestamp` on these databases.\n\nTo ensure a `date` result, use one of the following approaches. Either\nexplicitly cast the result to a date:\n\n\n```python\nimport datetime\nfrom django.db.models import DateField, F\nfrom django.db.models.functions import Cast\n\nqs = MyModel.objects.annotate(\n    previous_day=Cast(\n        F(\"date_field\") - datetime.timedelta(days=1),\n        output_field=DateField(),\n    )\n)\n```\n\nOr on PostgreSQL only, use integer arithmetic to represent days:\n\n\n```python\nfrom django.db.models import DateField, ExpressionWrapper, F\n\nqs = MyModel.objects.annotate(\n    previous_day=ExpressionWrapper(\n        F(\"date_field\") - 1,  # Subtract 1 day as integer\n        output_field=DateField(),\n    )\n)\n```",
+        "example": "import datetime\nfrom django.db.models import DateField, F\nfrom django.db.models.functions import Cast\n\nqs = MyModel.objects.annotate(\n    previous_day=Cast(\n        F(\"date_field\") - datetime.timedelta(days=1),\n        output_field=DateField(),\n    )\n)",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#datefield",
+        "arguments": [
+          {
+            "name": "auto_now",
+            "description": "Automatically set the field to now every time the object is saved. Useful\nfor \"last-modified\" timestamps. Note that the current date is always\nused; it's not just a default value that you can override.",
+            "default": ""
+          },
+          {
+            "name": "auto_now_add",
+            "description": "Automatically set the field to now when the object is first created. Useful\nfor creation of timestamps. Note that the current date is always used;\nit's not just a default value that you can override. So even if you\nset a value for this field when creating the object, it will be ignored.\nIf you want to be able to modify this field, set the following instead of\n`auto_now_add=True`:",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "DateTimeField",
+        "description": "A date and time, represented in Python by a `datetime.datetime` instance.\nTakes the same extra arguments as `DateField`.\n\nThe default form widget for this field is a single\n`DateTimeInput`. The admin uses two separate\n`TextInput` widgets with JavaScript shortcuts.\n\n**WARNING:** If you have a `datetime.date` instance, it's recommended to convert it to\na `datetime.datetime` first. If you don't, `DateTimeField` will\nuse midnight in the [default timezone](default-current-time-zone) for\nthe time component. This is true for both storage and comparison. To\ncompare the date portion of a `DateTimeField` with a\n`datetime.date` instance, use the `date` lookup.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#datetimefield",
+        "arguments": []
+      },
+      {
+        "name": "DecimalField",
+        "description": "A fixed-precision decimal number, represented in Python by a\n`Decimal` instance. It validates the input using\n`DecimalValidator`.\n\nHas the following arguments:\n\nThe maximum number of digits allowed in the number. Note that this number\nmust be greater than or equal to `decimal_places`. It's always required\non MySQL because this database doesn't support numeric fields with no\nprecision. It's also required for all database backends when\n`decimal_places` is provided.\n\nThe number of decimal places to store with the number. It's always required\non MySQL because this database doesn't support numeric fields with no\nprecision. It's also required for all database backends when\n`max_digits` is provided.\n\nFor example, to store numbers up to `999.99` with a resolution of 2 decimal\nplaces, you'd use:\n\n\n```python\nmodels.DecimalField(..., max_digits=5, decimal_places=2)\n```\n\nAnd to store numbers up to approximately one billion with a resolution of 10\ndecimal places:\n\n\n```python\nmodels.DecimalField(..., max_digits=19, decimal_places=10)\n```\n\nThe default form widget for this field is a `NumberInput`\nwhen `localize` is `False` or\n`TextInput` otherwise.\n\n**NOTE:** For more information about the differences between the\n`FloatField` and `DecimalField` classes, please\nsee [FloatField vs. DecimalField](floatfield_vs_decimalfield). You\nshould also be aware of [SQLite limitations](sqlite-decimal-handling)\nof decimal fields.",
+        "example": "models.DecimalField(..., max_digits=5, decimal_places=2)",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#decimalfield",
+        "arguments": [
+          {
+            "name": "max_digits",
+            "description": "The maximum number of digits allowed in the number. Note that this number\nmust be greater than or equal to `decimal_places`. It's always required\non MySQL because this database doesn't support numeric fields with no\nprecision. It's also required for all database backends when\n`decimal_places` is provided.",
+            "default": ""
+          },
+          {
+            "name": "decimal_places",
+            "description": "The number of decimal places to store with the number. It's always required\non MySQL because this database doesn't support numeric fields with no\nprecision. It's also required for all database backends when\n`max_digits` is provided.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "DurationField",
+        "description": "A field for storing periods of time - modeled in Python by\n`timedelta`. When used on PostgreSQL, the data type\nused is an `interval` and on Oracle the data type is `INTERVAL DAY(9) TO\nSECOND(6)`. Otherwise a `bigint` of microseconds is used.\n\n**NOTE:** Arithmetic with `DurationField` works in most cases. However on all\ndatabases other than PostgreSQL, comparing the value of a `DurationField`\nto arithmetic on `DateTimeField` instances will not work as expected.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#durationfield",
+        "arguments": []
+      },
+      {
+        "name": "EmailField",
+        "description": "A `CharField` that checks that the value is a valid email address using\n`EmailValidator`.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#emailfield",
+        "arguments": []
+      },
+      {
+        "name": "FileField",
+        "description": "A file-upload field.\n\n**NOTE:** Has the following optional arguments:\n\nThis attribute provides a way of setting the upload directory and file\nname, and can be set in two ways. In both cases, the value is passed to the\n`Storage.save()` method.\n\nIf you specify a string value or a `Path`, it may contain\n`strftime` formatting, which will be replaced by the date/time\nof the file upload (so that uploaded files don't fill up the given\ndirectory). For example:\n\n\n```python\nclass MyModel(models.Model):\n    # file will be uploaded to MEDIA_ROOT/uploads\n    upload = models.FileField(upload_to=\"uploads/\")\n    # or...\n    # file will be saved to MEDIA_ROOT/uploads/2015/01/30\n    upload = models.FileField(upload_to=\"uploads/%Y/%m/%d/\")\n```\n\nIf you are using the default\n`FileSystemStorage`, the string value\nwill be appended to your `MEDIA_ROOT` path to form the location on\nthe local filesystem where uploaded files will be stored. If you are using\na different storage, check that storage's documentation to see how it\nhandles `upload_to`.\n\n`upload_to` may also be a callable, such as a function. This will be\ncalled to obtain the upload path, including the filename. This callable\nmust accept two arguments and return a Unix-style path (with forward\nslashes) to be passed along to the storage system. The two arguments are:\n\nArgument\n\nDescription\n\n`instance`\n\nAn instance of the model where the\n`FileField` is defined. More specifically,\nthis is the particular instance where the\ncurrent file is being attached.\n\nIn most cases, this object will not have been\nsaved to the database yet, so if it uses the\ndefault `AutoField`, it might not yet have a\nvalue for its primary key field.\n\n`filename`\n\nThe filename that was originally given to the\nfile. This may or may not be taken into account\nwhen determining the final destination path.\n\nFor example:\n\n\n```python\ndef user_directory_path(instance, filename):\n    # file will be uploaded to MEDIA_ROOT/user_<id>/<filename>\n    return \"user_{0}/{1}\".format(instance.user.id, filename)\n\n\nclass MyModel(models.Model):\n    upload = models.FileField(upload_to=user_directory_path)\n```\n\nA storage object, or a callable which returns a storage object. This\nhandles the storage and retrieval of your files. See [/topics/files](/topics/files)\nfor details on how to provide this object.\n\nThe default form widget for this field is a\n`ClearableFileInput`.\n\nUsing a `FileField` or an `ImageField` (see below) in a model\ntakes a few steps:\n\n- In your settings file, you'll need to define `MEDIA_ROOT` as the\nfull path to a directory where you'd like Django to store uploaded files.\n(For performance, these files are not stored in the database.) Define\n`MEDIA_URL` as the base public URL of that directory. Make sure\nthat this directory is writable by the web server's user account.\n\n\n- Add the `FileField` or `ImageField` to your model, defining\nthe `upload_to` option to specify a subdirectory of\n`MEDIA_ROOT` to use for uploaded files.\n\n\n- All that will be stored in your database is a path to the file\n(relative to `MEDIA_ROOT`). You'll most likely want to use the\nconvenience `url` attribute\nprovided by Django. For example, if your `ImageField` is called\n`mug_shot`, you can get the absolute path to your image in a template with\n`{{ object.mug_shot.url }}`.\n\n\nFor example, say your `MEDIA_ROOT` is set to `'/home/media'`, and\n`upload_to` is set to `'photos/%Y/%m/%d'`. The\n`'%Y/%m/%d'` part of `upload_to` is `strftime`\nformatting; `'%Y'` is the four-digit year, `'%m'` is the two-digit month\nand `'%d'` is the two-digit day. If you upload a file on Jan. 15, 2007, it\nwill be saved in the directory `/home/media/photos/2007/01/15`.\n\nIf you wanted to retrieve the uploaded file's on-disk filename, or the file's\nsize, you could use the `name` and\n`size` attributes respectively; for more\ninformation on the available attributes and methods, see the\n`File` class reference and the [/topics/files](/topics/files)\ntopic guide.\n\n**NOTE:** The uploaded file's relative URL can be obtained using the\n`url` attribute. Internally,\nthis calls the `url` method of the\nunderlying `Storage` class.\n\nNote that whenever you deal with uploaded files, you should pay close attention\nto where you're uploading them and what type of files they are, to avoid\nsecurity holes. Validate all uploaded files so that you're sure the files are\nwhat you think they are. For example, if you blindly let somebody upload files,\nwithout validation, to a directory that's within your web server's document\nroot, then somebody could upload a CGI or PHP script and execute that script by\nvisiting its URL on your site. Don't allow that.\n\nAlso note that even an uploaded HTML file, since it can be executed by the\nbrowser (though not by the server), can pose security threats that are\nequivalent to XSS or CSRF attacks.\n\n`FileField` instances are created in your database as `varchar`\ncolumns with a default max length of 100 characters. As with other fields, you\ncan change the maximum length using the `max_length` argument.",
+        "example": "class MyModel(models.Model):\n    # file will be uploaded to MEDIA_ROOT/uploads\n    upload = models.FileField(upload_to=\"uploads/\")\n    # or...\n    # file will be saved to MEDIA_ROOT/uploads/2015/01/30\n    upload = models.FileField(upload_to=\"uploads/%Y/%m/%d/\")",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#filefield",
+        "arguments": [
+          {
+            "name": "upload_to",
+            "description": "This attribute provides a way of setting the upload directory and file\nname, and can be set in two ways. In both cases, the value is passed to the\n`Storage.save()` method.",
+            "default": ""
+          },
+          {
+            "name": "storage",
+            "description": "A storage object, or a callable which returns a storage object. This\nhandles the storage and retrieval of your files. See [/topics/files](/topics/files)\nfor details on how to provide this object.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "FieldFile",
+        "description": "When you access a `FileField` on a model, you are\ngiven an instance of `FieldFile` as a proxy for accessing the underlying\nfile.\n\nThe API of `FieldFile` mirrors that of `File`,\nwith one key difference: The object wrapped by the class is not necessarily a\nwrapper around Python's built-in file object. Instead, it is a wrapper around\nthe result of the\n`Storage.open()` method, which\nmay be a `File` object, or it may be a custom\nstorage's implementation of the `File` API.\n\nIn addition to the API inherited from `File` such as\n`read()` and `write()`, `FieldFile` includes several methods that\ncan be used to interact with the underlying file:\n\n**WARNING:** Two methods of this class, `save` and\n`delete`, default to saving the model object of the\nassociated `FieldFile` in the database.\n\nThe name of the file including the relative path from the root of the\n`Storage` of the associated\n`FileField`.\n\nA read-only property to access the file's local filesystem path by calling the\n`path` method of the underlying\n`Storage` class.\n\nThe result of the underlying `Storage.size()` method.\n\nA read-only property to access the file's relative URL by calling the\n`url` method of the underlying\n`Storage` class.\n\nOpens or reopens the file associated with this instance in the specified\n`mode`. Unlike the standard Python `open()` method, it doesn't return a\nfile descriptor.\n\nSince the underlying file is opened implicitly when accessing it, it may be\nunnecessary to call this method except to reset the pointer to the underlying\nfile or to change the `mode`.\n\nBehaves like the standard Python `file.close()` method and closes the file\nassociated with this instance.\n\nThis method takes a filename and file contents and passes them to the storage\nclass for the field, then associates the stored file with the model field.\nIf you want to manually associate file data with\n`FileField` instances on your model, the `save()`\nmethod is used to persist that file data.\n\nTakes two required arguments: `name` which is the name of the file, and\n`content` which is an object containing the file's contents. The\noptional `save` argument controls whether or not the model instance is\nsaved after the file associated with this field has been altered. Defaults to\n`True`.\n\nNote that the `content` argument should be an instance of\n`django.core.files.File`, not Python's built-in file object.\nYou can construct a `File` from an existing\nPython file object like this:\n\n\n```python\nfrom django.core.files import File\n\n# Open an existing file using Python's built-in open()\nf = open(\"/path/to/hello.world\")\nmyfile = File(f)\n```\n\nOr you can construct one from a Python string like this:\n\n\n```python\nfrom django.core.files.base import ContentFile\n\nmyfile = ContentFile(\"hello world\")\n```\n\nFor more information, see [/topics/files](/topics/files).\n\nDeletes the file associated with this instance and clears all attributes on\nthe field. Note: This method will close the file if it happens to be open when\n`delete()` is called.\n\nThe optional `save` argument controls whether or not the model instance is\nsaved after the file associated with this field has been deleted. Defaults to\n`True`.\n\nNote that when a model is deleted, related files are not deleted. If you need\nto cleanup orphaned files, you'll need to handle it yourself (for instance,\nwith a custom management command that can be run manually or scheduled to run\nperiodically via e.g. cron).",
+        "example": "from django.core.files import File\n\n# Open an existing file using Python's built-in open()\nf = open(\"/path/to/hello.world\")\nmyfile = File(f)",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#fieldfile",
+        "arguments": [
+          {
+            "name": "name",
+            "description": "The name of the file including the relative path from the root of the\n`Storage` of the associated\n`FileField`.",
+            "default": ""
+          },
+          {
+            "name": "path",
+            "description": "A read-only property to access the file's local filesystem path by calling the\n`path` method of the underlying\n`Storage` class.",
+            "default": ""
+          },
+          {
+            "name": "size",
+            "description": "The result of the underlying `Storage.size()` method.",
+            "default": ""
+          },
+          {
+            "name": "url",
+            "description": "A read-only property to access the file's relative URL by calling the\n`url` method of the underlying\n`Storage` class.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "FilePathField",
+        "description": "A `CharField` whose choices are limited to the filenames in a certain\ndirectory on the filesystem. Has some special arguments, of which the first is\nrequired:\n\nRequired. The absolute filesystem path to a directory from which this\n`FilePathField` should get its choices. Example: `\"/home/images\"`.\n\n`path` may also be a callable, such as a function to dynamically set the\npath at runtime. Example:\n\n\n```python\nimport os\nfrom django.conf import settings\nfrom django.db import models\n\n\ndef images_path():\n    return os.path.join(settings.LOCAL_FILE_DIR, \"images\")\n\n\nclass MyModel(models.Model):\n    file = models.FilePathField(path=images_path)\n```\n\nOptional. A regular expression, as a string, that `FilePathField`\nwill use to filter filenames. Note that the regex will be applied to the\nbase filename, not the full path. Example: `\"foo.*\\.txt$\"`, which will\nmatch a file called `foo23.txt` but not `bar.txt` or `foo23.png`.\n\nOptional. Either `True` or `False`. Default is `False`. Specifies\nwhether all subdirectories of `path` should be\nincluded\n\nOptional. Either `True` or `False`. Default is `True`. Specifies\nwhether files in the specified location should be included. Either this or\n`allow_folders` must be `True`.\n\nOptional. Either `True` or `False`. Default is `False`. Specifies\nwhether folders in the specified location should be included. Either this\nor `allow_files` must be `True`.\n\nThe one potential gotcha is that `match` applies to the\nbase filename, not the full path. So, this example:\n\n\n```python\nFilePathField(path=\"/home/images\", match=\"foo.*\", recursive=True)\n```\n\n...will match `/home/images/foo.png` but not `/home/images/foo/bar.png`\nbecause the `match` applies to the base filename\n(`foo.png` and `bar.png`).\n\n`FilePathField` instances are created in your database as `varchar`\ncolumns with a default max length of 100 characters. As with other fields, you\ncan change the maximum length using the `max_length` argument.",
+        "example": "import os\nfrom django.conf import settings\nfrom django.db import models\n\n\ndef images_path():\n    return os.path.join(settings.LOCAL_FILE_DIR, \"images\")\n\n\nclass MyModel(models.Model):\n    file = models.FilePathField(path=images_path)",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#filepathfield",
+        "arguments": [
+          {
+            "name": "path",
+            "description": "Required. The absolute filesystem path to a directory from which this\n`FilePathField` should get its choices. Example: `\"/home/images\"`.",
+            "default": ""
+          },
+          {
+            "name": "match",
+            "description": "Optional. A regular expression, as a string, that `FilePathField`\nwill use to filter filenames. Note that the regex will be applied to the\nbase filename, not the full path. Example: `\"foo.*\\.txt$\"`, which will\nmatch a file called `foo23.txt` but not `bar.txt` or `foo23.png`.",
+            "default": ""
+          },
+          {
+            "name": "recursive",
+            "description": "Optional. Either `True` or `False`. Default is `False`. Specifies\nwhether all subdirectories of `path` should be\nincluded",
+            "default": ""
+          },
+          {
+            "name": "allow_files",
+            "description": "Optional. Either `True` or `False`. Default is `True`. Specifies\nwhether files in the specified location should be included. Either this or\n`allow_folders` must be `True`.",
+            "default": ""
+          },
+          {
+            "name": "allow_folders",
+            "description": "Optional. Either `True` or `False`. Default is `False`. Specifies\nwhether folders in the specified location should be included. Either this\nor `allow_files` must be `True`.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "FloatField",
+        "description": "A floating-point number represented in Python by a `float` instance.\n\nThe default form widget for this field is a `NumberInput`\nwhen `localize` is `False` or\n`TextInput` otherwise.\n\n**ADMONITION:** The `FloatField` class is sometimes mixed up with the\n`DecimalField` class. Although they both represent real numbers,\nthey represent those numbers differently. `FloatField` uses Python's\n`float` type internally, while `DecimalField` uses Python's `Decimal`\ntype. For information on the difference between the two, see Python's\ndocumentation for the `decimal` module.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#floatfield",
+        "arguments": []
+      },
+      {
+        "name": "GeneratedField",
+        "description": "A field that is always computed based on other fields in the model. This field\nis managed and updated by the database itself. Uses the `GENERATED ALWAYS`\nSQL syntax.\n\nThere are two kinds of generated columns: stored and virtual. A stored\ngenerated column is computed when it is written (inserted or updated) and\noccupies storage as if it were a regular column. A virtual generated column\noccupies no storage and is computed when it is read. Thus, a virtual generated\ncolumn is similar to a view and a stored generated column is similar to a\nmaterialized view.\n\nAn `Expression` used by the database to automatically set the field\nvalue each time the model is changed.\n\nThe expressions should be deterministic and only reference fields within\nthe model (in the same database table). Generated fields cannot reference\nother generated fields. Database backends can impose further restrictions.\n\nA model field instance to define the field's data type.\n\nDetermines if the database column should occupy storage as if it were a\nreal column. If `False`, the column acts as a virtual column and does\nnot occupy database storage space.\n\nPostgreSQL < 18 only supports persisted columns. Oracle < 23ai/26ai (23.7)\nonly supports virtual columns.\n\n**ADMONITION:** There are many database-specific restrictions on generated fields that\nDjango doesn't validate and the database may raise an error e.g. PostgreSQL\nrequires functions and operators referenced in a generated column to be\nmarked as `IMMUTABLE`.\n\nYou should always check that `expression` is supported on your database.\nCheck out [MariaDB](https://mariadb.com/kb/en/generated-columns/#expression-support), [MySQL](https://dev.mysql.com/doc/refman/en/create-table-generated-columns.html), [Oracle](https://docs.oracle.com/en/database/oracle/oracle-database/21/sqlrf/CREATE-TABLE.html#GUID-F9CE0CC3-13AE-4744-A43C-EAC7A71AAAB6__BABIIGBD), [PostgreSQL](https://www.postgresql.org/docs/current/ddl-generated-columns.html), or [SQLite](https://www.sqlite.org/gencol.html#limitations)\ndocs.\n\n`null` has no effect on `GeneratedField` since whether the\ncolumn is nullable depends on the database and expression used.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#generatedfield",
+        "arguments": [
+          {
+            "name": "expression",
+            "description": "An `Expression` used by the database to automatically set the field\nvalue each time the model is changed.",
+            "default": ""
+          },
+          {
+            "name": "output_field",
+            "description": "A model field instance to define the field's data type.",
+            "default": ""
+          },
+          {
+            "name": "db_persist",
+            "description": "Determines if the database column should occupy storage as if it were a\nreal column. If `False`, the column acts as a virtual column and does\nnot occupy database storage space.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "GenericIPAddressField",
+        "description": "An IPv4 or IPv6 address, in string format (e.g. `192.0.2.30` or\n`2a02:42fe::4`). The default form widget for this field is a\n`TextInput`.\n\nThe IPv6 address normalization follows [RFC 4291](https://tools.ietf.org/html/rfc4291.html#section-2.2) section 2.2,\nincluding using the IPv4 format suggested in paragraph 3 of that section, like\n`::ffff:192.0.2.0`. For example, `2001:0::0:01` would be normalized to\n`2001::1`, and `::ffff:0a0a:0a0a` to `::ffff:10.10.10.10`. All characters\nare converted to lowercase.\n\nLimits valid inputs to the specified protocol.\nAccepted values are `'both'` (default), `'IPv4'`\nor `'IPv6'`. Matching is case insensitive.\n\nUnpacks IPv4 mapped addresses like `::ffff:192.0.2.1`.\nIf this option is enabled that address would be unpacked to\n`192.0.2.1`. Default is disabled. Can only be used\nwhen `protocol` is set to `'both'`.\n\nIf you allow for blank values, you have to allow for null values since blank\nvalues are stored as null.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#genericipaddressfield",
+        "arguments": [
+          {
+            "name": "protocol",
+            "description": "Limits valid inputs to the specified protocol.\nAccepted values are `'both'` (default), `'IPv4'`\nor `'IPv6'`. Matching is case insensitive.",
+            "default": ""
+          },
+          {
+            "name": "unpack_ipv4",
+            "description": "Unpacks IPv4 mapped addresses like `::ffff:192.0.2.1`.\nIf this option is enabled that address would be unpacked to\n`192.0.2.1`. Default is disabled. Can only be used\nwhen `protocol` is set to `'both'`.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "ImageField",
+        "description": "Inherits all attributes and methods from `FileField`, but also\nvalidates that the uploaded object is a valid image.\n\nIn addition to the special attributes that are available for\n`FileField`, an `ImageField` also has `height` and `width`\nattributes.\n\nTo facilitate querying on those attributes, `ImageField` has the\nfollowing optional arguments:\n\nName of a model field which is auto-populated with the height of the image\neach time an image object is set.\n\nName of a model field which is auto-populated with the width of the image\neach time an image object is set.\n\nRequires the :pypi:`pillow` library.\n\n`ImageField` instances are created in your database as `varchar`\ncolumns with a default max length of 100 characters. As with other fields, you\ncan change the maximum length using the `max_length` argument.\n\nThe default form widget for this field is a\n`ClearableFileInput`.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#imagefield",
+        "arguments": [
+          {
+            "name": "height_field",
+            "description": "Name of a model field which is auto-populated with the height of the image\neach time an image object is set.",
+            "default": ""
+          },
+          {
+            "name": "width_field",
+            "description": "Name of a model field which is auto-populated with the width of the image\neach time an image object is set.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "IntegerField",
+        "description": "An integer. Values are only allowed between certain (database-dependent)\npoints. Values from `-2147483648` to `2147483647` are compatible in all\ndatabases supported by Django.\n\nIt uses `MinValueValidator` and\n`MaxValueValidator` to validate the input based\non the values that the default database supports.\n\nThe default form widget for this field is a `NumberInput`\nwhen `localize` is `False` or\n`TextInput` otherwise.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#integerfield",
+        "arguments": []
+      },
+      {
+        "name": "JSONField",
+        "description": "A field for storing JSON encoded data. In Python the data is represented in its\nPython native format: dictionaries, lists, strings, numbers, booleans and\n`None`.\n\n`JSONField` is supported on MariaDB, MySQL, Oracle, PostgreSQL, and SQLite\n(with the [JSON1 extension enabled](sqlite-json1)).\n\nAn optional `json.JSONEncoder` subclass to serialize data types\nnot supported by the standard JSON serializer (e.g. `datetime.datetime`\nor `UUID`). For example, you can use the\n`DjangoJSONEncoder` class.\n\nDefaults to `json.JSONEncoder`.\n\nAn optional `json.JSONDecoder` subclass to deserialize the value\nretrieved from the database. The value will be in the format chosen by the\ncustom encoder (most often a string). Your deserialization may need to\naccount for the fact that you can't be certain of the input type. For\nexample, you run the risk of returning a `datetime` that was actually a\nstring that just happened to be in the same format chosen for\n`datetime`s.\n\nDefaults to `json.JSONDecoder`.\n\nTo query `JSONField` in the database, see [querying-jsonfield](querying-jsonfield).\n\n**ADMONITION:** If you give the field a `default`, ensure\nit's a callable such as the `dict` class or a function that\nreturns a fresh object each time. Incorrectly using a mutable object like\n`default={}` or `default=[]` creates a mutable default that is shared\nbetween all instances.\n\n**ADMONITION:** `Index` and `.Field.db_index` both create a\nB-tree index, which isn't particularly helpful when querying `JSONField`.\nOn PostgreSQL only, you can use\n`GinIndex` that is better suited.\n\n**ADMONITION:** PostgreSQL has two native JSON based data types: `json` and `jsonb`.\nThe main difference between them is how they are stored and how they can be\nqueried. PostgreSQL's `json` field is stored as the original string\nrepresentation of the JSON and must be decoded on the fly when queried\nbased on keys. The `jsonb` field is stored based on the actual structure\nof the JSON which allows indexing. The trade-off is a small additional cost\non writing to the `jsonb` field. `JSONField` uses `jsonb`.\n\n**ADMONITION:** Oracle Database does not support storing JSON scalar values. Only JSON\nobjects and arrays (represented in Python using `dict` and\n`list`) are supported.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#jsonfield",
+        "arguments": [
+          {
+            "name": "encoder",
+            "description": "An optional `json.JSONEncoder` subclass to serialize data types\nnot supported by the standard JSON serializer (e.g. `datetime.datetime`\nor `UUID`). For example, you can use the\n`DjangoJSONEncoder` class.",
+            "default": ""
+          },
+          {
+            "name": "decoder",
+            "description": "An optional `json.JSONDecoder` subclass to deserialize the value\nretrieved from the database. The value will be in the format chosen by the\ncustom encoder (most often a string). Your deserialization may need to\naccount for the fact that you can't be certain of the input type. For\nexample, you run the risk of returning a `datetime` that was actually a\nstring that just happened to be in the same format chosen for\n`datetime`s.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "PositiveBigIntegerField",
+        "description": "Like a `PositiveIntegerField`, but only allows values under a certain\n(database-dependent) point. Values from `0` to `9223372036854775807` are\ncompatible in all databases supported by Django.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#positivebigintegerfield",
+        "arguments": []
+      },
+      {
+        "name": "PositiveIntegerField",
+        "description": "Like an `IntegerField`, but must be either positive or zero (`0`).\nValues are only allowed under a certain (database-dependent) point. Values from\n`0` to `2147483647` are compatible in all databases supported by Django.\nThe value `0` is accepted for backward compatibility reasons.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#positiveintegerfield",
+        "arguments": []
+      },
+      {
+        "name": "PositiveSmallIntegerField",
+        "description": "Like a `PositiveIntegerField`, but only allows values under a certain\n(database-dependent) point. Values from `0` to `32767` are compatible in\nall databases supported by Django.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#positivesmallintegerfield",
+        "arguments": []
+      },
+      {
+        "name": "SlugField",
+        "description": "`Slug` is a newspaper term. A slug is a short label for something,\ncontaining only letters, numbers, underscores or hyphens. They're generally\nused in URLs.\n\nLike a CharField, you can specify `max_length` (read the note\nabout database portability and `max_length` in that section,\ntoo). If `max_length` is not specified, Django will use a\ndefault length of 50.\n\nImplies setting `Field.db_index` to `True`.\n\nIt is often useful to automatically prepopulate a SlugField based on the value\nof some other value. You can do this automatically in the admin using\n`prepopulated_fields`.\n\nIt uses `validate_slug` or\n`validate_unicode_slug` for validation.\n\nIf `True`, the field accepts Unicode letters in addition to ASCII\nletters. Defaults to `False`.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#slugfield",
+        "arguments": [
+          {
+            "name": "allow_unicode",
+            "description": "If `True`, the field accepts Unicode letters in addition to ASCII\nletters. Defaults to `False`.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "SmallAutoField",
+        "description": "Like an `AutoField`, but only allows values under a certain\n(database-dependent) limit. Values from `1` to `32767` are compatible in\nall databases supported by Django.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#smallautofield",
+        "arguments": []
+      },
+      {
+        "name": "SmallIntegerField",
+        "description": "Like an `IntegerField`, but only allows values under a certain\n(database-dependent) point. Values from `-32768` to `32767` are compatible\nin all databases supported by Django.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#smallintegerfield",
+        "arguments": []
+      },
+      {
+        "name": "TextField",
+        "description": "A large text field. The default form widget for this field is a\n`Textarea`.\n\nIf you specify a `max_length` attribute, it will be reflected in the\n`Textarea` widget of the auto-generated form field.\nHowever it is not enforced at the model or database level. Use a\n`CharField` for that.\n\nOptional. The database collation name of the field.\n\n**NOTE:** Collation names are not standardized. As such, this will not be\nportable across multiple database backends.\n\n**ADMONITION:** Oracle does not support collations for a `TextField`.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#textfield",
+        "arguments": [
+          {
+            "name": "db_collation",
+            "description": "Optional. The database collation name of the field.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "TimeField",
+        "description": "A time, represented in Python by a `datetime.time` instance. Accepts the same\nauto-population options as `DateField`.\n\nThe default form widget for this field is a `TimeInput`.\nThe admin adds some JavaScript shortcuts.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#timefield",
+        "arguments": []
+      },
+      {
+        "name": "URLField",
+        "description": "A `CharField` for a URL, validated by\n`URLValidator`.\n\nThe default form widget for this field is a `URLInput`.\n\nLike all `CharField` subclasses, `URLField` takes the optional\n`max_length` argument. If you don't specify\n`max_length`, a default of 200 is used.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#urlfield",
+        "arguments": []
+      },
+      {
+        "name": "UUIDField",
+        "description": "A field for storing universally unique identifiers. Uses Python's\n`UUID` class. When used on PostgreSQL and MariaDB, this\nstores in a `uuid` datatype, otherwise in a `char(32)`.\n\nUniversally unique identifiers are a good alternative to `AutoField` for\n`primary_key`. The database will not generate the UUID for you, so\nit is recommended to use `default`:\n\n\n```python\nimport uuid\nfrom django.db import models\n\n\nclass MyUUIDModel(models.Model):\n    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)\n    # other fields\n```\n\nNote that a callable (with the parentheses omitted) is passed to `default`,\nnot an instance of `UUID`.\n\n**ADMONITION:** Using `iexact`, `contains`, `icontains`,\n`startswith`, `istartswith`, `endswith`, or\n`iendswith` lookups on PostgreSQL don't work for values without\nhyphens, because PostgreSQL and MariaDB store them in a hyphenated uuid\ndatatype type.",
+        "example": "import uuid\nfrom django.db import models\n\n\nclass MyUUIDModel(models.Model):\n    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)\n    # other fields",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#uuidfield",
+        "arguments": []
+      },
+      {
+        "name": "ForeignKey",
+        "description": "A many-to-one relationship. Requires two positional arguments: the class to\nwhich the model is related and the `on_delete` option:\n\n\n```python\nfrom django.db import models\n\n\nclass Manufacturer(models.Model):\n    name = models.TextField()\n\n\nclass Car(models.Model):\n    manufacturer = models.ForeignKey(Manufacturer, on_delete=models.CASCADE)\n```\n\nThe first positional argument can be either a concrete model class or a\n[lazy reference](lazy-relationships) to a model class.\n[Recursive relationships](recursive-relationships), where a model has a\nrelationship with itself, are also supported.\n\nSee `ForeignKey.on_delete` for details on the second positional\nargument.\n\nA database index is automatically created on the `ForeignKey`. You can\ndisable this by setting `db_index` to `False`. You may want to\navoid the overhead of an index if you are creating a foreign key for\nconsistency rather than joins, or if you will be creating an alternative index\nlike a partial or multiple column index.",
+        "example": "from django.db import models\n\n\nclass Manufacturer(models.Model):\n    name = models.TextField()\n\n\nclass Car(models.Model):\n    manufacturer = models.ForeignKey(Manufacturer, on_delete=models.CASCADE)",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#foreignkey",
+        "arguments": [
+          {
+            "name": "on_delete",
+            "description": "When an object referenced by a `ForeignKey` is deleted, the\nreferring objects need updating. The `on_delete` argument specifies\nhow this is done, and whether Django or your database makes the updates.\nFor example, if you have a nullable `ForeignKey` and you want Django\nto set it to `None` when the referenced object is deleted:",
+            "default": ""
+          },
+          {
+            "name": "limit_choices_to",
+            "description": "Sets a limit to the available choices for this field when this field is\nrendered using a `ModelForm` or the admin (by default, all objects\nin the queryset are available to choose). Either a dictionary, a\n`Q` object, or a callable returning a\ndictionary or `Q` object can be used.",
+            "default": ""
+          },
+          {
+            "name": "related_name",
+            "description": "The name to use for the relation from the related object back to this one.\nIt's also the default value for `related_query_name` (the name to use\nfor the reverse filter name from the target model). See the [related\nobjects documentation <backwards-related-objects>](related\nobjects documentation <backwards-related-objects>) for a full explanation\nand example. Note that you must set this value when defining relations on\n[abstract models](abstract-base-classes); and when you do so\n[some special syntax](abstract-related-name) is available.",
+            "default": ""
+          },
+          {
+            "name": "related_query_name",
+            "description": "The name to use for the reverse filter name from the target model. It\ndefaults to the value of `related_name` or\n`default_related_name` if set, otherwise it\ndefaults to the name of the model:",
+            "default": ""
+          },
+          {
+            "name": "to_field",
+            "description": "The field on the related object that the relation is to. By default, Django\nuses the primary key of the related object. If you reference a different\nfield, that field must have `unique=True`.",
+            "default": ""
+          },
+          {
+            "name": "db_constraint",
+            "description": "Controls whether or not a constraint should be created in the database for\nthis foreign key. The default is `True`, and that's almost certainly what\nyou want; setting this to `False` can be very bad for data integrity.\nThat said, here are some scenarios where you might want to do this:",
+            "default": ""
+          },
+          {
+            "name": "swappable",
+            "description": "Controls the migration framework's reaction if this `ForeignKey`\nis pointing at a swappable model. If it is `True` - the default -\nthen if the `ForeignKey` is pointing at a model which matches\nthe current value of `settings.AUTH_USER_MODEL` (or another swappable\nmodel setting) the relationship will be stored in the migration using\na reference to the setting, not to the model directly.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "ManyToManyField",
+        "description": "A many-to-many relationship. Requires a positional argument: the class to\nwhich the model is related, which works exactly the same as it does for\n`ForeignKey`, including [recursive](recursive-relationships) and\n[lazy](lazy-relationships) relationships.\n\nRelated objects can be added, removed, or created with the field's\n`RelatedManager`.",
+        "example": "",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#manytomanyfield",
+        "arguments": [
+          {
+            "name": "related_name",
+            "description": "Same as `ForeignKey.related_name`.",
+            "default": ""
+          },
+          {
+            "name": "related_query_name",
+            "description": "Same as `ForeignKey.related_query_name`.",
+            "default": ""
+          },
+          {
+            "name": "limit_choices_to",
+            "description": "Same as `ForeignKey.limit_choices_to`.",
+            "default": ""
+          },
+          {
+            "name": "symmetrical",
+            "description": "Only used in the definition of ManyToManyFields on self. Consider the\nfollowing model:",
+            "default": ""
+          },
+          {
+            "name": "through",
+            "description": "Django will automatically generate a table to manage many-to-many\nrelationships. However, if you want to manually specify the intermediary\ntable, you can use the `through` option to specify\nthe Django model that represents the intermediate table that you want to\nuse.",
+            "default": ""
+          },
+          {
+            "name": "through_fields",
+            "description": "Only used when a custom intermediary model is specified. Django will\nnormally determine which fields of the intermediary model to use in order\nto establish a many-to-many relationship automatically. However,\nconsider the following models:",
+            "default": ""
+          },
+          {
+            "name": "db_table",
+            "description": "The name of the table to create for storing the many-to-many data. If this\nis not provided, Django will assume a default name based upon the names of:\nthe table for the model defining the relationship and the name of the field\nitself.",
+            "default": ""
+          },
+          {
+            "name": "db_constraint",
+            "description": "Controls whether or not constraints should be created in the database for\nthe foreign keys in the intermediary table. The default is `True`, and\nthat's almost certainly what you want; setting this to `False` can be\nvery bad for data integrity. That said, here are some scenarios where you\nmight want to do this:",
+            "default": ""
+          },
+          {
+            "name": "swappable",
+            "description": "Controls the migration framework's reaction if this\n`ManyToManyField` is pointing at a swappable model. If it is\n`True` - the default - then if the `ManyToManyField` is pointing\nat a model which matches the current value of `settings.AUTH_USER_MODEL`\n(or another swappable model setting) the relationship will be stored in the\nmigration using a reference to the setting, not to the model directly.",
+            "default": ""
+          }
+        ]
+      },
+      {
+        "name": "OneToOneField",
+        "description": "A one-to-one relationship. Conceptually, this is similar to a\n`ForeignKey` with `unique=True`, but the\n\"reverse\" side of the relation will directly return a single object.\n\nThis is most useful as the primary key of a model which \"extends\"\nanother model in some way; [multi-table-inheritance](multi-table-inheritance) is\nimplemented by adding an implicit one-to-one relation from the child\nmodel to the parent model, for example.\n\nOne positional argument is required: the class to which the model will be\nrelated. This works exactly the same as it does for `ForeignKey`,\nincluding all the options regarding [recursive](recursive-relationships)\nand [lazy](lazy-relationships) relationships.\n\nIf you do not specify the `related_name` argument for the\n`OneToOneField`, Django will use the lowercase name of the current model as\ndefault value.\n\nWith the following example:\n\n\n```python\nfrom django.conf import settings\nfrom django.db import models\n\n\nclass MySpecialUser(models.Model):\n    user = models.OneToOneField(\n        settings.AUTH_USER_MODEL,\n        on_delete=models.CASCADE,\n    )\n    supervisor = models.OneToOneField(\n        settings.AUTH_USER_MODEL,\n        on_delete=models.CASCADE,\n        related_name=\"supervisor_of\",\n    )\n```\n\nyour resulting `User` model will have the following attributes:\n\n\n```python\n>>> user = User.objects.get(pk=1)\n>>> hasattr(user, \"myspecialuser\")\nTrue\n>>> hasattr(user, \"supervisor_of\")\nTrue\n```\n\nA `RelatedObjectDoesNotExist` exception is raised when accessing the reverse\nrelationship if an entry in the related table doesn't exist. This is a subclass\nof the target model's `Model.DoesNotExist` exception and can be accessed as an\nattribute of the reverse accessor. For example, if a user doesn't have a\nsupervisor designated by `MySpecialUser`:\n\n\n```python\ntry:\n    user.supervisor_of\nexcept User.supervisor_of.RelatedObjectDoesNotExist:\n    pass\n```\n\nAdditionally, `OneToOneField` accepts all of the extra arguments\naccepted by `ForeignKey`, plus one extra argument:\n\nWhen `True` and used in a model which inherits from another\n`concrete model`, indicates that this field should be used as the\nlink back to the parent class, rather than the extra\n`OneToOneField` which would normally be implicitly created by\nsubclassing.\n\nSee [One-to-one relationships](/topics/db/examples/one_to_one) for usage\nexamples of `OneToOneField`.",
+        "example": "from django.conf import settings\nfrom django.db import models\n\n\nclass MySpecialUser(models.Model):\n    user = models.OneToOneField(\n        settings.AUTH_USER_MODEL,\n        on_delete=models.CASCADE,\n    )\n    supervisor = models.OneToOneField(\n        settings.AUTH_USER_MODEL,\n        on_delete=models.CASCADE,\n        related_name=\"supervisor_of\",\n    )",
+        "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/fields/#onetoonefield",
+        "arguments": [
+          {
+            "name": "parent_link",
+            "description": "When `True` and used in a model which inherits from another\n`concrete model`, indicates that this field should be used as the\nlink back to the parent class, rather than the extra\n`OneToOneField` which would normally be implicitly created by\nsubclassing.",
+            "default": ""
+          }
+        ]
+      }
+    ],
+    "common_options": [
+      {
+        "name": "null",
+        "description": "If `True`, Django will store empty values as `NULL` in the database.\nDefault is `False`.",
+        "default": ""
+      },
+      {
+        "name": "blank",
+        "description": "If `True`, the field is allowed to be blank. Default is `False`.",
+        "default": ""
+      },
+      {
+        "name": "choices",
+        "description": "A mapping or iterable in the format described below to use as choices for this\nfield. If choices are given, they're enforced by\n[model validation](validating-objects) and the default form widget will\nbe a select box with these choices instead of the standard text field.",
+        "default": ""
+      },
+      {
+        "name": "db_column",
+        "description": "The name of the database column to use for this field. If this isn't given,\nDjango will use the field's name.",
+        "default": ""
+      },
+      {
+        "name": "db_comment",
+        "description": "The comment on the database column to use for this field. It is useful for\ndocumenting fields for individuals with direct database access who may not be\nlooking at your Django code. For example:",
+        "default": ""
+      },
+      {
+        "name": "db_default",
+        "description": "The database-computed default value for this field. This can be a literal value\nor a database function, such as `Now`:",
+        "default": ""
+      },
+      {
+        "name": "db_index",
+        "description": "If `True`, a database index will be created for this field.",
+        "default": ""
+      },
+      {
+        "name": "db_tablespace",
+        "description": "The name of the [database tablespace](/topics/db/tablespaces) to use for\nthis field's index, if this field is indexed. The default is the project's\n`DEFAULT_INDEX_TABLESPACE` setting, if set, or the\n`db_tablespace` of the model, if any. If the backend doesn't\nsupport tablespaces for indexes, this option is ignored.",
+        "default": ""
+      },
+      {
+        "name": "default",
+        "description": "The default value for the field. This can be a value or a callable object. If\ncallable it will be called every time a new object is created.",
+        "default": ""
+      },
+      {
+        "name": "editable",
+        "description": "If `False`, the field will not be displayed in the admin or any other\n`ModelForm`. It will also be skipped during [model\nvalidation <validating-objects>](model\nvalidation <validating-objects>). Default is `True`.",
+        "default": ""
+      },
+      {
+        "name": "error_messages",
+        "description": "The `error_messages` argument lets you override the default messages that the\nfield will raise. Pass in a dictionary with keys matching the error messages\nyou want to override.",
+        "default": ""
+      },
+      {
+        "name": "help_text",
+        "description": "Extra \"help\" text to be displayed with the form widget. It's useful for\ndocumentation even if your field isn't used on a form.",
+        "default": ""
+      },
+      {
+        "name": "primary_key",
+        "description": "If `True`, this field is the primary key for the model.",
+        "default": ""
+      },
+      {
+        "name": "unique",
+        "description": "If `True`, this field must be unique throughout the table.",
+        "default": ""
+      },
+      {
+        "name": "unique_for_date",
+        "description": "Set this to the name of a `DateField` or `DateTimeField` to\nrequire that this field be unique for the value of the date field.",
+        "default": ""
+      },
+      {
+        "name": "unique_for_month",
+        "description": "Like `unique_for_date`, but requires the field to be unique with\nrespect to the month.",
+        "default": ""
+      },
+      {
+        "name": "unique_for_year",
+        "description": "Like `unique_for_date` and `unique_for_month`.",
+        "default": ""
+      },
+      {
+        "name": "verbose_name",
+        "description": "A human-readable name for the field. If the verbose name isn't given, Django\nwill automatically create it using the field's attribute name, converting\nunderscores to spaces. See [Verbose field names](verbose-field-names).",
+        "default": ""
+      },
+      {
+        "name": "validators",
+        "description": "A list of validators to run for this field. See the [validators\ndocumentation </ref/validators>](validators\ndocumentation </ref/validators>) for more information.",
+        "default": ""
+      },
+      {
+        "name": "auto_created",
+        "description": "Boolean flag that indicates if the field was automatically created, such\nas the `OneToOneField` used by model inheritance.",
+        "default": ""
+      },
+      {
+        "name": "concrete",
+        "description": "Boolean flag that indicates if the field has a database column associated\nwith it.",
+        "default": ""
+      },
+      {
+        "name": "hidden",
+        "description": "Boolean flag that indicates if a field is hidden and should not be returned\nby `Options.get_fields()` by default. An example is\nthe reverse field for a `ForeignKey` with a\n`related_name` that starts with `'+'`.",
+        "default": ""
+      },
+      {
+        "name": "is_relation",
+        "description": "Boolean flag that indicates if a field contains references to one or\nmore other models for its functionality (e.g. `ForeignKey`,\n`ManyToManyField`, `OneToOneField`, etc.).",
+        "default": ""
+      },
+      {
+        "name": "model",
+        "description": "Returns the model on which the field is defined. If a field is defined on\na superclass of a model, `model` will refer to the superclass, not the\nclass of the instance.",
+        "default": ""
+      },
+      {
+        "name": "many_to_many",
+        "description": "Boolean flag that is `True` if the field has a many-to-many relation;\n`False` otherwise. The only field included with Django where this is\n`True` is `ManyToManyField`.",
+        "default": ""
+      },
+      {
+        "name": "many_to_one",
+        "description": "Boolean flag that is `True` if the field has a many-to-one relation, such\nas a `ForeignKey`; `False` otherwise.",
+        "default": ""
+      },
+      {
+        "name": "one_to_many",
+        "description": "Boolean flag that is `True` if the field has a one-to-many relation, such\nas a `GenericRelation` or the reverse of a `ForeignKey`; `False`\notherwise.",
+        "default": ""
+      },
+      {
+        "name": "one_to_one",
+        "description": "Boolean flag that is `True` if the field has a one-to-one relation, such\nas a `OneToOneField`; `False` otherwise.",
+        "default": ""
+      },
+      {
+        "name": "related_model",
+        "description": "Points to the model the field relates to. For example, `Author` in\n`ForeignKey(Author, on_delete=models.CASCADE)`. The `related_model` for\na `GenericForeignKey` is always `None`.",
+        "default": ""
+      }
+    ]
+  }
+}

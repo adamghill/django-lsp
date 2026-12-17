@@ -1,12 +1,12 @@
 {
-  "name": "django-lsp",
+  "name": "dj-lsp",
   "displayName": "Django ✨",
   "description": "Smart autocomplete for Django applications.",
   "version": "0.1.0",
   "publisher": "adamghill",
   "repository": {
     "type": "git",
-    "url": "https://github.com/adamghill/django-lsp.git"
+    "url": "https://github.com/adamghill/dj-lsp.git"
   },
   "private": true,
   "engines": {
@@ -31,22 +31,27 @@
     "configuration": {
       "title": "Django ✨",
       "properties": {
-        "django-lsp.pythonPath": {
+        "dj-lsp.pythonPath": {
           "type": "string",
           "default": "",
           "description": "Path to Python interpreter. Leave empty to auto-detect."
         },
-        "django-lsp.djangoVersion": {
+        "dj-lsp.djangoSettingsModule": {
           "type": "string",
-          "default": "5.0",
-          "description": "The Django version to target for documentation links and setting defaults."
+          "default": "",
+          "description": "Value for DJANGO_SETTINGS_MODULE to enable ORM introspection."
         },
-        "django-lsp.includeDeprecated": {
+        "dj-lsp.djangoVersion": {
+          "type": "string",
+          "default": "stable",
+          "description": "Django version for documentation links (e.g. '5.0', '4.2', or 'stable')."
+        },
+        "dj-lsp.includeDeprecated": {
           "type": "boolean",
           "default": false,
           "description": "Show deprecated Django settings in completions."
         },
-        "django-lsp.ignoreUnknownSettings": {
+        "dj-lsp.ignoreUnknownSettings": {
           "type": "boolean",
           "default": true,
           "description": "Ignore unknown Django settings."
@@ -60,7 +65,7 @@
     "bundle": "esbuild ./src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --minify",
     "package": "npm run sync-code && npm run bundle && vsce package",
     "pretest": "npm run compile",
-    "sync-code": "rm -rf ./django_lsp ./catalog && mkdir -p ./django_lsp ./catalog && cp -R ../python/src/django_lsp/* ./django_lsp/ && cp ../python/src/django_lsp/data/settings.json ./catalog/settings.json",
+    "sync-code": "rm -rf ./dj_lsp ./catalog && mkdir -p ./dj_lsp ./catalog && cp -R ../python/src/dj_lsp/* ./dj_lsp/ && cp ../python/src/dj_lsp/data/settings.json ./catalog/settings.json",
     "test": "npm run compile && node ./out/test/runTest.js"
   },
   "dependencies": {

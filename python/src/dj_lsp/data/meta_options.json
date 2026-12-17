@@ -1,0 +1,157 @@
+{
+  "sha": "7c54fee7760b1c61fd7f9cb7cc6a2965f4236137",
+  "date": "2026-02-09T12:12:16.549941+00:00",
+  "url": "https://raw.githubusercontent.com/django/django/7c54fee7760b1c61fd7f9cb7cc6a2965f4236137/docs/ref/models/options.txt",
+  "data": [
+    {
+      "name": "abstract",
+      "description": "If `abstract = True`, this model will be an\n[abstract base class](abstract-base-classes).",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#abstract"
+    },
+    {
+      "name": "app_label",
+      "description": "If a model is defined outside of an application in\n`INSTALLED_APPS`, it must declare which app it belongs to:\n\n\n```python\napp_label = \"myapp\"\n```\n\nIf you want to represent a model with the format `app_label.object_name`\nor `app_label.model_name` you can use `model._meta.label`\nor `model._meta.label_lower` respectively.",
+      "example": "app_label = \"myapp\"",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#app-label"
+    },
+    {
+      "name": "base_manager_name",
+      "description": "The attribute name of the manager, for example, `'objects'`, to use for\nthe model's `_base_manager`.",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#base-manager-name"
+    },
+    {
+      "name": "db_table",
+      "description": "The name of the database table to use for the model:\n\n\n```python\ndb_table = \"music_album\"\n```",
+      "example": "db_table = \"music_album\"",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#db-table"
+    },
+    {
+      "name": "db_table_comment",
+      "description": "The comment on the database table to use for this model. It is useful for\ndocumenting database tables for individuals with direct database access who may\nnot be looking at your Django code. For example:\n\n\n```python\nclass Answer(models.Model):\n    question = models.ForeignKey(Question, on_delete=models.CASCADE)\n    answer = models.TextField()\n\n    class Meta:\n        db_table_comment = \"Question answers\"\n```",
+      "example": "class Answer(models.Model):\n    question = models.ForeignKey(Question, on_delete=models.CASCADE)\n    answer = models.TextField()\n\n    class Meta:\n        db_table_comment = \"Question answers\"",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#db-table-comment"
+    },
+    {
+      "name": "db_tablespace",
+      "description": "The name of the [database tablespace](/topics/db/tablespaces) to use\nfor this model. The default is the project's `DEFAULT_TABLESPACE`\nsetting, if set. If the backend doesn't support tablespaces, this option is\nignored.",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#db-tablespace"
+    },
+    {
+      "name": "default_manager_name",
+      "description": "The name of the manager to use for the model's\n`_default_manager`.",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#default-manager-name"
+    },
+    {
+      "name": "default_related_name",
+      "description": "The name that will be used by default for the relation from a related\nobject back to this one. The default is `<model_name>_set`.\n\nThis option also sets `related_query_name`.\n\nAs the reverse name for a field should be unique, be careful if you intend\nto subclass your model. To work around name collisions, part of the name\nshould contain `'%(app_label)s'` and `'%(model_name)s'`, which are\nreplaced respectively by the name of the application the model is in,\nand the name of the model, both lowercased. See the paragraph on\n[related names for abstract models](abstract-related-name).",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#default-related-name"
+    },
+    {
+      "name": "get_latest_by",
+      "description": "The name of a field or a list of field names in the model, typically\n`DateField`, `DateTimeField`, or `IntegerField`. This\nspecifies the default field(s) to use in your model `Manager`’s\n`latest` and\n`earliest` methods.\n\nExample:\n\n\n```python\n# Latest by ascending order_date.\nget_latest_by = \"order_date\"\n\n# Latest by priority descending, order_date ascending.\nget_latest_by = [\"-priority\", \"order_date\"]\n```\n\nSee the `latest` docs for more.",
+      "example": "# Latest by ascending order_date.\nget_latest_by = \"order_date\"\n\n# Latest by priority descending, order_date ascending.\nget_latest_by = [\"-priority\", \"order_date\"]",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#get-latest-by"
+    },
+    {
+      "name": "managed",
+      "description": "Defaults to `True`, meaning Django will create the appropriate database\ntables in :djadmin:`migrate` or as part of migrations and remove them as\npart of a :djadmin:`flush` management command. That is, Django\nmanages the database tables' lifecycles.\n\nIf `False`, no database table creation, modification, or deletion\noperations will be performed for this model. This is useful if the model\nrepresents an existing table or a database view that has been created by\nsome other means. This is the only difference when `managed=False`. All\nother aspects of model handling are exactly the same as normal. This\nincludes\n\n- Adding an automatic primary key field to the model if you don't\ndeclare it. To avoid confusion for later code readers, it's\nrecommended to specify all the columns from the database table you\nare modeling when using unmanaged models.\n\n\n- If a model with `managed=False` contains a\n`ManyToManyField` that points to another\nunmanaged model, then the intermediate table for the many-to-many\njoin will also not be created. However, the intermediary table\nbetween one managed and one unmanaged model will be created.\n\nIf you need to change this default behavior, create the intermediary\ntable as an explicit model (with `managed` set as needed) and use\nthe `ManyToManyField.through` attribute to make the relation\nuse your custom model.\n\n\nFor tests involving models with `managed=False`, it's up to you to ensure\nthe correct tables are created as part of the test setup.\n\nIf you're interested in changing the Python-level behavior of a model\nclass, you could use `managed=False` and create a copy of an existing\nmodel. However, there's a better approach for that situation:\n[proxy-models](proxy-models).",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#managed"
+    },
+    {
+      "name": "order_with_respect_to",
+      "description": "Makes this object orderable with respect to the given field, usually a\n`ForeignKey`. This can be used to make related objects orderable with\nrespect to a parent object. For example, if an `Answer` relates to a\n`Question` object, and a question has more than one answer, and the order\nof answers matters, you'd do this:\n\n\n```python\nfrom django.db import models\n\n\nclass Question(models.Model):\n    text = models.TextField()\n    # ...\n\n\nclass Answer(models.Model):\n    question = models.ForeignKey(Question, on_delete=models.CASCADE)\n    # ...\n\n    class Meta:\n        order_with_respect_to = \"question\"\n```\n\nWhen `order_with_respect_to` is set, two additional methods are provided\nto retrieve and to set the order of the related objects:\n`get_RELATED_order()` and `set_RELATED_order()`, where `RELATED` is\nthe lowercased model name. For example, assuming that a `Question` object\nhas multiple related `Answer` objects, the list returned contains the\nprimary keys of the related `Answer` objects:\n\n\n```python\n>>> question = Question.objects.get(id=1)\n>>> question.get_answer_order()\n[1, 2, 3]\n```\n\nThe order of a `Question` object's related `Answer` objects can be set\nby passing in a list of `Answer` primary keys:\n\n\n```python\n>>> question.set_answer_order([3, 1, 2])\n```\n\nThe related objects also get two methods, `get_next_in_order()` and\n`get_previous_in_order()`, which can be used to access those objects in\ntheir proper order. Assuming the `Answer` objects are ordered by `id`:\n\n\n```python\n>>> answer = Answer.objects.get(id=2)\n>>> answer.get_next_in_order()\n<Answer: 3>\n>>> answer.get_previous_in_order()\n<Answer: 1>\n```\n\n**ADMONITION:** Internally, `order_with_respect_to` adds an additional field/database\ncolumn named `_order` and sets the model's `ordering`\noption to this field. Consequently, `order_with_respect_to` and\n`ordering` cannot be used together, and the ordering added by\n`order_with_respect_to` will apply whenever you obtain a list of objects\nof this model.\n\n**ADMONITION:** Because `order_with_respect_to` adds a new database column, be sure to\nmake and apply the appropriate migrations if you add or change\n`order_with_respect_to` after your initial :djadmin:`migrate`.",
+      "example": "from django.db import models\n\n\nclass Question(models.Model):\n    text = models.TextField()\n    # ...\n\n\nclass Answer(models.Model):\n    question = models.ForeignKey(Question, on_delete=models.CASCADE)\n    # ...\n\n    class Meta:\n        order_with_respect_to = \"question\"",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#order-with-respect-to"
+    },
+    {
+      "name": "ordering",
+      "description": "The default ordering for the object, for use when obtaining lists of\nobjects:\n\n\n```python\nordering = [\"-order_date\"]\n```\n\nThis is a tuple or list of strings and/or query expressions. Each string is\na field name with an optional \"-\" prefix, which indicates descending order.\nFields without a leading \"-\" will be ordered ascending. Use the string \"?\"\nto order randomly.\n\nFor example, to order by a `pub_date` field ascending, use this:\n\n\n```python\nordering = [\"pub_date\"]\n```\n\nTo order by `pub_date` descending, use this:\n\n\n```python\nordering = [\"-pub_date\"]\n```\n\nTo order by `pub_date` descending, then by `author` ascending, use\nthis:\n\n\n```python\nordering = [\"-pub_date\", \"author\"]\n```\n\nYou can also use [query expressions](/ref/models/expressions). To\norder by `author` ascending and make null values sort last, use this:\n\n\n```python\nfrom django.db.models import F\n\nordering = [F(\"author\").asc(nulls_last=True)]\n```\n\n**ADMONITION:** In [GROUP BY queries](aggregation-ordering-interaction) (for example,\nthose using `values` and `annotate`), the\ndefault ordering is not applied.\n\n**WARNING:** Ordering is not a free operation. Each field you add to the ordering\nincurs a cost to your database. Each foreign key you add will\nimplicitly include all of its default orderings as well.\n\nIf a query doesn't have an ordering specified, results are returned from\nthe database in an unspecified order. A particular ordering is guaranteed\nonly when ordering by a set of fields that uniquely identify each object in\nthe results. For example, if a `name` field isn't unique, ordering by it\nwon't guarantee objects with the same name always appear in the same order.",
+      "example": "ordering = [\"-order_date\"]",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#ordering"
+    },
+    {
+      "name": "permissions",
+      "description": "Extra permissions to enter into the permissions table when creating this\nobject. Add, change, delete, and view permissions are automatically created\nfor each model. This example specifies an extra permission,\n`can_deliver_pizzas`:\n\n\n```python\npermissions = [(\"can_deliver_pizzas\", \"Can deliver pizzas\")]\n```\n\nThis is a list or tuple of 2-tuples in the format `(permission_code,\nhuman_readable_permission_name)`.",
+      "example": "permissions = [(\"can_deliver_pizzas\", \"Can deliver pizzas\")]",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#permissions"
+    },
+    {
+      "name": "default_permissions",
+      "description": "Defaults to `('add', 'change', 'delete', 'view')`. You may customize this\nlist, for example, by setting this to an empty list if your app doesn't\nrequire any of the default permissions. It must be specified on the model\nbefore the model is created by :djadmin:`migrate` in order to prevent any\nomitted permissions from being created.",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#default-permissions"
+    },
+    {
+      "name": "proxy",
+      "description": "If `proxy = True`, a model which subclasses another model will be treated\nas a [proxy model](proxy-models).",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#proxy"
+    },
+    {
+      "name": "required_db_features",
+      "description": "List of database features that the current connection should have so that\nthe model is considered during the migration phase. For example, if you set\nthis list to `['gis_enabled']`, the model will only be synchronized on\nGIS-enabled databases. It's also useful to skip some models when testing\nwith several database backends. Avoid relations between models that may or\nmay not be created as the ORM doesn't handle this.",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#required-db-features"
+    },
+    {
+      "name": "required_db_vendor",
+      "description": "Name of a supported database vendor that this model is specific to. Current\nbuilt-in vendor names are: `sqlite`, `postgresql`, `mysql`,\n`oracle`. If this attribute is not empty and the current connection\nvendor doesn't match it, the model will not be synchronized.",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#required-db-vendor"
+    },
+    {
+      "name": "select_on_save",
+      "description": "Determines if Django will use the pre-1.6\n`django.db.models.Model.save` algorithm. The old algorithm\nuses `SELECT` to determine if there is an existing row to be updated.\nThe new algorithm tries an `UPDATE` directly. In some rare cases the\n`UPDATE` of an existing row isn't visible to Django. An example is the\nPostgreSQL `ON UPDATE` trigger which returns `NULL`. In such cases the\nnew algorithm will end up doing an `INSERT` even when a row exists in\nthe database.\n\nUsually there is no need to set this attribute. The default is\n`False`.\n\nSee `django.db.models.Model.save` for more about the old and\nnew saving algorithm.",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#select-on-save"
+    },
+    {
+      "name": "indexes",
+      "description": "A list of [indexes](/ref/models/indexes) that you want to define on\nthe model:\n\n\n```python\nfrom django.db import models\n\n\nclass Customer(models.Model):\n    first_name = models.CharField(max_length=100)\n    last_name = models.CharField(max_length=100)\n\n    class Meta:\n        indexes = [\n            models.Index(fields=[\"last_name\", \"first_name\"]),\n            models.Index(fields=[\"first_name\"], name=\"first_name_idx\"),\n        ]\n```",
+      "example": "from django.db import models\n\n\nclass Customer(models.Model):\n    first_name = models.CharField(max_length=100)\n    last_name = models.CharField(max_length=100)\n\n    class Meta:\n        indexes = [\n            models.Index(fields=[\"last_name\", \"first_name\"]),\n            models.Index(fields=[\"first_name\"], name=\"first_name_idx\"),\n        ]",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#indexes"
+    },
+    {
+      "name": "unique_together",
+      "description": "**ADMONITION:** `.UniqueConstraint` provides more functionality than\n`unique_together`. `unique_together` may be deprecated in the\nfuture.\n\nSets of field names that, taken together, must be unique:\n\n\n```python\nunique_together = [[\"driver\", \"restaurant\"]]\n```\n\nThis is a list of lists that must be unique when considered together.\nIt's used in the Django admin and is enforced at the database level (i.e.,\nthe appropriate `UNIQUE` statements are included in the `CREATE TABLE`\nstatement).\n\nFor convenience, `unique_together` can be a single list when dealing with\na single set of fields:\n\n\n```python\nunique_together = [\"driver\", \"restaurant\"]\n```\n\nA `ManyToManyField` cannot be included in\n`unique_together`. (It's not clear what that would even mean!) If you\nneed to validate uniqueness related to a\n`ManyToManyField`, try using a signal or\nan explicit `through` model.\n\nThe `ValidationError` raised during model validation when the constraint\nis violated has the `unique_together` error code.",
+      "example": "unique_together = [[\"driver\", \"restaurant\"]]",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#unique-together"
+    },
+    {
+      "name": "constraints",
+      "description": "A list of [constraints](/ref/models/constraints) that you want to\ndefine on the model:\n\n\n```python\nfrom django.db import models\n\n\nclass Customer(models.Model):\n    age = models.IntegerField()\n\n    class Meta:\n        constraints = [\n            models.CheckConstraint(condition=models.Q(age__gte=18), name=\"age_gte_18\"),\n        ]\n```",
+      "example": "from django.db import models\n\n\nclass Customer(models.Model):\n    age = models.IntegerField()\n\n    class Meta:\n        constraints = [\n            models.CheckConstraint(condition=models.Q(age__gte=18), name=\"age_gte_18\"),\n        ]",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#constraints"
+    },
+    {
+      "name": "verbose_name",
+      "description": "A human-readable name for the object, singular:\n\n\n```python\nverbose_name = \"pizza\"\n```\n\nIf this isn't given, Django will use a munged version of the class name:\n`CamelCase` becomes `camel case`.",
+      "example": "verbose_name = \"pizza\"",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#verbose-name"
+    },
+    {
+      "name": "verbose_name_plural",
+      "description": "The plural name for the object:\n\n\n```python\nverbose_name_plural = \"stories\"\n```\n\nIf this isn't given, Django will use `verbose_name` +\n`\"s\"`.",
+      "example": "verbose_name_plural = \"stories\"",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#verbose-name-plural"
+    },
+    {
+      "name": "label",
+      "description": "Representation of the object, returns `app_label.object_name`, e.g.\n`'polls.Question'`.",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#label"
+    },
+    {
+      "name": "label_lower",
+      "description": "Representation of the model, returns `app_label.model_name`, e.g.\n`'polls.question'`.",
+      "example": "",
+      "docs_url": "https://docs.djangoproject.com/en/stable/ref/models/options/#label-lower"
+    }
+  ]
+}
