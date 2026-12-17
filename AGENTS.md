@@ -3,7 +3,7 @@
 ## 🎯 Project Overview
 A Language Server Protocol (LSP) server for Django: completions, hover documentation and diagnostics for `settings.py` files and for ORM querysets. Documentation comes from catalogs parsed out of the official Django docs.
 
-It follows the conventions in `../django-lib-conventions/docs/conventions.md`: uv, just, the shared ruff rule set, ty, Python 3.11+ and Django 5.2+. It is not a dj-presto library, so dj-presto's layer (the identity contract, the `ENABLED` kill switch) doesn't apply.
+It follows the conventions in `../django-lib-conventions/docs/conventions.md`: uv, just, the shared ruff rule set, ty, Python 3.11+ and Django 5.2+. It is not a dj-overdrive library, so dj-overdrive's layer (the identity contract, the `ENABLED` kill switch) doesn't apply.
 
 ## 🏗️ Architecture
 
