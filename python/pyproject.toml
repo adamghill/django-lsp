@@ -81,7 +81,7 @@ src = ["src", "tests", "scripts"]
 line-length = 100
 
 [tool.ruff.lint]
-# The shared rule set (dj-presto's docs/conventions.md). Keep it the same in every library.
+# The shared rule set (django-lib-conventions). Keep it the same in every library.
 select = [
     "E", "F", "W", "I", "UP", "B", "SIM", "C4", "PIE", "FURB", "PERF", "RUF",
     "A",    # shadowing builtins

@@ -3,7 +3,7 @@
 ## 🎯 Project Overview
 A Language Server Protocol (LSP) server for Django: completions, hover documentation and diagnostics for `settings.py` files and for ORM querysets. Documentation comes from catalogs parsed out of the official Django docs.
 
-It follows the tooling conventions in dj-presto's `docs/conventions.md` (`../dj-presto`): uv, just, the shared ruff rule set, ty, Python 3.11+ and Django 5.2+. It is not a dj-presto library: the identity contract and settings rules there don't apply.
+It follows the conventions in `../django-lib-conventions/docs/conventions.md`: uv, just, the shared ruff rule set, ty, Python 3.11+ and Django 5.2+. It is not a dj-presto library, so dj-presto's layer (the identity contract, the `ENABLED` kill switch) doesn't apply.
 
 ## 🏗️ Architecture
 
@@ -87,7 +87,7 @@ The server uses `difflib.SequenceMatcher` to find settings similar to unknown ke
 
 ## 📏 Standards & Rules
 1. **Imports**: Always at the top of the file. No local imports unless strictly necessary to avoid circularity.
-2. **Linting**: `just fmt`, then `just check`. The `[tool.ruff.lint]` block is dj-presto's shared rule set: change it there and here together. An intended hit gets `# noqa: CODE - <why>`. `except Exception` is only for calls into Django or the user's project (`django.setup()`, model and manager introspection), and for the ORM entry points in `server.py` (`_orm_completions`, `_orm_hover`, `_refresh_orm_analysis`), which log the traceback with `logger.exception`. Code beneath those boundaries lets exceptions propagate: a catch-all there turns a bug into a silent empty result.
+2. **Linting**: `just fmt`, then `just check`. The `[tool.ruff.lint]` block is the shared rule set (django-lib-conventions' `templates/pyproject.toml`): change it there and here together. An intended hit gets `# noqa: CODE - <why>`. `except Exception` is only for calls into Django or the user's project (`django.setup()`, model and manager introspection), and for the ORM entry points in `server.py` (`_orm_completions`, `_orm_hover`, `_refresh_orm_analysis`), which log the traceback with `logger.exception`. Code beneath those boundaries lets exceptions propagate: a catch-all there turns a bug into a silent empty result.
 3. **No AI "Thinking"**: Remove comments like "New case:", "Step 1:", or any conversational meta-commentary before finishing a task.
 4. **Documentation**: Keep the catalog and the hover text in sync. If you change setting metadata, you must rebuild the catalog.
 
